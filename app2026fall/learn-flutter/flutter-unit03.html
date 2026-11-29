@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 3：清單、格線與頁面導覽｜Flutter APP 開發講義</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--surface-2:#f3f1ec;--text:#1f2328;--muted:#5b6270;
+  --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
+  --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
+  --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#6a737d;--t-str:#0a7a3e;--t-int:#b35900;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;
+  --term-bg:#1e2227;--term-text:#e6e6e6;
+  --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}
+*{box-sizing:border-box}
+:root{--fs:1}
+:root[data-fs="medium"]{--fs:1.12}
+:root[data-fs="large"]{--fs:1.25}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px * var(--fs))/1.8 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;z-index:10;background:var(--surface);padding:.3rem .6rem}
+header.site{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;
+  padding:.6rem max(16px,5%);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--text);text-decoration:none}
+nav.pages{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
+nav.pages a{padding:.15rem .7rem;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.92rem}
+nav.pages a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fontsize{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.fontsize button{border:0;background:transparent;color:var(--muted);cursor:pointer;height:2.2rem;min-width:2rem;padding:0 .45rem;line-height:1;font-weight:600}
+.fontsize button+button{border-left:1px solid var(--line)}
+.fontsize button[data-fs="normal"]{font-size:13px}
+.fontsize button[data-fs="medium"]{font-size:16px}
+.fontsize button[data-fs="large"]{font-size:19px}
+.fontsize button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+button.sidebar-hide,button.sidebar-show{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:.2rem .8rem;cursor:pointer;font-size:.82rem;line-height:1.5}
+button.sidebar-hide:hover,button.sidebar-show:hover{color:var(--accent);border-color:var(--accent)}
+.sidebar-bar{position:sticky;top:-1.5rem;z-index:2;display:flex;justify-content:flex-end;
+  margin:-1.5rem 0 .6rem;padding:1.5rem 0 .5rem;background:var(--bg);border-bottom:1px solid var(--line)}
+button.sidebar-show{display:none;position:fixed;left:.8rem;top:4.6rem;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+:root[data-sidebar="hidden"] button.sidebar-show{display:inline-block}
+@media (max-width:960px){.sidebar-bar{position:static;margin:0;padding:0;border:0}
+  button.sidebar-hide,button.sidebar-show{position:fixed;left:auto;right:1rem;top:auto;bottom:1rem;z-index:6;
+  margin:0;padding:.45rem .95rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}}
+button.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  width:2.2rem;height:2.2rem;cursor:pointer;font-size:1rem}
+.layout{display:grid;grid-template-columns:clamp(240px,22vw,340px) minmax(0,1fr);gap:clamp(1.5rem,2.4vw,2.5rem);width:90%;margin:0 auto}
+.layout.single{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .layout{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .toc{display:none}
+@media (min-width:961px){:root[data-sidebar="hidden"] .layout{width:80%}}
+main{min-width:0;padding-block:1.5rem 4rem}
+.toc{position:sticky;top:4.5rem;align-self:start;max-height:calc(100vh - 5.5rem);overflow:auto;padding-block:1.5rem;font-size:.9rem}
+.toc-title{font-weight:700;margin:0 0 .4rem;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:.25rem .65rem;color:var(--muted);text-decoration:none;line-height:1.5;margin-left:-2px;border-left:2px solid transparent}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);gap:0;width:92%}
+  header.site{padding-inline:4%}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:1rem;margin-top:1.2rem}}
+@media (max-width:640px){body{font-size:calc(16px * var(--fs))}
+  .brand{flex:1}nav.pages{order:3;flex-basis:100%}
+  .layout{width:94%}
+  header.site{padding-inline:3%}
+  main{padding-block:1rem 3rem}
+  h2{margin:2.4rem 0 .8rem;font-size:1.35rem}
+  .toc{font-size:.88rem}}
+h1{font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1.35;margin:.5rem 0 .6rem}
+h2{font-size:1.5rem;line-height:1.4;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;margin:2rem 0 .6rem}
+p,li{max-width:none}
+.lead{font-size:1.08rem;color:var(--muted)}
+.step-badge{display:inline-block;min-width:1.8rem;padding:0 .45rem;margin-right:.4rem;border-radius:6px;background:var(--accent);color:#fff;
+  text-align:center;font-size:.95rem;line-height:1.8rem;vertical-align:.15em}
+code,kbd{font-family:var(--mono);font-size:.9em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05rem .35rem;border-radius:5px;overflow-wrap:anywhere}
+main{overflow-wrap:break-word}
+.flow span{max-width:100%;overflow-wrap:anywhere}
+kbd{background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;padding:.05rem .4rem;border-radius:5px}
+figure.code{margin:1.1rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.35rem .5rem .35rem .9rem;
+  border-bottom:1px solid var(--line);background:var(--surface-2);font-size:.85rem;color:var(--muted)}
+.file{font-family:var(--mono)}
+button.copy{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.1rem .7rem;cursor:pointer;font-size:.85rem}
+figure.code pre,.output pre,pre.term{margin:0;padding:.9rem 1rem;overflow-x:auto;font:calc(14.5px * var(--fs))/1.65 var(--mono);color:var(--code-text);tab-size:2}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-int{color:var(--t-int);font-weight:600}
+.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}
+.output{margin:.6rem 0 1rem;border-radius:var(--radius);overflow:hidden;background:var(--term-bg)}
+.output-label{font-size:.8rem;color:#9aa4b2;padding:.35rem 1rem 0}
+.output pre{color:var(--term-text)}
+.output.is-error pre{color:#ffb4ae}
+pre.term{background:var(--term-bg);color:var(--term-text);border-radius:var(--radius);margin:1rem 0}
+pre.term .t-com{color:#8b949e}
+details{margin:.8rem 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+details>summary{cursor:pointer;padding:.6rem 1rem;font-weight:600;list-style:none;color:var(--accent)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▶";display:inline-block;margin-right:.5rem;font-size:.75em;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>:not(summary){margin-inline:1rem}
+details[open]{padding-bottom:.4rem}
+.stdin-note{font-size:.92rem;color:var(--muted);margin:.2rem 1rem}
+.callout{border-left:4px solid var(--c);background:var(--cs);border-radius:0 var(--radius) var(--radius) 0;padding:.7rem 1rem;margin:1.2rem 0}
+.callout>.callout-title{font-weight:700;color:var(--c);margin:0 0 .2rem}
+.callout>:last-child{margin-bottom:0}.callout p{margin:.3rem 0}
+.tip{--c:var(--tip);--cs:var(--tip-soft)}.warn{--c:var(--warn);--cs:var(--warn-soft)}
+.key{--c:var(--key);--cs:var(--key-soft)}.err{--c:var(--err);--cs:var(--err-soft)}
+.try{--c:var(--accent);--cs:var(--accent-soft)}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface-2)}
+.nowrap1 td:first-child,.nowrap1 th:first-child{white-space:nowrap}
+.goals{list-style:none;padding:0}
+.goals li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0}
+.goals input{width:1.15rem;height:1.15rem;margin-top:.35rem;accent-color:var(--accent);flex:none}
+.flow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.35rem .8rem;font-weight:600}
+.flow b{color:var(--muted)}
+.boxes{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.boxes div{border:2px solid var(--accent);border-radius:8px;min-width:4.2rem;text-align:center;background:var(--surface)}
+.boxes div small{display:block;background:var(--accent);color:#fff;font-family:var(--mono)}
+.boxes div span{display:block;padding:.2rem .4rem;font-family:var(--mono)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
+a.card{display:flex;flex-direction:column;position:relative;overflow:hidden;
+  border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--cs),var(--surface) 70%);padding:1rem 1.1rem;color:var(--text);text-decoration:none;
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 22%,transparent)}
+a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.card .week{display:inline-block;align-self:flex-start;margin:0 0 .5rem;padding:.05rem .7rem;border-radius:999px;
+  background:var(--c);color:var(--surface);font-weight:700;font-size:.9rem}
+.card h3{margin:0 0 .4rem;color:var(--c);line-height:1.5}
+.card p{margin:.3rem 0}
+.card .go{margin-top:auto;padding-top:.5rem;font-weight:700;color:var(--c)}
+a.card:hover .go{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+blockquote{margin:1rem 0;padding:.4rem 1.1rem;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0}
+.shots{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1rem 0}
+figure.shot{margin:0;flex:0 1 250px;text-align:center}
+figure.shot img{display:block;width:100%;height:auto;border:6px solid #30353b;border-radius:18px}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:.4rem}
+svg.diagram{max-width:100%;height:auto;display:block;margin:1rem auto;color:var(--text)}
+footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:1.2rem 16px;text-align:center}
+@media print{header.site,.toc,button.copy,button.theme,.fontsize,button.sidebar-hide,button.sidebar-show{display:none !important}
+  details{border:none}details>summary{display:none}details>*{display:block!important}
+  .layout{display:block}body{font-size:12pt}}
+.toc-audio{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem .75rem;margin-bottom:1.2rem}
+.toc-audio-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem}
+.toc-audio-title{font-weight:700;color:var(--text);font-size:.86rem;display:flex;align-items:center;gap:.3rem}
+.toc-audio-badge{font-size:.75rem;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:999px;font-family:var(--mono);font-weight:600}
+.toc-audio-tracks{display:flex;gap:.3rem;margin-bottom:.55rem}
+.toc-track-btn{flex:1 1 0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;
+  padding:.2rem .3rem;font-size:.78rem;cursor:pointer;line-height:1.4}
+.toc-track-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.toc-audio-controls{display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem}
+.toc-audio-btn{background:var(--accent);color:#fff;border:none;border-radius:50%;width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;line-height:1;flex-shrink:0;transition:transform .1s,background-color .15s}
+.toc-audio-btn:hover{filter:brightness(1.1);transform:scale(1.06)}
+.toc-audio-progress-wrap{flex:1;height:7px;background:var(--line);border-radius:999px;cursor:pointer;position:relative;overflow:hidden}
+.toc-audio-progress-bar{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .1s linear}
+.toc-audio-time-row{display:flex;justify-content:flex-end;font-size:.75rem;color:var(--muted);font-family:var(--mono);margin-bottom:.45rem}
+.toc-audio-speed{display:flex;align-items:center;justify-content:space-between;gap:.25rem;padding-top:.45rem;border-top:1px solid var(--line)}
+.toc-speed-label{font-size:.74rem;color:var(--muted);font-weight:600}
+.toc-speed-btns{display:flex;gap:.2rem;flex-wrap:wrap}
+.toc-speed-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:.08rem .32rem;font-size:.75rem;cursor:pointer;font-family:var(--mono);line-height:1.2}
+.toc-speed-btn:hover{border-color:var(--accent);color:var(--accent)}
+.toc-speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.toc-qr{margin-top:1.3rem;padding-top:.9rem;border-top:1px solid var(--line);text-align:center}
+.toc-qr-title{font-size:.8rem;font-weight:700;color:var(--text);margin:0 0 .55rem}
+.toc-qr-code{display:inline-block;background:#fff;padding:.4rem;border-radius:6px;line-height:0}
+.toc-qr-code svg{display:block;width:124px;height:124px}
+.toc-qr-hint{font-size:.72rem;color:var(--muted);margin:.5rem 0 0;line-height:1.5}
+@media (max-width:960px){.toc-qr{display:none}}
+.deck{margin:1.2rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.deck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.deck-stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#14213D}
+.deck-canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.deck-slide{position:absolute;inset:0}
+.deck-slide>section{position:relative;width:1920px;height:1080px;overflow:hidden;line-height:1.4;font-size:32px}
+.deck-slide :is(h1,h2,h3,p,ol,ul,li,table){margin:0;padding:0;border:0;max-width:none;overflow-wrap:normal}
+.deck-slide h1{line-height:1.1}.deck-slide h2{line-height:1.15}.deck-slide h3{line-height:1.2}
+.deck-slide ol,.deck-slide ul{padding-left:1.4em}
+.deck-slide table{width:100%;border-collapse:collapse;background:transparent}
+.deck-slide th,.deck-slide td{border:1px solid #D9D3C4;padding:.35em .6em;text-align:left;background:transparent}
+.deck-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.45rem .8rem;border-top:1px solid var(--line);background:var(--surface-2)}
+.deck-bar button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.15rem .8rem;cursor:pointer;font-size:.9rem}
+.deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.deck-bar button:disabled{opacity:.4;cursor:default}
+.deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
+.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+@media print{.deck{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site">
+  <a class="brand" href="index.html">Flutter APP 開發講義</a>
+  <nav class="pages" aria-label="講義"><a href="index.html">首頁</a><a href="flutter-unit01.html">Unit 1</a><a href="flutter-unit02.html">Unit 2</a><a href="flutter-unit03.html" aria-current="page">Unit 3</a><a href="flutter-unit04.html">Unit 4</a><a href="flutter-unit05.html">Unit 5</a><a href="flutter-unit06a.html">Unit 6A</a><a href="flutter-unit07a.html">Unit 7A</a></nav>
+  <div class="fontsize" role="group" aria-label="文字大小">
+    <button type="button" data-fs="normal" aria-label="文字大小：標準" aria-pressed="true">A</button>
+    <button type="button" data-fs="medium" aria-label="文字大小：中" aria-pressed="false">A</button>
+    <button type="button" data-fs="large" aria-label="文字大小：大" aria-pressed="false">A</button>
+  </div>
+  <button class="theme" type="button" aria-label="切換深色／淺色模式">◐</button>
+</header>
+<div class="layout"><nav class="toc" aria-label="本頁目錄"><div class="sidebar-bar"><button class="sidebar-hide" type="button" aria-label="隱藏側欄">◀ 隱藏側欄</button></div><p class="toc-title">本頁目錄</p><ol><li><a href="#think">1. 先畫出畫面流程</a></li><li><a href="#run">2. 執行範例</a></li><li><a href="#list">3. 大量資料：ListView.builder</a></li><li><a href="#grid">4. 格線：GridView</a></li><li><a href="#navigator">5. 頁面切換：Navigator</a></li><li><a href="#feedback">6. 主要分頁、提示與確認</a></li><li><a href="#project">7. 綜合實作：設備借用 APP</a></li><li><a href="#test">8. 測試換頁與取消</a></li><li><a href="#practice">9. 自己動手做</a></li><li><a href="#errors">10. 常見錯誤</a></li><li><a href="#check">11. 自我檢查</a></li><li><a href="#more">12. 重點整理與延伸閱讀</a></li></ol><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" width="180" height="180" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h45v45h-45z"/><path class="qrline" stroke="#000" d="M4 4.5h7m3 0h1m2 0h3m1 0h3m5 0h2m1 0h1m1 0h7m-37 1h1m5 0h1m1 0h4m2 0h3m1 0h2m1 0h2m1 0h3m3 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m2 0h4m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h4m1 0h1m1 0h4m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h1m1 0h2m1 0h3m1 0h1m3 0h1m3 0h1m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h2m2 0h3m4 0h2m2 0h1m2 0h3m-29 1h1m5 0h1m1 0h1m1 0h6m2 0h1m1 0h1m1 0h5m1 0h3m2 0h3m-36 1h2m3 0h1m3 0h4m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m3 0h3m1 0h1m-35 1h1m2 0h3m1 0h2m1 0h1m1 0h1m6 0h2m2 0h1m2 0h2m2 0h3m1 0h2m-33 1h2m3 0h3m2 0h3m1 0h1m3 0h2m2 0h1m1 0h1m2 0h3m2 0h1m-37 1h2m1 0h4m2 0h2m2 0h1m2 0h1m2 0h2m3 0h1m2 0h2m1 0h2m4 0h1m-37 1h1m3 0h2m5 0h13m2 0h2m1 0h1m1 0h1m1 0h1m-31 1h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m3 0h2m1 0h5m1 0h2m-36 1h1m3 0h1m2 0h1m1 0h2m1 0h7m4 0h1m2 0h1m3 0h1m1 0h2m-35 1h3m1 0h1m1 0h4m1 0h2m2 0h2m5 0h6m1 0h2m1 0h1m1 0h3m-35 1h1m2 0h1m1 0h1m3 0h4m2 0h2m1 0h1m2 0h2m2 0h2m4 0h1m1 0h1m-36 1h1m1 0h2m2 0h1m1 0h6m1 0h1m1 0h1m2 0h4m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m-36 1h1m9 0h1m1 0h1m4 0h3m2 0h2m3 0h3m2 0h1m2 0h1m-37 1h1m1 0h2m2 0h3m1 0h2m1 0h1m1 0h6m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m-33 1h1m1 0h1m2 0h3m1 0h1m1 0h3m2 0h4m1 0h1m1 0h5m2 0h1m1 0h1m-30 1h3m1 0h1m4 0h3m1 0h1m2 0h2m1 0h6m1 0h3m1 0h2m-34 1h1m5 0h3m2 0h1m4 0h1m3 0h1m3 0h1m2 0h4m1 0h2m-36 1h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h7m1 0h2m4 0h1m2 0h1m-31 1h3m5 0h4m2 0h1m1 0h2m5 0h3m1 0h3m1 0h1m1 0h1m-34 1h1m1 0h2m2 0h4m2 0h3m2 0h1m2 0h2m2 0h1m2 0h1m2 0h2m1 0h1m1 0h2m-37 1h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h2m4 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h4m-35 1h1m3 0h3m2 0h1m3 0h1m3 0h1m2 0h1m3 0h9m1 0h3m-29 1h6m1 0h5m2 0h7m3 0h1m-33 1h7m2 0h1m1 0h2m1 0h2m3 0h8m1 0h1m1 0h1m1 0h1m2 0h2m-37 1h1m5 0h1m5 0h1m1 0h1m1 0h3m4 0h2m1 0h1m1 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m2 0h4m4 0h1m3 0h8m1 0h2m-36 1h1m1 0h3m1 0h1m2 0h1m1 0h1m4 0h3m3 0h3m2 0h1m2 0h1m2 0h2m1 0h1m-37 1h1m1 0h3m1 0h1m3 0h1m4 0h2m2 0h1m4 0h1m1 0h1m2 0h1m3 0h1m1 0h2m-37 1h1m5 0h1m3 0h1m2 0h2m3 0h3m5 0h5m1 0h2m2 0h1m-37 1h7m1 0h6m1 0h2m5 0h3m3 0h1m1 0h2m1 0h1m2 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></nav><main id="main"><button class="sidebar-show" type="button" aria-label="顯示側欄">▶ 顯示側欄</button><h1>Unit 3：清單、格線與頁面導覽</h1>
+<p class="lead">真正的 APP 很少只有一個畫面：先看到清單，點進去看詳細資料，完成操作後再回來。這個單元會學習顯示大量資料、切換頁面、把結果帶回上一頁，最後完成一個<strong>設備借用 APP</strong>。</p>
+
+<h3>這個單元你會學到（學會了就打勾，會自動記在這台電腦的瀏覽器裡）</h3>
+<ul class="goals">
+  <li><input type="checkbox" id="g1"><label for="g1">用 <code>ListView.builder</code> 顯示大量資料，並說明它和一般 <code>ListView</code> 的差別</label></li>
+  <li><input type="checkbox" id="g2"><label for="g2">用 <code>GridView</code> 排出固定欄數或自動調整欄數的格線</label></li>
+  <li><input type="checkbox" id="g3"><label for="g3">用 <code>Navigator.push</code> 與 <code>Navigator.pop</code> 前往下一頁和返回</label></li>
+  <li><input type="checkbox" id="g4"><label for="g4">把資料傳到下一頁，再把結果帶回來</label></li>
+  <li><input type="checkbox" id="g5"><label for="g5">用 <code>NavigationBar</code> 切換主要畫面</label></li>
+  <li><input type="checkbox" id="g6"><label for="g6">依情況使用 <code>SnackBar</code> 或 <code>AlertDialog</code></label></li>
+  <li><input type="checkbox" id="g7"><label for="g7">測試換頁、返回和取消操作</label></li>
+</ul>
+
+<div class="callout tip"><p class="callout-title">下載範例專案</p>
+<p><a href="downloads/flutter-unit03-flutter-lists-navigation.zip" download>下載 flutter-lists-navigation.zip</a>：包含本頁各節的範例、設備借用 APP 和測試。練習題請自己完成，參考解答在第 9 節。</p></div>
+
+<h2 id="think">1. 先畫出畫面流程</h2>
+<p>寫多頁面的 APP 前，先畫出使用者會怎麼走。Flutter 把一頁畫面稱為 <strong>route</strong>，由 <code>Navigator</code> 像疊卡片一樣管理。<code>push</code> 會在最上面放一張新卡片，<code>pop</code> 會拿走最上面那張，露出原來的畫面。</p>
+<svg class="diagram" viewBox="0 0 680 220" width="680" role="img" aria-label="從清單頁 push 到詳細頁，再用 pop 把結果帶回清單頁">
+  <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5">
+    <rect x="30" y="70" width="190" height="80" rx="10"/><rect x="460" y="70" width="190" height="80" rx="10"/>
+  </g>
+  <g fill="currentColor" text-anchor="middle" font-size="18"><text x="125" y="116">清單頁</text><text x="555" y="116">詳細頁</text></g>
+  <path d="M224 90H452M443 83L453 90L443 97" fill="none" stroke="var(--key)" stroke-width="2.5"/>
+  <g fill="none" stroke="var(--warn)" stroke-width="2.5"><path d="M456 132H228" stroke-dasharray="6 4"/><path d="M237 125L227 132L237 139"/></g>
+  <text x="340" y="66" text-anchor="middle" font-size="16" fill="var(--key)">push：前往，並傳入資料</text>
+  <text x="340" y="168" text-anchor="middle" font-size="16" fill="var(--warn)">pop：返回，並帶回結果</text>
+</svg>
+<p>設計每個畫面前，先想清楚：<strong>需要什麼資料？使用者可以做什麼？返回時要帶什麼結果？如果直接按返回鍵呢？</strong></p>
+
+<h2 id="run">2. 執行範例</h2>
+<p>第 3 到 7 節的每個範例都是完整的單一檔案，可以貼到 <a href="https://dartpad.dev" target="_blank" rel="noopener">DartPad</a> 執行。第 8 節的測試要在自己的電腦上執行：</p>
+<pre class="term">flutter pub get
+flutter run -d chrome                             <span class="t-com"># 設備借用 APP</span>
+flutter run -d chrome -t lib/s03a_builder.dart    <span class="t-com"># 指定一個範例</span></pre>
+<p>練習時照著<strong>執行 → 觀察 → 修改 → 說明原因</strong>的順序進行。範例以 Flutter 3.35 測試，使用 <code>package:flutter/material.dart</code>。</p>
+
+<h2 id="list">3. 大量資料：ListView.builder</h2>
+<p><strong>目標</strong>：顯示 100 間教室，而且可以捲動。一般的 <code>ListView(children: [...])</code> 會先建立清單裡所有的 widget 物件。<code>ListView.builder</code> 則在需要時才呼叫 <code>itemBuilder</code>，<strong>只建立畫面上和附近的項目</strong>，適合很長的清單。</p>
+<div class="flow"><span>捲到第 20 筆附近</span><b>→</b><span>呼叫 itemBuilder(context, 20)</span><b>→</b><span>取得 rooms[20]</span><b>→</b><span>顯示 ListTile</span></div>
+
+<h3>基本範例</h3>
+<figure class="code"><figcaption><span class="file">s03a_builder.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">RoomListPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">RoomListPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">RoomListPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">final</span> rooms = <span class="t-type">List</span>.<span class="t-fn">generate</span>(<span class="t-num">100</span>, (i) =&gt; <span class="t-str">&#x27;教室 <span class="t-int">${i + 1}</span>&#x27;</span>);
+
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;100 間教室&#x27;</span>)),
+      body: <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
+        itemCount: rooms.length,
+        itemBuilder: (context, index) {
+          <span class="t-key">return</span> <span class="t-type">ListTile</span>(
+            leading: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.meeting_room),
+            title: <span class="t-type">Text</span>(rooms[index]),
+          );
+        },
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s03a.png" alt="APP 畫面：總共有 100 筆，可以上下捲動" width="720" height="960" loading="lazy"><figcaption>總共有 100 筆，可以上下捲動</figcaption></figure>
+</div>
+<ul>
+  <li><code>itemCount</code> 是資料筆數，<code>index</code> 從 0 開始，所以最後一筆是 <code>itemCount - 1</code>。</li>
+  <li>用這個手機大小的畫面測試，剛打開時只建立了 <strong>13 列</strong>，不是 100 列。螢幕大小或設定不同，數量也會不同。</li>
+  <li>漏掉 <code>itemCount</code> 時，Flutter 不知道資料在哪裡結束，繼續捲動就可能讀到不存在的 <code>index</code>，出現 <code>RangeError</code>。</li>
+</ul>
+
+<h3>延伸練習</h3>
+<p>改用 <code>ListView.separated</code>，在每兩筆之間加上分隔線，並在前方顯示編號。先想想看：100 筆資料之間有幾條線？</p>
+<details><summary>看程式與畫面</summary>
+<figure class="code"><figcaption><span class="file">s03b_separated.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">RoomListPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">RoomListPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">RoomListPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">final</span> rooms = <span class="t-type">List</span>.<span class="t-fn">generate</span>(<span class="t-num">100</span>, (i) =&gt; <span class="t-str">&#x27;教室 <span class="t-int">${i + 1}</span>&#x27;</span>);
+
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;加上分隔線&#x27;</span>)),
+      body: <span class="t-type">ListView</span>.<span class="t-fn">separated</span>(
+        itemCount: rooms.length,
+        separatorBuilder: (context, index) =&gt; <span class="t-key">const</span> <span class="t-type">Divider</span>(height: <span class="t-num">1</span>),
+        itemBuilder: (context, index) {
+          <span class="t-key">return</span> <span class="t-type">ListTile</span>(
+            leading: <span class="t-type">CircleAvatar</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">${index + 1}</span>&#x27;</span>)),
+            title: <span class="t-type">Text</span>(rooms[index]),
+          );
+        },
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s03b.png" alt="APP 畫面：項目之間有分隔線" width="720" height="960" loading="lazy"><figcaption>項目之間有分隔線</figcaption></figure>
+</div>
+<p>共有 99 條分隔線，因為分隔線只會出現在兩筆資料之間。</p>
+</details>
+
+<h3>情境範例：標記常用設備</h3>
+<p>點一下設備就加上星號，再點一下就取消。常用設備會改變，所以放在 <code>State</code> 裡。</p>
+<figure class="code"><figcaption><span class="file">s03c_favorites.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">FavoritePage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">FavoritePage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">FavoritePage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">FavoritePage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_FavoritePageState</span>();
+}
+
+<span class="t-key">class</span> _FavoritePageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">FavoritePage</span>&gt; {
+  <span class="t-key">final</span> _devices = [<span class="t-str">&#x27;示波器&#x27;</span>, <span class="t-str">&#x27;電源供應器&#x27;</span>, <span class="t-str">&#x27;三用電表&#x27;</span>, <span class="t-str">&#x27;訊號產生器&#x27;</span>];
+  <span class="t-key">final</span> <span class="t-type">Set</span>&lt;<span class="t-type">String</span>&gt; _favorites = {};
+
+  <span class="t-key">void</span> <span class="t-fn">_toggle</span>(<span class="t-type">String</span> name) {
+    <span class="t-fn">setState</span>(() {
+      <span class="t-key">if</span> (!_favorites.<span class="t-fn">remove</span>(name)) {
+        _favorites.<span class="t-fn">add</span>(name);
+      }
+    });
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(<span class="t-str">&#x27;常用設備：<span class="t-int">${_favorites.length}</span> 項&#x27;</span>)),
+      body: <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
+        itemCount: _devices.length,
+        itemBuilder: (context, index) {
+          <span class="t-key">final</span> name = _devices[index];
+          <span class="t-key">final</span> isFavorite = _favorites.<span class="t-fn">contains</span>(name);
+          <span class="t-key">return</span> <span class="t-type">ListTile</span>(
+            title: <span class="t-type">Text</span>(name),
+            trailing: <span class="t-type">Icon</span>(isFavorite ? <span class="t-type">Icons</span>.star : <span class="t-type">Icons</span>.star_border),
+            onTap: () =&gt; <span class="t-fn">_toggle</span>(name),
+          );
+        },
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s03c.png" alt="APP 畫面：標記了示波器和三用電表" width="720" height="960" loading="lazy"><figcaption>標記了示波器和三用電表</figcaption></figure>
+</div>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>動作</th><th><code>_favorites</code></th><th>畫面</th></tr>
+<tr><td>剛打開</td><td><code>{}</code></td><td>0 項，都是空心星號</td></tr>
+<tr><td>點示波器</td><td><code>{示波器}</code></td><td>1 項，示波器變成實心星號</td></tr>
+<tr><td>再點示波器</td><td><code>{}</code></td><td>回到 0 項</td></tr>
+</table></div>
+<p><code>Set</code> 的 <code>remove()</code> 找到資料並移除時，會回傳 <code>true</code>；找不到就回傳 <code>false</code>。範例利用這個結果決定是否要加入資料。</p>
+
+<h2 id="grid">4. 格線：GridView</h2>
+<p><strong>目標</strong>：讓使用者快速比較多個項目。文字較多時適合用清單，圖示和簡短數值則適合用格線。</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>寫法</th><th>適合的情況</th></tr>
+<tr><td><code>GridView.count</code></td><td>項目不多，並固定欄數</td></tr>
+<tr><td><code>GridView.extent</code></td><td>項目不多，限制每格的最大寬度，讓 Flutter 決定欄數</td></tr>
+<tr><td><code>GridView.builder</code></td><td>項目很多，需要時才建立</td></tr>
+</table></div>
+
+<h3>基本範例</h3>
+<figure class="code"><figcaption><span class="file">s04a_grid.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">GridPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">GridPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">GridPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;兩欄格線&#x27;</span>)),
+      body: <span class="t-type">GridView</span>.<span class="t-fn">count</span>(
+        crossAxisCount: <span class="t-num">2</span>,
+        padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">12</span>),
+        mainAxisSpacing: <span class="t-num">12</span>,
+        crossAxisSpacing: <span class="t-num">12</span>,
+        children: [
+          <span class="t-key">for</span> (<span class="t-key">var</span> i = <span class="t-num">1</span>; i &lt;= <span class="t-num">6</span>; i++)
+            <span class="t-type">Card</span>(child: <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;教室 <span class="t-int">$i</span>&#x27;</span>))),
+        ],
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s04a.png" alt="APP 畫面：固定兩欄，內容超出時可以捲動" width="720" height="960" loading="lazy"><figcaption>固定兩欄，內容超出時可以捲動</figcaption></figure>
+</div>
+<p>格子預設是正方形。在垂直捲動的格線裡，<code>mainAxisSpacing</code> 是上下間距，<code>crossAxisSpacing</code> 是左右間距。</p>
+
+<h3>延伸練習</h3>
+<p>把格線改成每格<strong>最寬 140</strong>。執行後拉寬和縮小瀏覽器視窗，觀察欄數。</p>
+<details><summary>看程式與畫面</summary>
+<figure class="code"><figcaption><span class="file">s04b_responsive_grid.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">GridPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">GridPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">GridPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;自動決定欄數&#x27;</span>)),
+      body: <span class="t-type">GridView</span>.<span class="t-fn">extent</span>(
+        maxCrossAxisExtent: <span class="t-num">140</span>, <span class="t-com">// 每格最寬 140</span>
+        padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">12</span>),
+        mainAxisSpacing: <span class="t-num">12</span>,
+        crossAxisSpacing: <span class="t-num">12</span>,
+        children: [
+          <span class="t-key">for</span> (<span class="t-key">var</span> i = <span class="t-num">1</span>; i &lt;= <span class="t-num">6</span>; i++)
+            <span class="t-type">Card</span>(child: <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;教室 <span class="t-int">$i</span>&#x27;</span>))),
+        ],
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s04b.png" alt="APP 畫面：寬 360 的畫面會排成三欄" width="720" height="960" loading="lazy"><figcaption>寬 360 的畫面會排成三欄</figcaption></figure>
+</div>
+<p>140 是<strong>上限</strong>，不是固定寬度。Flutter 會決定需要幾欄，再平均分配空間。</p>
+</details>
+
+<h3>情境範例：感測資料面板</h3>
+<figure class="code"><figcaption><span class="file">s04c_sensor_grid.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">SensorPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">Sensor</span> {
+  <span class="t-key">const</span> <span class="t-type">Sensor</span>(<span class="t-key">this</span>.icon, <span class="t-key">this</span>.label, <span class="t-key">this</span>.value);
+
+  <span class="t-key">final</span> <span class="t-type">IconData</span> icon;
+  <span class="t-key">final</span> <span class="t-type">String</span> label;
+  <span class="t-key">final</span> <span class="t-type">String</span> value;
+}
+
+<span class="t-key">const</span> sensors = [
+  <span class="t-type">Sensor</span>(<span class="t-type">Icons</span>.thermostat, <span class="t-str">&#x27;溫度&#x27;</span>, <span class="t-str">&#x27;28.5 °C&#x27;</span>),
+  <span class="t-type">Sensor</span>(<span class="t-type">Icons</span>.water_drop, <span class="t-str">&#x27;濕度&#x27;</span>, <span class="t-str">&#x27;65 %&#x27;</span>),
+  <span class="t-type">Sensor</span>(<span class="t-type">Icons</span>.light_mode, <span class="t-str">&#x27;照度&#x27;</span>, <span class="t-str">&#x27;480 lux&#x27;</span>),
+  <span class="t-type">Sensor</span>(<span class="t-type">Icons</span>.groups, <span class="t-str">&#x27;人數&#x27;</span>, <span class="t-str">&#x27;32 人&#x27;</span>),
+];
+
+<span class="t-key">class</span> <span class="t-type">SensorPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">SensorPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 感測資料&#x27;</span>)),
+      body: <span class="t-type">GridView</span>.<span class="t-fn">builder</span>(
+        padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">12</span>),
+        gridDelegate: <span class="t-key">const</span> <span class="t-type">SliverGridDelegateWithFixedCrossAxisCount</span>(
+          crossAxisCount: <span class="t-num">2</span>,
+          mainAxisSpacing: <span class="t-num">12</span>,
+          crossAxisSpacing: <span class="t-num">12</span>,
+        ),
+        itemCount: sensors.length,
+        itemBuilder: (context, index) {
+          <span class="t-key">final</span> sensor = sensors[index];
+          <span class="t-key">return</span> <span class="t-type">Card</span>(
+            child: <span class="t-type">Column</span>(
+              mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.center,
+              children: [
+                <span class="t-type">Icon</span>(sensor.icon, size: <span class="t-num">40</span>),
+                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
+                <span class="t-type">Text</span>(sensor.label),
+                <span class="t-type">Text</span>(sensor.value, style: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(fontSize: <span class="t-num">20</span>)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s04c.png" alt="APP 畫面：四筆感測資料排成兩欄" width="720" height="960" loading="lazy"><figcaption>四筆感測資料排成兩欄</figcaption></figure>
+</div>
+<p><code>gridDelegate</code> 決定格線怎麼排列，<code>itemBuilder</code> 決定每一格顯示什麼。<strong>改改看</strong>：增加一筆二氧化碳資料。你應該只需要修改 <code>sensors</code>。</p>
+
+<h2 id="navigator">5. 頁面切換：Navigator</h2>
+<h3>基本範例：前往與返回</h3>
+<figure class="code"><figcaption><span class="file">s05a_push_pop.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">FirstPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">FirstPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">FirstPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;第一頁&#x27;</span>)),
+      body: <span class="t-type">Center</span>(
+        child: <span class="t-type">ElevatedButton</span>(
+          onPressed: () {
+            <span class="t-type">Navigator</span>.<span class="t-fn">push</span>(
+              context,
+              <span class="t-type">MaterialPageRoute</span>&lt;<span class="t-key">void</span>&gt;(builder: (context) =&gt; <span class="t-key">const</span> <span class="t-type">SecondPage</span>()),
+            );
+          },
+          child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;前往第二頁&#x27;</span>),
+        ),
+      ),
+    );
+  }
+}
+
+<span class="t-key">class</span> <span class="t-type">SecondPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">SecondPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;第二頁&#x27;</span>)),
+      body: <span class="t-type">Center</span>(
+        child: <span class="t-type">ElevatedButton</span>(
+          onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context),
+          child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;回上一頁&#x27;</span>),
+        ),
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s05a-1.png" alt="APP 畫面：按下按鈕，執行 push" width="720" height="960" loading="lazy"><figcaption>按下按鈕，執行 push</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/s05a-2.png" alt="APP 畫面：第二頁會自動出現返回箭頭" width="720" height="960" loading="lazy"><figcaption>第二頁會自動出現返回箭頭</figcaption></figure>
+</div>
+<ul>
+  <li><code>MaterialPageRoute</code> 的 <code>builder</code> 會建立新頁面。</li>
+  <li><code>&lt;void&gt;</code> 表示這個頁面不會回傳資料。</li>
+  <li>返回第一頁要用 <code>pop</code>。如果又 <code>push</code> 一次第一頁，只會再疊上一頁。</li>
+</ul>
+
+<h3>延伸練習：把資料傳到下一頁</h3>
+<p>做一份教室清單，點選後在下一頁顯示那間教室的名稱。提示：和自訂 widget 一樣，<strong>用建構式參數傳入資料</strong>。</p>
+<details><summary>看程式與畫面</summary>
+<figure class="code"><figcaption><span class="file">s05b_pass_data.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">RoomListPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">RoomListPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">RoomListPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">const</span> rooms = [<span class="t-str">&#x27;P306&#x27;</span>, <span class="t-str">&#x27;P308&#x27;</span>, <span class="t-str">&#x27;P310&#x27;</span>];
+
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;選擇教室&#x27;</span>)),
+      body: <span class="t-type">ListView</span>(
+        children: [
+          <span class="t-key">for</span> (<span class="t-key">final</span> room <span class="t-key">in</span> rooms)
+            <span class="t-type">ListTile</span>(
+              title: <span class="t-type">Text</span>(room),
+              trailing: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.chevron_right),
+              onTap: () {
+                <span class="t-type">Navigator</span>.<span class="t-fn">push</span>(
+                  context,
+                  <span class="t-type">MaterialPageRoute</span>&lt;<span class="t-key">void</span>&gt;(
+                    builder: (context) =&gt; <span class="t-type">RoomDetailPage</span>(room: room),
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+<span class="t-key">class</span> <span class="t-type">RoomDetailPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">RoomDetailPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.room});
+
+  <span class="t-key">final</span> <span class="t-type">String</span> room;
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(room)),
+      body: <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;這裡是 <span class="t-int">$room</span> 的詳細資料&#x27;</span>)),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s05b.png" alt="APP 畫面：點選 P308 後的畫面" width="720" height="960" loading="lazy"><figcaption>點選 P308 後的畫面</figcaption></figure>
+</div>
+</details>
+
+<h3>情境範例：把選擇結果帶回來</h3>
+<p><code>Navigator.push</code> 會回傳 <code>Future</code>。用 <code>await</code> 等待下一頁關閉，就能取得 <code>pop</code> 帶回來的結果。</p>
+<figure class="code"><figcaption><span class="file">s05c_return_data.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">HomePage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">HomePage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">HomePage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">HomePage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_HomePageState</span>();
+}
+
+<span class="t-key">class</span> _HomePageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">HomePage</span>&gt; {
+  <span class="t-type">String</span>? _room;
+
+  <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_chooseRoom</span>() <span class="t-key">async</span> {
+    <span class="t-key">final</span> result = <span class="t-key">await</span> <span class="t-type">Navigator</span>.push&lt;<span class="t-type">String</span>&gt;(
+      context,
+      <span class="t-type">MaterialPageRoute</span>(builder: (context) =&gt; <span class="t-key">const</span> <span class="t-type">ChooseRoomPage</span>()),
+    );
+
+    <span class="t-com">// 等待期間頁面可能已經關閉；按返回鍵時 result 是 null。</span>
+    <span class="t-key">if</span> (!mounted || result == <span class="t-key">null</span>) <span class="t-key">return</span>;
+    <span class="t-fn">setState</span>(() {
+      _room = result;
+    });
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;預約教室&#x27;</span>)),
+      body: <span class="t-type">Center</span>(
+        child: <span class="t-type">Column</span>(
+          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
+          children: [
+            <span class="t-type">Text</span>(_room == <span class="t-key">null</span> ? <span class="t-str">&#x27;還沒選教室&#x27;</span> : <span class="t-str">&#x27;已選擇 <span class="t-int">$_room</span>&#x27;</span>),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+            <span class="t-type">ElevatedButton</span>(onPressed: _chooseRoom, child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;選擇教室&#x27;</span>)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+<span class="t-key">class</span> <span class="t-type">ChooseRoomPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">ChooseRoomPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;要選哪一間？&#x27;</span>)),
+      body: <span class="t-type">ListView</span>(
+        children: [
+          <span class="t-key">for</span> (<span class="t-key">final</span> room <span class="t-key">in</span> <span class="t-key">const</span> [<span class="t-str">&#x27;P306&#x27;</span>, <span class="t-str">&#x27;P308&#x27;</span>, <span class="t-str">&#x27;P310&#x27;</span>])
+            <span class="t-type">ListTile</span>(
+              title: <span class="t-type">Text</span>(room),
+              onTap: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, room),
+            ),
+        ],
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s05c-1.png" alt="APP 畫面：在第二頁選擇教室" width="720" height="960" loading="lazy"><figcaption>在第二頁選擇教室</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/s05c-2.png" alt="APP 畫面：選擇 P310 後回到第一頁" width="720" height="960" loading="lazy"><figcaption>選擇 P310 後回到第一頁</figcaption></figure>
+</div>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>使用者動作</th><th><code>result</code></th><th>第一頁</th></tr>
+<tr><td>點選 P310</td><td><code>'P310'</code></td><td>顯示「已選擇 P310」</td></tr>
+<tr><td>按返回箭頭</td><td><code>null</code></td><td>保留原來的選擇</td></tr>
+</table></div>
+<div class="callout key"><p class="callout-title">await 之後，先檢查 mounted</p>
+<p>等待結果時，目前的頁面可能已經被移除。<code>mounted</code> 是 <code>false</code> 時，不能再呼叫 <code>setState</code>，也不要使用這個 <code>State</code> 的 <code>context</code>。所以在 <code>await</code> 之後、更新畫面之前，要先檢查 <code>mounted</code>。</p></div>
+
+<h2 id="feedback">6. 主要分頁、提示與確認</h2>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>元件</th><th>什麼時候用</th><th>例子</th></tr>
+<tr><td><code>NavigationBar</code></td><td>切換 APP 的主要畫面</td><td>設備、我的借用</td></tr>
+<tr><td><code>SnackBar</code></td><td>簡短告知結果，不需要打斷使用者</td><td>已刪除，並提供復原</td></tr>
+<tr><td><code>AlertDialog</code></td><td>操作前需要使用者確認</td><td>確定要關閉電源嗎？</td></tr>
+</table></div>
+
+<h3>基本範例：底部導覽列</h3>
+<p>目前選到第幾頁會改變，所以用 <code>_index</code> 保存。切換分頁時只會更換 <code>body</code>，<strong>不會</strong>用 <code>Navigator</code> 疊上新頁面。</p>
+<figure class="code"><figcaption><span class="file">s06a_navigation_bar.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">TabsPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">TabsPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">TabsPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">TabsPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_TabsPageState</span>();
+}
+
+<span class="t-key">class</span> _TabsPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">TabsPage</span>&gt; {
+  <span class="t-type">int</span> _index = <span class="t-num">0</span>;
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">const</span> pages = [<span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;教室清單&#x27;</span>)), <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;個人設定&#x27;</span>))];
+
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;底部導覽列&#x27;</span>)),
+      body: pages[_index],
+      bottomNavigationBar: <span class="t-type">NavigationBar</span>(
+        selectedIndex: _index,
+        onDestinationSelected: (index) {
+          <span class="t-fn">setState</span>(() {
+            _index = index;
+          });
+        },
+        destinations: <span class="t-key">const</span> [
+          <span class="t-type">NavigationDestination</span>(icon: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.list), label: <span class="t-str">&#x27;教室&#x27;</span>),
+          <span class="t-type">NavigationDestination</span>(icon: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.settings), label: <span class="t-str">&#x27;設定&#x27;</span>),
+        ],
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s06a-1.png" alt="APP 畫面：_index 是 0" width="720" height="960" loading="lazy"><figcaption>_index 是 0</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/s06a-2.png" alt="APP 畫面：點「設定」後，_index 變成 1" width="720" height="960" loading="lazy"><figcaption>點「設定」後，_index 變成 1</figcaption></figure>
+</div>
+
+<h3>延伸練習：刪除後可以復原</h3>
+<p>刪除公告後，在畫面下方顯示 <code>SnackBar</code> 和「復原」。想想看：要能復原，刪除前必須記住哪兩項資料？</p>
+<details><summary>看程式與畫面</summary>
+<figure class="code"><figcaption><span class="file">s06b_snack_bar.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">NoticePage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">NoticePage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">NoticePage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">NoticePage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_NoticePageState</span>();
+}
+
+<span class="t-key">class</span> _NoticePageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">NoticePage</span>&gt; {
+  <span class="t-key">final</span> _notices = [<span class="t-str">&#x27;冷氣維修&#x27;</span>, <span class="t-str">&#x27;停電通知&#x27;</span>, <span class="t-str">&#x27;設備盤點&#x27;</span>];
+
+  <span class="t-key">void</span> <span class="t-fn">_remove</span>(<span class="t-type">int</span> index) {
+    <span class="t-key">final</span> removed = _notices[index];
+    <span class="t-fn">setState</span>(() {
+      _notices.<span class="t-fn">removeAt</span>(index);
+    });
+
+    <span class="t-type">ScaffoldMessenger</span>.<span class="t-fn">of</span>(context)
+      ..<span class="t-fn">hideCurrentSnackBar</span>()
+      ..<span class="t-fn">showSnackBar</span>(
+        <span class="t-type">SnackBar</span>(
+          content: <span class="t-type">Text</span>(<span class="t-str">&#x27;已刪除「<span class="t-int">$removed</span>」&#x27;</span>),
+          action: <span class="t-type">SnackBarAction</span>(
+            label: <span class="t-str">&#x27;復原&#x27;</span>,
+            onPressed: () {
+              <span class="t-key">if</span> (!mounted) <span class="t-key">return</span>;
+              <span class="t-fn">setState</span>(() {
+                <span class="t-key">final</span> position = index.<span class="t-fn">clamp</span>(<span class="t-num">0</span>, _notices.length);
+                _notices.<span class="t-fn">insert</span>(position, removed);
+              });
+            },
+          ),
+        ),
+      );
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;公告&#x27;</span>)),
+      body: <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
+        itemCount: _notices.length,
+        itemBuilder: (context, index) =&gt; <span class="t-type">ListTile</span>(
+          title: <span class="t-type">Text</span>(_notices[index]),
+          trailing: <span class="t-type">IconButton</span>(
+            tooltip: <span class="t-str">&#x27;刪除&#x27;</span>,
+            onPressed: () =&gt; <span class="t-fn">_remove</span>(index),
+            icon: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.delete),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s06b.png" alt="APP 畫面：刪除「停電通知」後，可以選擇復原" width="720" height="960" loading="lazy"><figcaption>刪除「停電通知」後，可以選擇復原</figcaption></figure>
+</div>
+<p>要記住<strong>被刪除的內容</strong>和<strong>原來的位置</strong>。使用者可能又刪除了其他公告，所以用 <code>clamp</code> 確保位置仍在清單範圍內。</p>
+</details>
+
+<h3>情境範例：關閉電源前先確認</h3>
+<figure class="code"><figcaption><span class="file">s06c_dialog.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">PowerPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">PowerPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">PowerPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">PowerPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_PowerPageState</span>();
+}
+
+<span class="t-key">class</span> _PowerPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">PowerPage</span>&gt; {
+  <span class="t-type">bool</span> _powerOn = <span class="t-key">true</span>;
+
+  <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_confirmPowerOff</span>() <span class="t-key">async</span> {
+    <span class="t-key">final</span> confirmed = <span class="t-key">await</span> showDialog&lt;<span class="t-type">bool</span>&gt;(
+      context: context,
+      builder: (context) =&gt; <span class="t-type">AlertDialog</span>(
+        title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;關閉電源？&#x27;</span>),
+        content: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 的所有設備都會停止運作。&#x27;</span>),
+        actions: [
+          <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">false</span>),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;取消&#x27;</span>),
+          ),
+          <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">true</span>),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;關閉&#x27;</span>),
+          ),
+        ],
+      ),
+    );
+
+    <span class="t-com">// 點對話框外面關閉時，confirmed 是 null。</span>
+    <span class="t-key">if</span> (!mounted || confirmed != <span class="t-key">true</span>) <span class="t-key">return</span>;
+    <span class="t-fn">setState</span>(() {
+      _powerOn = <span class="t-key">false</span>;
+    });
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 電源&#x27;</span>)),
+      body: <span class="t-type">Center</span>(
+        child: <span class="t-type">Column</span>(
+          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
+          children: [
+            <span class="t-type">Text</span>(_powerOn ? <span class="t-str">&#x27;電源：開啟&#x27;</span> : <span class="t-str">&#x27;電源：關閉&#x27;</span>),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+            <span class="t-type">ElevatedButton</span>(
+              onPressed: _powerOn ? _confirmPowerOff : <span class="t-key">null</span>,
+              child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;關閉電源&#x27;</span>),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/s06c-1.png" alt="APP 畫面：操作前先請使用者確認" width="720" height="960" loading="lazy"><figcaption>操作前先請使用者確認</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/s06c-2.png" alt="APP 畫面：確認後才改變狀態" width="720" height="960" loading="lazy"><figcaption>確認後才改變狀態</figcaption></figure>
+</div>
+<div class="callout warn"><p class="callout-title">對話框有三種結果</p>
+<p>按「關閉」會得到 <code>true</code>，按「取消」會得到 <code>false</code>，點對話框外面則會得到 <code>null</code>。寫成 <code>confirmed != true</code>，就能確保<strong>只有明確同意時才執行</strong>。</p></div>
+
+<h2 id="project">7. 綜合實作：設備借用 APP</h2>
+<p>使用者可以在格線中瀏覽設備、點進詳細頁借用，再從「我的借用」確認歸還。這個範例把資料存在記憶體中，重新啟動 APP 後，借用紀錄就會消失。</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>問題</th><th>這個 APP 的答案</th></tr>
+<tr><td>有哪些資料？</td><td>每台設備的編號、名稱和地點</td></tr>
+<tr><td>什麼會改變？</td><td>目前的分頁 <code>_tab</code>，以及已借用的設備編號 <code>_borrowedIds</code></td></tr>
+<tr><td>有什麼動作？</td><td>切換分頁、查看設備、借用，以及確認或取消歸還</td></tr>
+<tr><td>由誰保管狀態？</td><td><code>BorrowHome</code>，因為兩個分頁都要使用借用狀態</td></tr>
+</table></div>
+<p>設備名稱可能重複，所以用<strong>不會重複的編號</strong>記錄借用狀態。「我的借用」清單則由設備資料和編號算出來，不需要另外保存一份。</p>
+<pre class="term">BorrowApp
+└── MaterialApp
+    └── BorrowHome（狀態：_tab、_borrowedIds）
+        └── Scaffold
+            ├── AppBar
+            ├── DeviceGrid 或 BorrowedList
+            └── NavigationBar
+
+點設備：push DeviceDetailPage
+按「我要借用」：pop(true) → 更新 _borrowedIds → 顯示 SnackBar</pre>
+<h3>完整程式</h3>
+<figure class="code"><figcaption><span class="file">main.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">BorrowApp</span>(devices: sampleDevices));
+}
+
+<span class="t-com">// 第 1 步：資料</span>
+<span class="t-key">class</span> <span class="t-type">Device</span> {
+  <span class="t-key">const</span> <span class="t-type">Device</span>({<span class="t-key">required</span> <span class="t-key">this</span>.id, <span class="t-key">required</span> <span class="t-key">this</span>.name, <span class="t-key">required</span> <span class="t-key">this</span>.place});
+
+  <span class="t-key">final</span> <span class="t-type">String</span> id;
+  <span class="t-key">final</span> <span class="t-type">String</span> name;
+  <span class="t-key">final</span> <span class="t-type">String</span> place;
+}
+
+<span class="t-key">const</span> sampleDevices = [
+  <span class="t-type">Device</span>(id: <span class="t-str">&#x27;D01&#x27;</span>, name: <span class="t-str">&#x27;示波器&#x27;</span>, place: <span class="t-str">&#x27;P306&#x27;</span>),
+  <span class="t-type">Device</span>(id: <span class="t-str">&#x27;D02&#x27;</span>, name: <span class="t-str">&#x27;電源供應器&#x27;</span>, place: <span class="t-str">&#x27;P306&#x27;</span>),
+  <span class="t-type">Device</span>(id: <span class="t-str">&#x27;D03&#x27;</span>, name: <span class="t-str">&#x27;三用電表&#x27;</span>, place: <span class="t-str">&#x27;P308&#x27;</span>),
+  <span class="t-type">Device</span>(id: <span class="t-str">&#x27;D04&#x27;</span>, name: <span class="t-str">&#x27;訊號產生器&#x27;</span>, place: <span class="t-str">&#x27;P310&#x27;</span>),
+];
+
+<span class="t-key">class</span> <span class="t-type">BorrowApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">BorrowApp</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.devices});
+
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Device</span>&gt; devices;
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
+      title: <span class="t-str">&#x27;設備借用&#x27;</span>,
+      theme: <span class="t-type">ThemeData</span>(
+        colorScheme: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(seedColor: <span class="t-type">Colors</span>.indigo),
+      ),
+      home: <span class="t-type">BorrowHome</span>(devices: devices),
+    );
+  }
+}
+
+<span class="t-com">// 第 2 步：保管狀態，並處理借用與歸還</span>
+<span class="t-key">class</span> <span class="t-type">BorrowHome</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">BorrowHome</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.devices});
+
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Device</span>&gt; devices;
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">BorrowHome</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_BorrowHomeState</span>();
+}
+
+<span class="t-key">class</span> _BorrowHomeState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">BorrowHome</span>&gt; {
+  <span class="t-type">int</span> _tab = <span class="t-num">0</span>;
+  <span class="t-key">final</span> <span class="t-type">Set</span>&lt;<span class="t-type">String</span>&gt; _borrowedIds = {};
+
+  <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_openDetail</span>(<span class="t-type">Device</span> device) <span class="t-key">async</span> {
+    <span class="t-key">final</span> borrow = <span class="t-key">await</span> <span class="t-type">Navigator</span>.push&lt;<span class="t-type">bool</span>&gt;(
+      context,
+      <span class="t-type">MaterialPageRoute</span>(
+        builder: (context) =&gt; <span class="t-type">DeviceDetailPage</span>(
+          device: device,
+          isBorrowed: _borrowedIds.<span class="t-fn">contains</span>(device.id),
+        ),
+      ),
+    );
+
+    <span class="t-key">if</span> (!mounted || borrow != <span class="t-key">true</span>) <span class="t-key">return</span>;
+    <span class="t-fn">setState</span>(() {
+      _borrowedIds.<span class="t-fn">add</span>(device.id);
+    });
+    <span class="t-type">ScaffoldMessenger</span>.<span class="t-fn">of</span>(context)
+      ..<span class="t-fn">hideCurrentSnackBar</span>()
+      ..<span class="t-fn">showSnackBar</span>(<span class="t-type">SnackBar</span>(content: <span class="t-type">Text</span>(<span class="t-str">&#x27;已借用<span class="t-int">${device.name}</span>&#x27;</span>)));
+  }
+
+  <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_confirmReturn</span>(<span class="t-type">Device</span> device) <span class="t-key">async</span> {
+    <span class="t-key">final</span> confirmed = <span class="t-key">await</span> showDialog&lt;<span class="t-type">bool</span>&gt;(
+      context: context,
+      builder: (context) =&gt; <span class="t-type">AlertDialog</span>(
+        title: <span class="t-type">Text</span>(<span class="t-str">&#x27;歸還<span class="t-int">${device.name}</span>？&#x27;</span>),
+        actions: [
+          <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">false</span>),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;取消&#x27;</span>),
+          ),
+          <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">true</span>),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;確定歸還&#x27;</span>),
+          ),
+        ],
+      ),
+    );
+
+    <span class="t-key">if</span> (!mounted || confirmed != <span class="t-key">true</span>) <span class="t-key">return</span>;
+    <span class="t-fn">setState</span>(() {
+      _borrowedIds.<span class="t-fn">remove</span>(device.id);
+    });
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">final</span> borrowed = [
+      <span class="t-key">for</span> (<span class="t-key">final</span> device <span class="t-key">in</span> widget.devices)
+        <span class="t-key">if</span> (_borrowedIds.<span class="t-fn">contains</span>(device.id)) device,
+    ];
+
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(_tab == <span class="t-num">0</span> ? <span class="t-str">&#x27;所有設備&#x27;</span> : <span class="t-str">&#x27;我的借用&#x27;</span>)),
+      body: _tab == <span class="t-num">0</span>
+          ? <span class="t-type">DeviceGrid</span>(
+              devices: widget.devices,
+              borrowedIds: _borrowedIds,
+              onTap: _openDetail,
+            )
+          : <span class="t-type">BorrowedList</span>(devices: borrowed, onReturn: _confirmReturn),
+      bottomNavigationBar: <span class="t-type">NavigationBar</span>(
+        selectedIndex: _tab,
+        onDestinationSelected: (index) =&gt; <span class="t-fn">setState</span>(() =&gt; _tab = index),
+        destinations: [
+          <span class="t-key">const</span> <span class="t-type">NavigationDestination</span>(icon: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.grid_view), label: <span class="t-str">&#x27;設備&#x27;</span>),
+          <span class="t-type">NavigationDestination</span>(
+            icon: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.inventory_2),
+            label: <span class="t-str">&#x27;借用 <span class="t-int">${borrowed.length}</span>&#x27;</span>,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+<span class="t-com">// 第 3 步：只負責顯示與通知事件的元件</span>
+<span class="t-key">class</span> <span class="t-type">DeviceGrid</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">DeviceGrid</span>({
+    <span class="t-key">super</span>.key,
+    <span class="t-key">required</span> <span class="t-key">this</span>.devices,
+    <span class="t-key">required</span> <span class="t-key">this</span>.borrowedIds,
+    <span class="t-key">required</span> <span class="t-key">this</span>.onTap,
+  });
+
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Device</span>&gt; devices;
+  <span class="t-key">final</span> <span class="t-type">Set</span>&lt;<span class="t-type">String</span>&gt; borrowedIds;
+  <span class="t-key">final</span> <span class="t-type">ValueChanged</span>&lt;<span class="t-type">Device</span>&gt; onTap;
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">if</span> (devices.isEmpty) {
+      <span class="t-key">return</span> <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;目前沒有設備&#x27;</span>));
+    }
+    <span class="t-key">return</span> <span class="t-type">GridView</span>.<span class="t-fn">builder</span>(
+      padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">12</span>),
+      gridDelegate: <span class="t-key">const</span> <span class="t-type">SliverGridDelegateWithMaxCrossAxisExtent</span>(
+        maxCrossAxisExtent: <span class="t-num">200</span>,
+        mainAxisSpacing: <span class="t-num">12</span>,
+        crossAxisSpacing: <span class="t-num">12</span>,
+      ),
+      itemCount: devices.length,
+      itemBuilder: (context, index) {
+        <span class="t-key">final</span> device = devices[index];
+        <span class="t-key">final</span> isBorrowed = borrowedIds.<span class="t-fn">contains</span>(device.id);
+        <span class="t-key">return</span> <span class="t-type">Card</span>(
+          clipBehavior: <span class="t-type">Clip</span>.antiAlias,
+          child: <span class="t-type">InkWell</span>(
+            onTap: () =&gt; <span class="t-fn">onTap</span>(device),
+            child: <span class="t-type">Column</span>(
+              mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.center,
+              children: [
+                <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.devices_other, size: <span class="t-num">40</span>),
+                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
+                <span class="t-type">Text</span>(device.name),
+                <span class="t-type">Text</span>(isBorrowed ? <span class="t-str">&#x27;已借用&#x27;</span> : <span class="t-str">&#x27;可借用&#x27;</span>),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+<span class="t-key">class</span> <span class="t-type">BorrowedList</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">BorrowedList</span>({
+    <span class="t-key">super</span>.key,
+    <span class="t-key">required</span> <span class="t-key">this</span>.devices,
+    <span class="t-key">required</span> <span class="t-key">this</span>.onReturn,
+  });
+
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Device</span>&gt; devices;
+  <span class="t-key">final</span> <span class="t-type">ValueChanged</span>&lt;<span class="t-type">Device</span>&gt; onReturn;
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">if</span> (devices.isEmpty) {
+      <span class="t-key">return</span> <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;目前沒有借用設備&#x27;</span>));
+    }
+    <span class="t-key">return</span> <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
+      itemCount: devices.length,
+      itemBuilder: (context, index) {
+        <span class="t-key">final</span> device = devices[index];
+        <span class="t-key">return</span> <span class="t-type">ListTile</span>(
+          title: <span class="t-type">Text</span>(device.name),
+          subtitle: <span class="t-type">Text</span>(device.place),
+          trailing: <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-fn">onReturn</span>(device),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;歸還&#x27;</span>),
+          ),
+        );
+      },
+    );
+  }
+}
+
+<span class="t-com">// 第 4 步：詳細頁，用 Navigator.pop 回傳結果</span>
+<span class="t-key">class</span> <span class="t-type">DeviceDetailPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">DeviceDetailPage</span>({
+    <span class="t-key">super</span>.key,
+    <span class="t-key">required</span> <span class="t-key">this</span>.device,
+    <span class="t-key">required</span> <span class="t-key">this</span>.isBorrowed,
+  });
+
+  <span class="t-key">final</span> <span class="t-type">Device</span> device;
+  <span class="t-key">final</span> <span class="t-type">bool</span> isBorrowed;
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(device.name)),
+      body: <span class="t-type">Center</span>(
+        child: <span class="t-type">Column</span>(
+          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
+          children: [
+            <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.devices_other, size: <span class="t-num">96</span>),
+            <span class="t-type">Text</span>(<span class="t-str">&#x27;編號：<span class="t-int">${device.id}</span>&#x27;</span>),
+            <span class="t-type">Text</span>(<span class="t-str">&#x27;地點：<span class="t-int">${device.place}</span>&#x27;</span>),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+            <span class="t-type">ElevatedButton</span>(
+              onPressed: isBorrowed ? <span class="t-key">null</span> : () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">true</span>),
+              child: <span class="t-type">Text</span>(isBorrowed ? <span class="t-str">&#x27;已經借用&#x27;</span> : <span class="t-str">&#x27;我要借用&#x27;</span>),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/main-1.png" alt="APP 畫面：① 所有設備" width="720" height="960" loading="lazy"><figcaption>① 所有設備</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/main-2.png" alt="APP 畫面：② 設備詳細頁" width="720" height="960" loading="lazy"><figcaption>② 設備詳細頁</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/main-3.png" alt="APP 畫面：③ 借用後返回，兩處一起更新" width="720" height="960" loading="lazy"><figcaption>③ 借用後返回，兩處一起更新</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/main-4.png" alt="APP 畫面：④ 歸還前先確認" width="720" height="960" loading="lazy"><figcaption>④ 歸還前先確認</figcaption></figure>
+</div>
+<ul>
+  <li><code>ValueChanged&lt;Device&gt;</code> 是接收一個 <code>Device</code>、沒有回傳值的 callback。</li>
+  <li><code>InkWell</code> 能讓內容回應點按。<code>Clip.antiAlias</code> 會沿著卡片的圓角裁切內容和點按效果。</li>
+  <li>詳細頁不直接修改借用清單，只回傳使用者的決定，再由 <code>BorrowHome</code> 更新狀態。</li>
+</ul>
+<h3>追蹤一次操作</h3>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>動作</th><th><code>_borrowedIds</code></th><th>畫面</th></tr>
+<tr><td>打開 APP</td><td><code>{}</code></td><td>全部可借用，底部顯示「借用 0」</td></tr>
+<tr><td>借用示波器</td><td><code>{D01}</code></td><td>示波器已借用，底部顯示「借用 1」</td></tr>
+<tr><td>取消歸還</td><td><code>{D01}</code></td><td>示波器仍在「我的借用」</td></tr>
+<tr><td>確定歸還</td><td><code>{}</code></td><td>顯示「目前沒有借用設備」</td></tr>
+</table></div>
+
+<h2 id="test">8. 測試換頁與取消</h2>
+<p>換頁和對話框都有動畫。<code>pump()</code> 只更新一次畫面，<code>pumpAndSettle()</code> 則會持續更新，直到沒有等待中的畫面更新。如果畫面有不會停止的動畫，就不能用它等待，否則測試會逾時。</p>
+<figure class="code"><figcaption><span class="file">borrow_test.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter_lists_navigation/main.dart&#x27;</span>;
+<span class="t-key">import</span> <span class="t-str">&#x27;package:flutter_test/flutter_test.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;借用後更新清單，確認後可以歸還&#x27;</span>, (tester) <span class="t-key">async</span> {
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">BorrowApp</span>(devices: sampleDevices));
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 0&#x27;</span>), findsOneWidget);
+
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;示波器&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>(); <span class="t-com">// 等換頁動畫結束</span>
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;編號：D01&#x27;</span>), findsOneWidget);
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;我要借用&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 1&#x27;</span>), findsOneWidget);
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;已借用&#x27;</span>), findsOneWidget);
+
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 1&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;歸還&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;確定歸還&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 0&#x27;</span>), findsOneWidget);
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;目前沒有借用設備&#x27;</span>), findsOneWidget);
+  });
+
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;按返回鍵離開詳細頁，不會借用&#x27;</span>, (tester) <span class="t-key">async</span> {
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">BorrowApp</span>(devices: sampleDevices));
+
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;三用電表&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">pageBack</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 0&#x27;</span>), findsOneWidget);
+  });
+
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;取消歸還，設備仍在借用清單&#x27;</span>, (tester) <span class="t-key">async</span> {
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">BorrowApp</span>(devices: sampleDevices));
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;示波器&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;我要借用&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 1&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;歸還&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;取消&#x27;</span>));
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>();
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;借用 1&#x27;</span>), findsOneWidget);
+  });
+
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;沒有設備時顯示提示文字&#x27;</span>, (tester) <span class="t-key">async</span> {
+    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">BorrowApp</span>(devices: []));
+    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;目前沒有設備&#x27;</span>), findsOneWidget);
+  });
+}</code></pre></figure>
+<pre class="term">$ flutter analyze
+No issues found!
+$ flutter test
+All tests passed!</pre>
+<div class="callout try"><p class="callout-title">故意弄壞一次</p>
+<p>在 <code>_openDetail</code> 裡，把 <code>borrow != true</code> 改成 <code>borrow == false</code>。先猜哪一個測試會失敗，再執行測試。提示：按返回鍵時會得到什麼值？完成後記得改回來。</p></div>
+
+<h2 id="practice">9. 自己動手做</h2>
+<h3>練習 1：待辦清單（清單與狀態）</h3>
+<p>點一下項目就切換完成狀態，並在標題顯示「完成 1 / 3」。每兩個項目之間要有分隔線。</p>
+<ul><li>檢查：全部完成時顯示 3 / 3。連續點同一項兩次，要回到原來的狀態。</li></ul>
+<details class="solution"><summary>看參考解答</summary>
+<figure class="code"><figcaption><span class="file">p1_todo_list.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">TodoPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">TodoPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">TodoPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">TodoPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_TodoPageState</span>();
+}
+
+<span class="t-key">class</span> _TodoPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">TodoPage</span>&gt; {
+  <span class="t-key">final</span> _items = [<span class="t-str">&#x27;寫作業&#x27;</span>, <span class="t-str">&#x27;借示波器&#x27;</span>, <span class="t-str">&#x27;繳交報告&#x27;</span>];
+  <span class="t-key">final</span> <span class="t-type">Set</span>&lt;<span class="t-type">int</span>&gt; _done = {};
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(<span class="t-str">&#x27;完成 <span class="t-int">${_done.length}</span> / <span class="t-int">${_items.length}</span>&#x27;</span>)),
+      body: <span class="t-type">ListView</span>.<span class="t-fn">separated</span>(
+        itemCount: _items.length,
+        separatorBuilder: (context, index) =&gt; <span class="t-key">const</span> <span class="t-type">Divider</span>(height: <span class="t-num">1</span>),
+        itemBuilder: (context, index) {
+          <span class="t-key">final</span> isDone = _done.<span class="t-fn">contains</span>(index);
+          <span class="t-key">return</span> <span class="t-type">ListTile</span>(
+            leading: <span class="t-type">Icon</span>(
+              isDone ? <span class="t-type">Icons</span>.check_circle : <span class="t-type">Icons</span>.radio_button_unchecked,
+            ),
+            title: <span class="t-type">Text</span>(_items[index]),
+            onTap: () {
+              <span class="t-fn">setState</span>(() {
+                <span class="t-key">if</span> (!_done.<span class="t-fn">remove</span>(index)) {
+                  _done.<span class="t-fn">add</span>(index);
+                }
+              });
+            },
+          );
+        },
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/p1.png" alt="APP 畫面：完成一項後的畫面" width="720" height="960" loading="lazy"><figcaption>完成一項後的畫面</figcaption></figure>
+</div>
+<p>這份清單的項目和順序固定，所以可以用 <code>index</code> 記錄完成狀態。如果清單可以刪除或重新排序，就要改用不會重複的編號。</p>
+</details>
+
+<h3>練習 2：選擇顏色（格線與回傳結果）</h3>
+<p>第一頁顯示目前的顏色，第二頁用格線列出四種顏色。選擇後，把顏色帶回第一頁。</p>
+<ul><li>檢查：沒有選擇顏色就按返回箭頭時，第一頁要保留原來的顏色。</li></ul>
+<details class="solution"><summary>看參考解答</summary>
+<figure class="code"><figcaption><span class="file">p2_color_picker.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">ColorHomePage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">ColorHomePage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">ColorHomePage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">ColorHomePage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_ColorHomePageState</span>();
+}
+
+<span class="t-key">class</span> _ColorHomePageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ColorHomePage</span>&gt; {
+  <span class="t-type">Color</span> _color = <span class="t-type">Colors</span>.teal;
+
+  <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_pick</span>() <span class="t-key">async</span> {
+    <span class="t-key">final</span> result = <span class="t-key">await</span> <span class="t-type">Navigator</span>.push&lt;<span class="t-type">Color</span>&gt;(
+      context,
+      <span class="t-type">MaterialPageRoute</span>(builder: (context) =&gt; <span class="t-key">const</span> <span class="t-type">ColorGridPage</span>()),
+    );
+    <span class="t-key">if</span> (!mounted || result == <span class="t-key">null</span>) <span class="t-key">return</span>;
+    <span class="t-fn">setState</span>(() {
+      _color = result;
+    });
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;選擇顏色&#x27;</span>)),
+      body: <span class="t-type">Center</span>(
+        child: <span class="t-type">Column</span>(
+          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
+          children: [
+            <span class="t-type">Container</span>(width: <span class="t-num">120</span>, height: <span class="t-num">120</span>, color: _color),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+            <span class="t-type">ElevatedButton</span>(onPressed: _pick, child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;換顏色&#x27;</span>)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+<span class="t-key">class</span> <span class="t-type">ColorGridPage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">ColorGridPage</span>({<span class="t-key">super</span>.key});
+
+  static <span class="t-key">const</span> _colors = {
+    <span class="t-str">&#x27;紅色&#x27;</span>: <span class="t-type">Colors</span>.red,
+    <span class="t-str">&#x27;橘色&#x27;</span>: <span class="t-type">Colors</span>.orange,
+    <span class="t-str">&#x27;綠色&#x27;</span>: <span class="t-type">Colors</span>.green,
+    <span class="t-str">&#x27;藍色&#x27;</span>: <span class="t-type">Colors</span>.blue,
+  };
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;點一個顏色&#x27;</span>)),
+      body: <span class="t-type">GridView</span>.<span class="t-fn">count</span>(
+        crossAxisCount: <span class="t-num">2</span>,
+        children: [
+          <span class="t-key">for</span> (<span class="t-key">final</span> entry <span class="t-key">in</span> _colors.entries)
+            <span class="t-type">InkWell</span>(
+              onTap: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, entry.value),
+              child: <span class="t-type">Column</span>(
+                mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.center,
+                children: [
+                  <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.circle, size: <span class="t-num">80</span>, color: entry.value),
+                  <span class="t-type">Text</span>(entry.key),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/p2-1.png" alt="APP 畫面：在第二頁選擇顏色" width="720" height="960" loading="lazy"><figcaption>在第二頁選擇顏色</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-lists-navigation/p2-2.png" alt="APP 畫面：選擇橘色後返回" width="720" height="960" loading="lazy"><figcaption>選擇橘色後返回</figcaption></figure>
+</div>
+<p><code>push</code>、<code>MaterialPageRoute</code> 和 <code>pop</code> 使用的結果型別要一致。這裡都是 <code>Color</code>。</p>
+</details>
+
+<h3>練習 3：確認刪除（對話框與提示）</h3>
+<p>刪除筆記前先確認，完成後用 <code>SnackBar</code> 顯示結果。全部刪除後，畫面要顯示「目前沒有筆記」。</p>
+<ul><li>檢查：分別按「取消」和點對話框外面，筆記都不能被刪除。</li></ul>
+<details class="solution"><summary>看參考解答</summary>
+<figure class="code"><figcaption><span class="file">p3_confirm_delete.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">NotesPage</span>()));
+}
+
+<span class="t-key">class</span> <span class="t-type">NotesPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">NotesPage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">State</span>&lt;<span class="t-type">NotesPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_NotesPageState</span>();
+}
+
+<span class="t-key">class</span> _NotesPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">NotesPage</span>&gt; {
+  <span class="t-key">final</span> _notes = [<span class="t-str">&#x27;週三交報告&#x27;</span>, <span class="t-str">&#x27;借三用電表&#x27;</span>, <span class="t-str">&#x27;練習 Navigator&#x27;</span>];
+
+  <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_delete</span>(<span class="t-type">String</span> note) <span class="t-key">async</span> {
+    <span class="t-key">final</span> confirmed = <span class="t-key">await</span> showDialog&lt;<span class="t-type">bool</span>&gt;(
+      context: context,
+      builder: (context) =&gt; <span class="t-type">AlertDialog</span>(
+        title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;刪除這則筆記？&#x27;</span>),
+        content: <span class="t-type">Text</span>(note),
+        actions: [
+          <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">false</span>),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;取消&#x27;</span>),
+          ),
+          <span class="t-type">TextButton</span>(
+            onPressed: () =&gt; <span class="t-type">Navigator</span>.<span class="t-fn">pop</span>(context, <span class="t-key">true</span>),
+            child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;刪除&#x27;</span>),
+          ),
+        ],
+      ),
+    );
+    <span class="t-key">if</span> (!mounted || confirmed != <span class="t-key">true</span>) <span class="t-key">return</span>;
+
+    <span class="t-fn">setState</span>(() {
+      _notes.<span class="t-fn">remove</span>(note);
+    });
+    <span class="t-type">ScaffoldMessenger</span>.<span class="t-fn">of</span>(
+      context,
+    ).<span class="t-fn">showSnackBar</span>(<span class="t-type">SnackBar</span>(content: <span class="t-type">Text</span>(<span class="t-str">&#x27;已刪除「<span class="t-int">$note</span>」&#x27;</span>)));
+  }
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;我的筆記&#x27;</span>)),
+      body: _notes.isEmpty
+          ? <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;目前沒有筆記&#x27;</span>))
+          : <span class="t-type">ListView</span>(
+              children: [
+                <span class="t-key">for</span> (<span class="t-key">final</span> note <span class="t-key">in</span> _notes)
+                  <span class="t-type">ListTile</span>(
+                    title: <span class="t-type">Text</span>(note),
+                    trailing: <span class="t-type">IconButton</span>(
+                      tooltip: <span class="t-str">&#x27;刪除&#x27;</span>,
+                      onPressed: () =&gt; <span class="t-fn">_delete</span>(note),
+                      icon: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.delete),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}</code></pre></figure>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-lists-navigation/p3.png" alt="APP 畫面：刪除前先確認" width="720" height="960" loading="lazy"><figcaption>刪除前先確認</figcaption></figure>
+</div>
+<p>先用 <code>await</code> 等待結果，再檢查 <code>mounted</code> 和 <code>confirmed</code>，最後才更新資料並顯示提示。</p>
+</details>
+
+<h3>挑戰：擴充設備借用 APP</h3>
+<ul>
+  <li>在設備畫面增加「只顯示可借用」的開關。思考篩選結果該保存起來，還是每次重新計算。</li>
+  <li>歸還後顯示 <code>SnackBar</code>，並提供「復原」。</li>
+  <li>為新功能各寫一個測試。</li>
+</ul>
+<h3>想一想</h3>
+<ul><li>哪些畫面適合用 <code>NavigationBar</code> 切換？哪些適合用 <code>Navigator.push</code>？你怎麼判斷？</li></ul>
+
+<h2 id="errors">10. 常見錯誤</h2>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>看到的狀況</th><th>可能原因</th><th>怎麼修正</th></tr>
+<tr><td>捲動時出現 RangeError</td><td>沒有設定 <code>itemCount</code>，或數量大於資料筆數</td><td>設定 <code>itemCount: items.length</code></td></tr>
+<tr><td>Column 裡的清單出錯</td><td><code>Column</code> 沒有限制清單的高度</td><td>用 <code>Expanded</code> 包住 <code>ListView</code> 或 <code>GridView</code></td></tr>
+<tr><td>返回很多次才回首頁</td><td>用 <code>push</code> 返回前一頁，疊了太多頁面</td><td>返回時使用 <code>Navigator.pop(context)</code></td></tr>
+<tr><td>返回時出現 null 錯誤</td><td>沒有考慮使用者直接返回</td><td>使用結果前先檢查是不是 <code>null</code></td></tr>
+<tr><td>取消後仍然執行</td><td>沒有檢查對話框的結果</td><td>先寫 <code>if (confirmed != true) return;</code></td></tr>
+</table></div>
+
+<h2 id="check">11. 自我檢查</h2>
+<details><summary>1. 為什麼長清單適合用 <code>ListView.builder</code>？</summary>
+<p>它只在需要時建立畫面上和附近的項目，不必一開始就建立全部項目。</p></details>
+<details><summary>2. 清單有 10 筆資料，<code>index</code> 的範圍是多少？</summary>
+<p>從 0 到 9。</p></details>
+<details><summary>3. 使用者按返回箭頭時，為什麼 <code>await Navigator.push</code> 可能得到 <code>null</code>？</summary>
+<p>因為那一頁關閉時沒有帶回結果。程式必須把直接返回也當成正常情況處理。</p></details>
+<details><summary>4. <code>NavigationBar</code> 切換分頁時，為什麼這裡不用 <code>Navigator.push</code>？</summary>
+<p>因為這些是同一層的主要畫面，只要更換 <code>body</code> 就好。每次切換都 <code>push</code>，頁面會越疊越多。</p></details>
+<details><summary>5. <code>confirmed != true</code> 和 <code>confirmed == false</code> 有什麼不同？</summary>
+<p><code>confirmed != true</code> 會同時處理 <code>false</code> 和 <code>null</code>。<code>confirmed == false</code> 沒有處理 <code>null</code>，所以點對話框外面時可能仍會繼續執行。</p></details>
+
+<h2 id="more">12. 重點整理與延伸閱讀</h2>
+<ul>
+  <li>資料很多時，使用 <code>builder</code>，需要時才建立項目。</li>
+  <li><code>push</code> 前往新頁面，<code>pop</code> 返回並帶回結果。返回結果可能是 <code>null</code>。</li>
+  <li>在 <code>await</code> 之後更新畫面前，先檢查 <code>mounted</code>。</li>
+  <li>主要畫面用 <code>NavigationBar</code>，簡短結果用 <code>SnackBar</code>，重要操作用 <code>AlertDialog</code> 確認。</li>
+</ul>
+<ul>
+  <li><a href="https://docs.flutter.dev/cookbook/lists/long-lists" target="_blank" rel="noopener">Work with long lists</a></li>
+  <li><a href="https://docs.flutter.dev/cookbook/lists/grid-lists" target="_blank" rel="noopener">Create a grid list</a></li>
+  <li><a href="https://docs.flutter.dev/cookbook/navigation/navigation-basics" target="_blank" rel="noopener">Navigate to a new screen and back</a></li>
+  <li><a href="https://docs.flutter.dev/cookbook/navigation/returning-data" target="_blank" rel="noopener">Return data from a screen</a></li>
+  <li><a href="https://docs.flutter.dev/cookbook/design/snackbars" target="_blank" rel="noopener">Display a snackbar</a></li>
+</ul>
+</main></div>
+<footer class="site"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p><p>參考資料：docs.flutter.dev 與 dart.dev 官方文件（CC BY 4.0）。</p></footer>
+<script>
+(function(){
+  var root=document.documentElement,key='flutter-handout-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  document.querySelector('button.theme').addEventListener('click',function(){
+    var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark';
+    try{localStorage.setItem(key,root.dataset.theme);}catch(e){}
+  });
+  var sbKey='flutter-handout-sidebar',hasToc=!!document.querySelector('.toc');
+  function setSb(hidden){if(hidden)root.dataset.sidebar='hidden';else delete root.dataset.sidebar;}
+  try{if(hasToc&&localStorage.getItem(sbKey)==='hidden')setSb(true);}catch(e){}
+  [['button.sidebar-hide',true],['button.sidebar-show',false]].forEach(function(pair){
+    var b=document.querySelector(pair[0]);if(!b)return;
+    b.addEventListener('click',function(){
+      setSb(pair[1]);
+      try{localStorage.setItem(sbKey,pair[1]?'hidden':'shown');}catch(e){}
+      var other=document.querySelector(pair[1]?'button.sidebar-show':'button.sidebar-hide');if(other)other.focus();
+    });
+  });
+  var fsKey='flutter-handout-fontsize',fsBtns=document.querySelectorAll('.fontsize button');
+  function setFs(v){
+    if(v==='normal')delete root.dataset.fs;else root.dataset.fs=v;
+    fsBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fs===v));});
+  }
+  try{var fsSaved=localStorage.getItem(fsKey);if(fsSaved==='medium'||fsSaved==='large')setFs(fsSaved);}catch(e){}
+  fsBtns.forEach(function(b){b.addEventListener('click',function(){
+    setFs(b.dataset.fs);
+    try{localStorage.setItem(fsKey,b.dataset.fs);}catch(e){}
+  });});
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=btn.closest('figure').querySelector('pre').innerText;
+      var done=function(){btn.textContent='已複製 ✓';setTimeout(function(){btn.textContent='複製';},1500);};
+      if(navigator.clipboard){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+      function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+        try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+    });
+  });
+  var page=location.pathname.split('/').pop()||'index.html';
+  document.querySelectorAll('.goals input').forEach(function(box,i){
+    var id='flutter-handout-'+page+'-goal-'+i;
+    try{box.checked=localStorage.getItem(id)==='1';}catch(e){}
+    box.addEventListener('change',function(){try{localStorage.setItem(id,box.checked?'1':'0');}catch(e){}});
+  });
+  var links=document.querySelectorAll('.toc a');
+  if(links.length&&'IntersectionObserver' in window){
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+      if(en.isIntersecting){links.forEach(function(a){a.classList.remove('active');});
+        var a=map[en.target.id];if(a)a.classList.add('active');}
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h);});
+  }
+  document.querySelectorAll('.deck').forEach(function(deck){
+    var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
+    var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    function fit(){
+      var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
+      canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+    }
+    function show(n){
+      i=(n+slides.length)%slides.length;
+      slides.forEach(function(el,k){el.hidden=k!==i;});
+      count.textContent=(i+1)+' / '+slides.length;
+    }
+    deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
+    deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    fullButton.addEventListener('click',function(){
+      if(document.fullscreenElement){document.exitFullscreen();}
+      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+    });
+    deck.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
+      if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
+      if(e.key==='Home'){show(0);e.preventDefault();}
+      if(e.key==='End'){show(slides.length-1);e.preventDefault();}
+      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+    });
+    if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
+    document.addEventListener('fullscreenchange',function(){
+      var active=document.fullscreenElement===deck;
+      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
+      wasFullscreen=active;
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      fit();
+    });
+    fit();
+  });
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+  var audio=document.getElementById('podcast-audio')||document.querySelector('audio');
+  if(audio){
+    var playBtn=document.getElementById('tocAudioPlay');
+    var timeDisplay=document.getElementById('tocAudioTime');
+    var progressWrap=document.getElementById('tocAudioProgressWrap');
+    var progressBar=document.getElementById('tocAudioProgressBar');
+    var allSpeedBtns=document.querySelectorAll('.speed-btn, .toc-speed-btn');
+    function fmt(s){
+      if(isNaN(s)||!isFinite(s))return '00:00';
+      var m=Math.floor(s/60),sec=Math.floor(s%60);
+      return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+    }
+    function updateUI(){
+      if(timeDisplay){
+        timeDisplay.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+      }
+      if(progressBar&&audio.duration){
+        progressBar.style.width=((audio.currentTime/audio.duration)*100)+'%';
+      }
+    }
+    if(playBtn){
+      playBtn.addEventListener('click',function(){
+        if(audio.paused){audio.play();}else{audio.pause();}
+      });
+    }
+    audio.addEventListener('play',function(){if(playBtn)playBtn.textContent='⏸';});
+    audio.addEventListener('pause',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('ended',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('timeupdate',updateUI);
+    audio.addEventListener('loadedmetadata',updateUI);
+    audio.addEventListener('durationchange',updateUI);
+    if(progressWrap){
+      progressWrap.addEventListener('click',function(e){
+        if(!audio.duration)return;
+        var r=progressWrap.getBoundingClientRect();
+        var pos=(e.clientX-r.left)/r.width;
+        audio.currentTime=Math.max(0,Math.min(1,pos))*audio.duration;
+      });
+    }
+    var badge=document.querySelector('.toc-audio-badge'),trackBtns=document.querySelectorAll('.toc-track-btn');
+    trackBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(btn.getAttribute('aria-pressed')==='true')return;
+        var rate=audio.playbackRate;
+        audio.pause();audio.src=btn.dataset.src;audio.load();
+        audio.defaultPlaybackRate=rate;audio.playbackRate=rate;
+        if(badge)badge.textContent=btn.dataset.duration;
+        if(timeDisplay)timeDisplay.textContent='00:00 / '+btn.dataset.duration;
+        if(progressBar)progressBar.style.width='0%';
+        if(playBtn)playBtn.textContent='▶';
+        trackBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});
+      });
+    });
+    allSpeedBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var spd=parseFloat(btn.getAttribute('data-speed'));
+        if(!spd)return;
+        audio.playbackRate=spd;audio.defaultPlaybackRate=spd;
+        allSpeedBtns.forEach(function(b){
+          var bSpd=parseFloat(b.getAttribute('data-speed'));
+          if(Math.abs(bSpd-spd)<0.01){b.classList.add('active');}else{b.classList.remove('active');}
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課程講義首頁｜Flutter APP 開發講義</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--surface-2:#f3f1ec;--text:#1f2328;--muted:#5b6270;
+  --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
+  --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
+  --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#6a737d;--t-str:#0a7a3e;--t-int:#b35900;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;
+  --term-bg:#1e2227;--term-text:#e6e6e6;
+  --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}
+*{box-sizing:border-box}
+:root{--fs:1}
+:root[data-fs="medium"]{--fs:1.12}
+:root[data-fs="large"]{--fs:1.25}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px * var(--fs))/1.8 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;z-index:10;background:var(--surface);padding:.3rem .6rem}
+header.site{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;
+  padding:.6rem max(16px,5%);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--text);text-decoration:none}
+nav.pages{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
+nav.pages a{padding:.15rem .7rem;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.92rem}
+nav.pages a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fontsize{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.fontsize button{border:0;background:transparent;color:var(--muted);cursor:pointer;height:2.2rem;min-width:2rem;padding:0 .45rem;line-height:1;font-weight:600}
+.fontsize button+button{border-left:1px solid var(--line)}
+.fontsize button[data-fs="normal"]{font-size:13px}
+.fontsize button[data-fs="medium"]{font-size:16px}
+.fontsize button[data-fs="large"]{font-size:19px}
+.fontsize button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+button.sidebar-hide,button.sidebar-show{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:.2rem .8rem;cursor:pointer;font-size:.82rem;line-height:1.5}
+button.sidebar-hide:hover,button.sidebar-show:hover{color:var(--accent);border-color:var(--accent)}
+.sidebar-bar{position:sticky;top:-1.5rem;z-index:2;display:flex;justify-content:flex-end;
+  margin:-1.5rem 0 .6rem;padding:1.5rem 0 .5rem;background:var(--bg);border-bottom:1px solid var(--line)}
+button.sidebar-show{display:none;position:fixed;left:.8rem;top:4.6rem;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+:root[data-sidebar="hidden"] button.sidebar-show{display:inline-block}
+@media (max-width:960px){.sidebar-bar{position:static;margin:0;padding:0;border:0}
+  button.sidebar-hide,button.sidebar-show{position:fixed;left:auto;right:1rem;top:auto;bottom:1rem;z-index:6;
+  margin:0;padding:.45rem .95rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}}
+button.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  width:2.2rem;height:2.2rem;cursor:pointer;font-size:1rem}
+.layout{display:grid;grid-template-columns:clamp(240px,22vw,340px) minmax(0,1fr);gap:clamp(1.5rem,2.4vw,2.5rem);width:90%;margin:0 auto}
+.layout.single{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .layout{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .toc{display:none}
+@media (min-width:961px){:root[data-sidebar="hidden"] .layout{width:80%}}
+main{min-width:0;padding-block:1.5rem 4rem}
+.toc{position:sticky;top:4.5rem;align-self:start;max-height:calc(100vh - 5.5rem);overflow:auto;padding-block:1.5rem;font-size:.9rem}
+.toc-title{font-weight:700;margin:0 0 .4rem;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:.25rem .65rem;color:var(--muted);text-decoration:none;line-height:1.5;margin-left:-2px;border-left:2px solid transparent}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);gap:0;width:92%}
+  header.site{padding-inline:4%}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:1rem;margin-top:1.2rem}}
+@media (max-width:640px){body{font-size:calc(16px * var(--fs))}
+  .brand{flex:1}nav.pages{order:3;flex-basis:100%}
+  .layout{width:94%}
+  header.site{padding-inline:3%}
+  main{padding-block:1rem 3rem}
+  h2{margin:2.4rem 0 .8rem;font-size:1.35rem}
+  .toc{font-size:.88rem}}
+h1{font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1.35;margin:.5rem 0 .6rem}
+h2{font-size:1.5rem;line-height:1.4;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;margin:2rem 0 .6rem}
+p,li{max-width:none}
+.lead{font-size:1.08rem;color:var(--muted)}
+.step-badge{display:inline-block;min-width:1.8rem;padding:0 .45rem;margin-right:.4rem;border-radius:6px;background:var(--accent);color:#fff;
+  text-align:center;font-size:.95rem;line-height:1.8rem;vertical-align:.15em}
+code,kbd{font-family:var(--mono);font-size:.9em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05rem .35rem;border-radius:5px;overflow-wrap:anywhere}
+main{overflow-wrap:break-word}
+.flow span{max-width:100%;overflow-wrap:anywhere}
+kbd{background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;padding:.05rem .4rem;border-radius:5px}
+figure.code{margin:1.1rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.35rem .5rem .35rem .9rem;
+  border-bottom:1px solid var(--line);background:var(--surface-2);font-size:.85rem;color:var(--muted)}
+.file{font-family:var(--mono)}
+button.copy{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.1rem .7rem;cursor:pointer;font-size:.85rem}
+figure.code pre,.output pre,pre.term{margin:0;padding:.9rem 1rem;overflow-x:auto;font:calc(14.5px * var(--fs))/1.65 var(--mono);color:var(--code-text);tab-size:2}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-int{color:var(--t-int);font-weight:600}
+.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}
+.output{margin:.6rem 0 1rem;border-radius:var(--radius);overflow:hidden;background:var(--term-bg)}
+.output-label{font-size:.8rem;color:#9aa4b2;padding:.35rem 1rem 0}
+.output pre{color:var(--term-text)}
+.output.is-error pre{color:#ffb4ae}
+pre.term{background:var(--term-bg);color:var(--term-text);border-radius:var(--radius);margin:1rem 0}
+pre.term .t-com{color:#8b949e}
+details{margin:.8rem 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+details>summary{cursor:pointer;padding:.6rem 1rem;font-weight:600;list-style:none;color:var(--accent)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▶";display:inline-block;margin-right:.5rem;font-size:.75em;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>:not(summary){margin-inline:1rem}
+details[open]{padding-bottom:.4rem}
+.stdin-note{font-size:.92rem;color:var(--muted);margin:.2rem 1rem}
+.callout{border-left:4px solid var(--c);background:var(--cs);border-radius:0 var(--radius) var(--radius) 0;padding:.7rem 1rem;margin:1.2rem 0}
+.callout>.callout-title{font-weight:700;color:var(--c);margin:0 0 .2rem}
+.callout>:last-child{margin-bottom:0}.callout p{margin:.3rem 0}
+.tip{--c:var(--tip);--cs:var(--tip-soft)}.warn{--c:var(--warn);--cs:var(--warn-soft)}
+.key{--c:var(--key);--cs:var(--key-soft)}.err{--c:var(--err);--cs:var(--err-soft)}
+.try{--c:var(--accent);--cs:var(--accent-soft)}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface-2)}
+.nowrap1 td:first-child,.nowrap1 th:first-child{white-space:nowrap}
+.goals{list-style:none;padding:0}
+.goals li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0}
+.goals input{width:1.15rem;height:1.15rem;margin-top:.35rem;accent-color:var(--accent);flex:none}
+.flow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.35rem .8rem;font-weight:600}
+.flow b{color:var(--muted)}
+.boxes{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.boxes div{border:2px solid var(--accent);border-radius:8px;min-width:4.2rem;text-align:center;background:var(--surface)}
+.boxes div small{display:block;background:var(--accent);color:#fff;font-family:var(--mono)}
+.boxes div span{display:block;padding:.2rem .4rem;font-family:var(--mono)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
+a.card{display:flex;flex-direction:column;position:relative;overflow:hidden;
+  border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--cs),var(--surface) 70%);padding:1rem 1.1rem;color:var(--text);text-decoration:none;
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 22%,transparent)}
+a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.card .week{display:inline-block;align-self:flex-start;margin:0 0 .5rem;padding:.05rem .7rem;border-radius:999px;
+  background:var(--c);color:var(--surface);font-weight:700;font-size:.9rem}
+.card h3{margin:0 0 .4rem;color:var(--c);line-height:1.5}
+.card p{margin:.3rem 0}
+.card .go{margin-top:auto;padding-top:.5rem;font-weight:700;color:var(--c)}
+a.card:hover .go{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+blockquote{margin:1rem 0;padding:.4rem 1.1rem;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0}
+.shots{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1rem 0}
+figure.shot{margin:0;flex:0 1 250px;text-align:center}
+figure.shot img{display:block;width:100%;height:auto;border:6px solid #30353b;border-radius:18px}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:.4rem}
+svg.diagram{max-width:100%;height:auto;display:block;margin:1rem auto;color:var(--text)}
+footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:1.2rem 16px;text-align:center}
+@media print{header.site,.toc,button.copy,button.theme,.fontsize,button.sidebar-hide,button.sidebar-show{display:none !important}
+  details{border:none}details>summary{display:none}details>*{display:block!important}
+  .layout{display:block}body{font-size:12pt}}
+.toc-audio{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem .75rem;margin-bottom:1.2rem}
+.toc-audio-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem}
+.toc-audio-title{font-weight:700;color:var(--text);font-size:.86rem;display:flex;align-items:center;gap:.3rem}
+.toc-audio-badge{font-size:.75rem;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:999px;font-family:var(--mono);font-weight:600}
+.toc-audio-tracks{display:flex;gap:.3rem;margin-bottom:.55rem}
+.toc-track-btn{flex:1 1 0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;
+  padding:.2rem .3rem;font-size:.78rem;cursor:pointer;line-height:1.4}
+.toc-track-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.toc-audio-controls{display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem}
+.toc-audio-btn{background:var(--accent);color:#fff;border:none;border-radius:50%;width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;line-height:1;flex-shrink:0;transition:transform .1s,background-color .15s}
+.toc-audio-btn:hover{filter:brightness(1.1);transform:scale(1.06)}
+.toc-audio-progress-wrap{flex:1;height:7px;background:var(--line);border-radius:999px;cursor:pointer;position:relative;overflow:hidden}
+.toc-audio-progress-bar{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .1s linear}
+.toc-audio-time-row{display:flex;justify-content:flex-end;font-size:.75rem;color:var(--muted);font-family:var(--mono);margin-bottom:.45rem}
+.toc-audio-speed{display:flex;align-items:center;justify-content:space-between;gap:.25rem;padding-top:.45rem;border-top:1px solid var(--line)}
+.toc-speed-label{font-size:.74rem;color:var(--muted);font-weight:600}
+.toc-speed-btns{display:flex;gap:.2rem;flex-wrap:wrap}
+.toc-speed-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:.08rem .32rem;font-size:.75rem;cursor:pointer;font-family:var(--mono);line-height:1.2}
+.toc-speed-btn:hover{border-color:var(--accent);color:var(--accent)}
+.toc-speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.toc-qr{margin-top:1.3rem;padding-top:.9rem;border-top:1px solid var(--line);text-align:center}
+.toc-qr-title{font-size:.8rem;font-weight:700;color:var(--text);margin:0 0 .55rem}
+.toc-qr-code{display:inline-block;background:#fff;padding:.4rem;border-radius:6px;line-height:0}
+.toc-qr-code svg{display:block;width:124px;height:124px}
+.toc-qr-hint{font-size:.72rem;color:var(--muted);margin:.5rem 0 0;line-height:1.5}
+@media (max-width:960px){.toc-qr{display:none}}
+.deck{margin:1.2rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.deck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.deck-stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#14213D}
+.deck-canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.deck-slide{position:absolute;inset:0}
+.deck-slide>section{position:relative;width:1920px;height:1080px;overflow:hidden;line-height:1.4;font-size:32px}
+.deck-slide :is(h1,h2,h3,p,ol,ul,li,table){margin:0;padding:0;border:0;max-width:none;overflow-wrap:normal}
+.deck-slide h1{line-height:1.1}.deck-slide h2{line-height:1.15}.deck-slide h3{line-height:1.2}
+.deck-slide ol,.deck-slide ul{padding-left:1.4em}
+.deck-slide table{width:100%;border-collapse:collapse;background:transparent}
+.deck-slide th,.deck-slide td{border:1px solid #D9D3C4;padding:.35em .6em;text-align:left;background:transparent}
+.deck-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.45rem .8rem;border-top:1px solid var(--line);background:var(--surface-2)}
+.deck-bar button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.15rem .8rem;cursor:pointer;font-size:.9rem}
+.deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.deck-bar button:disabled{opacity:.4;cursor:default}
+.deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
+.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+@media print{.deck{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site">
+  <a class="brand" href="index.html">Flutter APP 開發講義</a>
+  <nav class="pages" aria-label="講義"><a href="index.html" aria-current="page">首頁</a><a href="flutter-unit01.html">Unit 1</a><a href="flutter-unit02.html">Unit 2</a><a href="flutter-unit03.html">Unit 3</a><a href="flutter-unit04.html">Unit 4</a><a href="flutter-unit05.html">Unit 5</a><a href="flutter-unit06a.html">Unit 6A</a><a href="flutter-unit07a.html">Unit 7A</a></nav>
+  <div class="fontsize" role="group" aria-label="文字大小">
+    <button type="button" data-fs="normal" aria-label="文字大小：標準" aria-pressed="true">A</button>
+    <button type="button" data-fs="medium" aria-label="文字大小：中" aria-pressed="false">A</button>
+    <button type="button" data-fs="large" aria-label="文字大小：大" aria-pressed="false">A</button>
+  </div>
+  <button class="theme" type="button" aria-label="切換深色／淺色模式">◐</button>
+</header>
+<div class="layout single"><main id="main"><h1>Flutter APP 開發講義</h1>
+<p class="lead">接續 Dart 程式設計，用 Flutter 一步一步做出能在手機上執行的 APP。每份講義都附上可以直接複製的範例程式與可以下載的練習專案。</p>
+
+<div class="cards">
+  <a class="card tip" href="flutter-unit01.html">
+    <p class="week">Unit 1</p>
+    <h3>用 AI 代理人打造 Flutter UI 知識庫 RAG 問答助教</h3>
+    <p>指揮 Codex 或 Claude Code 建出會檢索、會附檔名與行號、知識庫沒有就說找不到的問答助教，同時讀懂 Widget 樹、StatefulWidget 與基礎排版。</p>
+    <p class="go">開始閱讀 →</p>
+  </a>
+  <a class="card key" href="flutter-unit02.html">
+    <p class="week">Unit 2</p>
+    <h3>認識 Flutter UI Widget</h3>
+    <p>從一行文字開始，用 Text、Container、Row、Column、Card 組出畫面，再用 setState 讓畫面回應按鈕，完成一個通過測試的教室環境看板。</p>
+    <p class="go">開始閱讀 →</p>
+  </a>
+  <a class="card warn" href="flutter-unit03.html">
+    <p class="week">Unit 3</p>
+    <h3>清單、格線與頁面導覽</h3>
+    <p>用 ListView 和 GridView 顯示資料，用 Navigator 換頁並帶回結果，完成可以借用與歸還的設備借用 APP。</p>
+    <p class="go">開始閱讀 →</p>
+  </a>
+  <a class="card try" href="flutter-unit04.html">
+    <p class="week">Unit 4</p>
+    <h3>使用者輸入與表單</h3>
+    <p>讀取文字、選擇合適的輸入元件、檢查表單並處理儲存結果，完成會清楚說明錯誤的設備報修 APP。</p>
+    <p class="go">開始閱讀 →</p>
+  </a>
+  <a class="card tip" href="flutter-unit05.html">
+    <p class="week">Unit 5</p>
+    <h3>MQTT 用戶端：收發即時訊息</h3>
+    <p>連線到 MQTT broker，接收感測資料、送出風扇指令，並用模擬裝置完成可以測試的教室控制面板。</p>
+    <p class="go">開始閱讀 →</p>
+  </a>
+  <a class="card warn" href="flutter-unit06a.html">
+    <p class="week">Unit 6A</p>
+    <h3>烘豆曲線產生器（專題任務）</h3>
+    <p>根據任務情境、背景知識和逐層提示，自己建立熱模型，產生每批不同但合理的烘豆曲線。</p>
+    <p class="go">接受任務 →</p>
+  </a>
+  <a class="card key" href="flutter-unit07a.html">
+    <p class="week">Unit 7A</p>
+    <h3>烘豆監控與火力控制 APP（專題任務）</h3>
+    <p>把模型變成模擬烘豆機，設計能處理斷線、重複指令和溫度過高的即時監控 APP。</p>
+    <p class="go">接受任務 →</p>
+  </a>
+</div>
+
+<h2 id="how">怎麼使用這份講義？</h2>
+<ol>
+  <li><strong>先看說明，再看程式</strong>：每段都會先用生活中的例子說明概念。</li>
+  <li><strong>一定要自己打一次</strong>：可以按「複製」，但親手打、親手改，才學得最快。</li>
+  <li><strong>練習先自己做</strong>：小練習的「參考解答」請做完再點開。</li>
+  <li><strong>打勾追蹤進度</strong>：每個單元開頭的學習目標可以打勾，會記在你這台電腦的瀏覽器裡。</li>
+</ol>
+</main></div>
+<footer class="site"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p><p>參考資料：docs.flutter.dev 與 dart.dev 官方文件（CC BY 4.0）。</p></footer>
+<script>
+(function(){
+  var root=document.documentElement,key='flutter-handout-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  document.querySelector('button.theme').addEventListener('click',function(){
+    var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark';
+    try{localStorage.setItem(key,root.dataset.theme);}catch(e){}
+  });
+  var sbKey='flutter-handout-sidebar',hasToc=!!document.querySelector('.toc');
+  function setSb(hidden){if(hidden)root.dataset.sidebar='hidden';else delete root.dataset.sidebar;}
+  try{if(hasToc&&localStorage.getItem(sbKey)==='hidden')setSb(true);}catch(e){}
+  [['button.sidebar-hide',true],['button.sidebar-show',false]].forEach(function(pair){
+    var b=document.querySelector(pair[0]);if(!b)return;
+    b.addEventListener('click',function(){
+      setSb(pair[1]);
+      try{localStorage.setItem(sbKey,pair[1]?'hidden':'shown');}catch(e){}
+      var other=document.querySelector(pair[1]?'button.sidebar-show':'button.sidebar-hide');if(other)other.focus();
+    });
+  });
+  var fsKey='flutter-handout-fontsize',fsBtns=document.querySelectorAll('.fontsize button');
+  function setFs(v){
+    if(v==='normal')delete root.dataset.fs;else root.dataset.fs=v;
+    fsBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fs===v));});
+  }
+  try{var fsSaved=localStorage.getItem(fsKey);if(fsSaved==='medium'||fsSaved==='large')setFs(fsSaved);}catch(e){}
+  fsBtns.forEach(function(b){b.addEventListener('click',function(){
+    setFs(b.dataset.fs);
+    try{localStorage.setItem(fsKey,b.dataset.fs);}catch(e){}
+  });});
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=btn.closest('figure').querySelector('pre').innerText;
+      var done=function(){btn.textContent='已複製 ✓';setTimeout(function(){btn.textContent='複製';},1500);};
+      if(navigator.clipboard){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+      function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+        try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+    });
+  });
+  var page=location.pathname.split('/').pop()||'index.html';
+  document.querySelectorAll('.goals input').forEach(function(box,i){
+    var id='flutter-handout-'+page+'-goal-'+i;
+    try{box.checked=localStorage.getItem(id)==='1';}catch(e){}
+    box.addEventListener('change',function(){try{localStorage.setItem(id,box.checked?'1':'0');}catch(e){}});
+  });
+  var links=document.querySelectorAll('.toc a');
+  if(links.length&&'IntersectionObserver' in window){
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+      if(en.isIntersecting){links.forEach(function(a){a.classList.remove('active');});
+        var a=map[en.target.id];if(a)a.classList.add('active');}
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h);});
+  }
+  document.querySelectorAll('.deck').forEach(function(deck){
+    var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
+    var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    function fit(){
+      var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
+      canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+    }
+    function show(n){
+      i=(n+slides.length)%slides.length;
+      slides.forEach(function(el,k){el.hidden=k!==i;});
+      count.textContent=(i+1)+' / '+slides.length;
+    }
+    deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
+    deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    fullButton.addEventListener('click',function(){
+      if(document.fullscreenElement){document.exitFullscreen();}
+      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+    });
+    deck.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
+      if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
+      if(e.key==='Home'){show(0);e.preventDefault();}
+      if(e.key==='End'){show(slides.length-1);e.preventDefault();}
+      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+    });
+    if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
+    document.addEventListener('fullscreenchange',function(){
+      var active=document.fullscreenElement===deck;
+      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
+      wasFullscreen=active;
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      fit();
+    });
+    fit();
+  });
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+  var audio=document.getElementById('podcast-audio')||document.querySelector('audio');
+  if(audio){
+    var playBtn=document.getElementById('tocAudioPlay');
+    var timeDisplay=document.getElementById('tocAudioTime');
+    var progressWrap=document.getElementById('tocAudioProgressWrap');
+    var progressBar=document.getElementById('tocAudioProgressBar');
+    var allSpeedBtns=document.querySelectorAll('.speed-btn, .toc-speed-btn');
+    function fmt(s){
+      if(isNaN(s)||!isFinite(s))return '00:00';
+      var m=Math.floor(s/60),sec=Math.floor(s%60);
+      return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+    }
+    function updateUI(){
+      if(timeDisplay){
+        timeDisplay.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+      }
+      if(progressBar&&audio.duration){
+        progressBar.style.width=((audio.currentTime/audio.duration)*100)+'%';
+      }
+    }
+    if(playBtn){
+      playBtn.addEventListener('click',function(){
+        if(audio.paused){audio.play();}else{audio.pause();}
+      });
+    }
+    audio.addEventListener('play',function(){if(playBtn)playBtn.textContent='⏸';});
+    audio.addEventListener('pause',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('ended',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('timeupdate',updateUI);
+    audio.addEventListener('loadedmetadata',updateUI);
+    audio.addEventListener('durationchange',updateUI);
+    if(progressWrap){
+      progressWrap.addEventListener('click',function(e){
+        if(!audio.duration)return;
+        var r=progressWrap.getBoundingClientRect();
+        var pos=(e.clientX-r.left)/r.width;
+        audio.currentTime=Math.max(0,Math.min(1,pos))*audio.duration;
+      });
+    }
+    var badge=document.querySelector('.toc-audio-badge'),trackBtns=document.querySelectorAll('.toc-track-btn');
+    trackBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(btn.getAttribute('aria-pressed')==='true')return;
+        var rate=audio.playbackRate;
+        audio.pause();audio.src=btn.dataset.src;audio.load();
+        audio.defaultPlaybackRate=rate;audio.playbackRate=rate;
+        if(badge)badge.textContent=btn.dataset.duration;
+        if(timeDisplay)timeDisplay.textContent='00:00 / '+btn.dataset.duration;
+        if(progressBar)progressBar.style.width='0%';
+        if(playBtn)playBtn.textContent='▶';
+        trackBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});
+      });
+    });
+    allSpeedBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var spd=parseFloat(btn.getAttribute('data-speed'));
+        if(!spd)return;
+        audio.playbackRate=spd;audio.defaultPlaybackRate=spd;
+        allSpeedBtns.forEach(function(b){
+          var bSpd=parseFloat(b.getAttribute('data-speed'));
+          if(Math.abs(bSpd-spd)<0.01){b.classList.add('active');}else{b.classList.remove('active');}
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6A：烘豆曲線產生器（專題任務）｜Flutter APP 開發講義</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--surface-2:#f3f1ec;--text:#1f2328;--muted:#5b6270;
+  --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
+  --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
+  --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#6a737d;--t-str:#0a7a3e;--t-int:#b35900;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;
+  --term-bg:#1e2227;--term-text:#e6e6e6;
+  --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}
+*{box-sizing:border-box}
+:root{--fs:1}
+:root[data-fs="medium"]{--fs:1.12}
+:root[data-fs="large"]{--fs:1.25}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px * var(--fs))/1.8 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;z-index:10;background:var(--surface);padding:.3rem .6rem}
+header.site{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;
+  padding:.6rem max(16px,5%);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--text);text-decoration:none}
+nav.pages{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
+nav.pages a{padding:.15rem .7rem;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.92rem}
+nav.pages a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fontsize{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.fontsize button{border:0;background:transparent;color:var(--muted);cursor:pointer;height:2.2rem;min-width:2rem;padding:0 .45rem;line-height:1;font-weight:600}
+.fontsize button+button{border-left:1px solid var(--line)}
+.fontsize button[data-fs="normal"]{font-size:13px}
+.fontsize button[data-fs="medium"]{font-size:16px}
+.fontsize button[data-fs="large"]{font-size:19px}
+.fontsize button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+button.sidebar-hide,button.sidebar-show{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:.2rem .8rem;cursor:pointer;font-size:.82rem;line-height:1.5}
+button.sidebar-hide:hover,button.sidebar-show:hover{color:var(--accent);border-color:var(--accent)}
+.sidebar-bar{position:sticky;top:-1.5rem;z-index:2;display:flex;justify-content:flex-end;
+  margin:-1.5rem 0 .6rem;padding:1.5rem 0 .5rem;background:var(--bg);border-bottom:1px solid var(--line)}
+button.sidebar-show{display:none;position:fixed;left:.8rem;top:4.6rem;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+:root[data-sidebar="hidden"] button.sidebar-show{display:inline-block}
+@media (max-width:960px){.sidebar-bar{position:static;margin:0;padding:0;border:0}
+  button.sidebar-hide,button.sidebar-show{position:fixed;left:auto;right:1rem;top:auto;bottom:1rem;z-index:6;
+  margin:0;padding:.45rem .95rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}}
+button.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  width:2.2rem;height:2.2rem;cursor:pointer;font-size:1rem}
+.layout{display:grid;grid-template-columns:clamp(240px,22vw,340px) minmax(0,1fr);gap:clamp(1.5rem,2.4vw,2.5rem);width:90%;margin:0 auto}
+.layout.single{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .layout{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .toc{display:none}
+@media (min-width:961px){:root[data-sidebar="hidden"] .layout{width:80%}}
+main{min-width:0;padding-block:1.5rem 4rem}
+.toc{position:sticky;top:4.5rem;align-self:start;max-height:calc(100vh - 5.5rem);overflow:auto;padding-block:1.5rem;font-size:.9rem}
+.toc-title{font-weight:700;margin:0 0 .4rem;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:.25rem .65rem;color:var(--muted);text-decoration:none;line-height:1.5;margin-left:-2px;border-left:2px solid transparent}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);gap:0;width:92%}
+  header.site{padding-inline:4%}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:1rem;margin-top:1.2rem}}
+@media (max-width:640px){body{font-size:calc(16px * var(--fs))}
+  .brand{flex:1}nav.pages{order:3;flex-basis:100%}
+  .layout{width:94%}
+  header.site{padding-inline:3%}
+  main{padding-block:1rem 3rem}
+  h2{margin:2.4rem 0 .8rem;font-size:1.35rem}
+  .toc{font-size:.88rem}}
+h1{font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1.35;margin:.5rem 0 .6rem}
+h2{font-size:1.5rem;line-height:1.4;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;margin:2rem 0 .6rem}
+p,li{max-width:none}
+.lead{font-size:1.08rem;color:var(--muted)}
+.step-badge{display:inline-block;min-width:1.8rem;padding:0 .45rem;margin-right:.4rem;border-radius:6px;background:var(--accent);color:#fff;
+  text-align:center;font-size:.95rem;line-height:1.8rem;vertical-align:.15em}
+code,kbd{font-family:var(--mono);font-size:.9em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05rem .35rem;border-radius:5px;overflow-wrap:anywhere}
+main{overflow-wrap:break-word}
+.flow span{max-width:100%;overflow-wrap:anywhere}
+kbd{background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;padding:.05rem .4rem;border-radius:5px}
+figure.code{margin:1.1rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.35rem .5rem .35rem .9rem;
+  border-bottom:1px solid var(--line);background:var(--surface-2);font-size:.85rem;color:var(--muted)}
+.file{font-family:var(--mono)}
+button.copy{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.1rem .7rem;cursor:pointer;font-size:.85rem}
+figure.code pre,.output pre,pre.term{margin:0;padding:.9rem 1rem;overflow-x:auto;font:calc(14.5px * var(--fs))/1.65 var(--mono);color:var(--code-text);tab-size:2}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-int{color:var(--t-int);font-weight:600}
+.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}
+.output{margin:.6rem 0 1rem;border-radius:var(--radius);overflow:hidden;background:var(--term-bg)}
+.output-label{font-size:.8rem;color:#9aa4b2;padding:.35rem 1rem 0}
+.output pre{color:var(--term-text)}
+.output.is-error pre{color:#ffb4ae}
+pre.term{background:var(--term-bg);color:var(--term-text);border-radius:var(--radius);margin:1rem 0}
+pre.term .t-com{color:#8b949e}
+details{margin:.8rem 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+details>summary{cursor:pointer;padding:.6rem 1rem;font-weight:600;list-style:none;color:var(--accent)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▶";display:inline-block;margin-right:.5rem;font-size:.75em;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>:not(summary){margin-inline:1rem}
+details[open]{padding-bottom:.4rem}
+.stdin-note{font-size:.92rem;color:var(--muted);margin:.2rem 1rem}
+.callout{border-left:4px solid var(--c);background:var(--cs);border-radius:0 var(--radius) var(--radius) 0;padding:.7rem 1rem;margin:1.2rem 0}
+.callout>.callout-title{font-weight:700;color:var(--c);margin:0 0 .2rem}
+.callout>:last-child{margin-bottom:0}.callout p{margin:.3rem 0}
+.tip{--c:var(--tip);--cs:var(--tip-soft)}.warn{--c:var(--warn);--cs:var(--warn-soft)}
+.key{--c:var(--key);--cs:var(--key-soft)}.err{--c:var(--err);--cs:var(--err-soft)}
+.try{--c:var(--accent);--cs:var(--accent-soft)}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface-2)}
+.nowrap1 td:first-child,.nowrap1 th:first-child{white-space:nowrap}
+.goals{list-style:none;padding:0}
+.goals li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0}
+.goals input{width:1.15rem;height:1.15rem;margin-top:.35rem;accent-color:var(--accent);flex:none}
+.flow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.35rem .8rem;font-weight:600}
+.flow b{color:var(--muted)}
+.boxes{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.boxes div{border:2px solid var(--accent);border-radius:8px;min-width:4.2rem;text-align:center;background:var(--surface)}
+.boxes div small{display:block;background:var(--accent);color:#fff;font-family:var(--mono)}
+.boxes div span{display:block;padding:.2rem .4rem;font-family:var(--mono)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
+a.card{display:flex;flex-direction:column;position:relative;overflow:hidden;
+  border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--cs),var(--surface) 70%);padding:1rem 1.1rem;color:var(--text);text-decoration:none;
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 22%,transparent)}
+a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.card .week{display:inline-block;align-self:flex-start;margin:0 0 .5rem;padding:.05rem .7rem;border-radius:999px;
+  background:var(--c);color:var(--surface);font-weight:700;font-size:.9rem}
+.card h3{margin:0 0 .4rem;color:var(--c);line-height:1.5}
+.card p{margin:.3rem 0}
+.card .go{margin-top:auto;padding-top:.5rem;font-weight:700;color:var(--c)}
+a.card:hover .go{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+blockquote{margin:1rem 0;padding:.4rem 1.1rem;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0}
+.shots{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1rem 0}
+figure.shot{margin:0;flex:0 1 250px;text-align:center}
+figure.shot img{display:block;width:100%;height:auto;border:6px solid #30353b;border-radius:18px}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:.4rem}
+svg.diagram{max-width:100%;height:auto;display:block;margin:1rem auto;color:var(--text)}
+footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:1.2rem 16px;text-align:center}
+@media print{header.site,.toc,button.copy,button.theme,.fontsize,button.sidebar-hide,button.sidebar-show{display:none !important}
+  details{border:none}details>summary{display:none}details>*{display:block!important}
+  .layout{display:block}body{font-size:12pt}}
+.toc-audio{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem .75rem;margin-bottom:1.2rem}
+.toc-audio-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem}
+.toc-audio-title{font-weight:700;color:var(--text);font-size:.86rem;display:flex;align-items:center;gap:.3rem}
+.toc-audio-badge{font-size:.75rem;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:999px;font-family:var(--mono);font-weight:600}
+.toc-audio-tracks{display:flex;gap:.3rem;margin-bottom:.55rem}
+.toc-track-btn{flex:1 1 0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;
+  padding:.2rem .3rem;font-size:.78rem;cursor:pointer;line-height:1.4}
+.toc-track-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.toc-audio-controls{display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem}
+.toc-audio-btn{background:var(--accent);color:#fff;border:none;border-radius:50%;width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;line-height:1;flex-shrink:0;transition:transform .1s,background-color .15s}
+.toc-audio-btn:hover{filter:brightness(1.1);transform:scale(1.06)}
+.toc-audio-progress-wrap{flex:1;height:7px;background:var(--line);border-radius:999px;cursor:pointer;position:relative;overflow:hidden}
+.toc-audio-progress-bar{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .1s linear}
+.toc-audio-time-row{display:flex;justify-content:flex-end;font-size:.75rem;color:var(--muted);font-family:var(--mono);margin-bottom:.45rem}
+.toc-audio-speed{display:flex;align-items:center;justify-content:space-between;gap:.25rem;padding-top:.45rem;border-top:1px solid var(--line)}
+.toc-speed-label{font-size:.74rem;color:var(--muted);font-weight:600}
+.toc-speed-btns{display:flex;gap:.2rem;flex-wrap:wrap}
+.toc-speed-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:.08rem .32rem;font-size:.75rem;cursor:pointer;font-family:var(--mono);line-height:1.2}
+.toc-speed-btn:hover{border-color:var(--accent);color:var(--accent)}
+.toc-speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.toc-qr{margin-top:1.3rem;padding-top:.9rem;border-top:1px solid var(--line);text-align:center}
+.toc-qr-title{font-size:.8rem;font-weight:700;color:var(--text);margin:0 0 .55rem}
+.toc-qr-code{display:inline-block;background:#fff;padding:.4rem;border-radius:6px;line-height:0}
+.toc-qr-code svg{display:block;width:124px;height:124px}
+.toc-qr-hint{font-size:.72rem;color:var(--muted);margin:.5rem 0 0;line-height:1.5}
+@media (max-width:960px){.toc-qr{display:none}}
+.deck{margin:1.2rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.deck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.deck-stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#14213D}
+.deck-canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.deck-slide{position:absolute;inset:0}
+.deck-slide>section{position:relative;width:1920px;height:1080px;overflow:hidden;line-height:1.4;font-size:32px}
+.deck-slide :is(h1,h2,h3,p,ol,ul,li,table){margin:0;padding:0;border:0;max-width:none;overflow-wrap:normal}
+.deck-slide h1{line-height:1.1}.deck-slide h2{line-height:1.15}.deck-slide h3{line-height:1.2}
+.deck-slide ol,.deck-slide ul{padding-left:1.4em}
+.deck-slide table{width:100%;border-collapse:collapse;background:transparent}
+.deck-slide th,.deck-slide td{border:1px solid #D9D3C4;padding:.35em .6em;text-align:left;background:transparent}
+.deck-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.45rem .8rem;border-top:1px solid var(--line);background:var(--surface-2)}
+.deck-bar button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.15rem .8rem;cursor:pointer;font-size:.9rem}
+.deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.deck-bar button:disabled{opacity:.4;cursor:default}
+.deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
+.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+@media print{.deck{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site">
+  <a class="brand" href="index.html">Flutter APP 開發講義</a>
+  <nav class="pages" aria-label="講義"><a href="index.html">首頁</a><a href="flutter-unit01.html">Unit 1</a><a href="flutter-unit02.html">Unit 2</a><a href="flutter-unit03.html">Unit 3</a><a href="flutter-unit04.html">Unit 4</a><a href="flutter-unit05.html">Unit 5</a><a href="flutter-unit06a.html" aria-current="page">Unit 6A</a><a href="flutter-unit07a.html">Unit 7A</a></nav>
+  <div class="fontsize" role="group" aria-label="文字大小">
+    <button type="button" data-fs="normal" aria-label="文字大小：標準" aria-pressed="true">A</button>
+    <button type="button" data-fs="medium" aria-label="文字大小：中" aria-pressed="false">A</button>
+    <button type="button" data-fs="large" aria-label="文字大小：大" aria-pressed="false">A</button>
+  </div>
+  <button class="theme" type="button" aria-label="切換深色／淺色模式">◐</button>
+</header>
+<div class="layout"><nav class="toc" aria-label="本頁目錄"><div class="sidebar-bar"><button class="sidebar-hide" type="button" aria-label="隱藏側欄">◀ 隱藏側欄</button></div><p class="toc-title">本頁目錄</p><ol><li><a href="#brief">1. 任務情境</a></li><li><a href="#background">2. 背景知識：咖啡豆怎麼烘焙？</a></li><li><a href="#start">3. 開始專案</a></li><li><a href="#t1">4. 任務 6A-1：豆子真的先變冷了嗎？</a></li><li><a href="#t2">5. 任務 6A-2：瓦斯和電熱</a></li><li><a href="#t3">6. 任務 6A-3：建立熱模型</a></li><li><a href="#t4">7. 任務 6A-4：隨機，但要合理</a></li><li><a href="#t5">8. 任務 6A-5：分析曲線</a></li><li><a href="#t6">9. 任務 6A-6：圖表 APP 與 CSV</a></li><li><a href="#evidence">10. 證明你的模型合理</a></li><li><a href="#deliver">11. 完成檢查與討論</a></li><li><a href="#stuck">12. 卡住時怎麼辦？</a></li><li><a href="#more">13. 延伸閱讀與下一步</a></li></ol><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" width="180" height="180" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h45v45h-45z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h4m2 0h3m1 0h2m1 0h1m2 0h2m1 0h1m1 0h7m-37 1h1m5 0h1m1 0h2m2 0h5m1 0h1m1 0h3m1 0h3m3 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h2m4 0h3m2 0h1m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h3m1 0h1m2 0h2m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m2 0h1m1 0h3m3 0h4m2 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m4 0h1m1 0h1m1 0h1m1 0h1m8 0h1m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m3 0h2m1 0h1m1 0h4m2 0h1m2 0h3m-29 1h1m5 0h1m1 0h1m1 0h2m1 0h2m1 0h1m5 0h5m1 0h3m2 0h3m-36 1h2m1 0h1m9 0h1m2 0h3m4 0h3m1 0h1m3 0h3m1 0h1m-33 1h5m2 0h1m1 0h2m1 0h2m2 0h1m1 0h1m5 0h2m2 0h3m1 0h2m-35 1h2m1 0h1m2 0h2m1 0h1m6 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h1m-36 1h3m2 0h3m3 0h5m3 0h1m2 0h2m2 0h2m1 0h2m4 0h1m-35 1h2m1 0h1m1 0h3m1 0h2m2 0h2m1 0h3m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m-34 1h1m1 0h1m1 0h4m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m3 0h2m1 0h5m1 0h2m-34 1h1m4 0h3m4 0h2m2 0h1m2 0h1m1 0h1m2 0h1m3 0h1m1 0h2m-35 1h2m1 0h2m1 0h2m2 0h1m2 0h3m2 0h1m1 0h1m1 0h6m1 0h2m1 0h1m1 0h3m-36 1h1m1 0h2m2 0h1m1 0h1m1 0h1m4 0h2m5 0h1m3 0h2m4 0h1m1 0h1m-34 1h2m1 0h3m1 0h4m3 0h2m1 0h1m1 0h5m1 0h3m1 0h1m2 0h1m1 0h1m-37 1h1m1 0h1m5 0h1m1 0h2m1 0h4m1 0h1m4 0h1m4 0h3m2 0h1m2 0h1m-37 1h1m1 0h5m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m-34 1h1m1 0h1m1 0h1m1 0h4m1 0h2m1 0h1m1 0h5m1 0h1m1 0h5m2 0h1m1 0h1m-35 1h2m4 0h2m1 0h1m2 0h6m3 0h2m1 0h6m1 0h3m1 0h2m-36 1h1m3 0h1m1 0h7m3 0h3m2 0h2m3 0h1m2 0h4m1 0h2m-37 1h2m1 0h1m1 0h2m1 0h2m5 0h1m1 0h1m1 0h2m6 0h1m2 0h1m-31 1h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m2 0h2m1 0h1m2 0h3m1 0h3m1 0h1m1 0h1m-34 1h1m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m2 0h2m1 0h1m1 0h2m-37 1h1m1 0h4m1 0h3m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h5m-36 1h1m2 0h1m2 0h3m1 0h1m3 0h2m1 0h1m1 0h2m3 0h9m1 0h3m-29 1h3m1 0h5m1 0h2m1 0h8m3 0h1m-33 1h7m5 0h4m1 0h5m1 0h4m1 0h1m1 0h1m1 0h1m2 0h2m-37 1h1m5 0h1m3 0h4m2 0h1m6 0h2m1 0h1m1 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m2 0h1m3 0h8m1 0h2m-36 1h1m1 0h3m1 0h1m4 0h2m1 0h1m2 0h1m2 0h1m1 0h3m2 0h1m2 0h1m2 0h2m1 0h1m-37 1h1m1 0h3m1 0h1m2 0h4m11 0h1m1 0h1m2 0h1m3 0h1m1 0h2m-37 1h1m5 0h1m5 0h1m2 0h2m1 0h1m7 0h5m1 0h2m2 0h1m-37 1h7m1 0h1m1 0h1m5 0h1m2 0h1m2 0h3m3 0h1m1 0h2m1 0h1m2 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></nav><main id="main"><button class="sidebar-show" type="button" aria-label="顯示側欄">▶ 顯示側欄</button><h1>Unit 6A：烘豆曲線產生器（專題任務）</h1>
+<p class="lead">這一次沒有完整程式可以照著做。你會拿到一份任務說明、必要的背景知識、起始專案和部分測試，<strong>自己設計並完成一個烘豆曲線產生器</strong>。遇到困難時，可以逐層打開提示，但提示只會幫你找到方向，不會直接給答案。</p>
+
+<h3>完成後，你應該能做到（完成了就打勾，會自動記在這台電腦的瀏覽器裡）</h3>
+<ul class="goals">
+  <li><input type="checkbox" id="g1"><label for="g1">用自己的話解釋烘豆曲線與回溫點</label></li>
+  <li><input type="checkbox" id="g2"><label for="g2">把熱的流向變成每秒更新的模型</label></li>
+  <li><input type="checkbox" id="g3"><label for="g3">讓瓦斯和電熱有不同的反應</label></li>
+  <li><input type="checkbox" id="g4"><label for="g4">產生每批不同、可以重現，而且合理的曲線</label></li>
+  <li><input type="checkbox" id="g5"><label for="g5">計算 RoR，並處理雜訊和缺少的資料</label></li>
+  <li><input type="checkbox" id="g6"><label for="g6">完成圖表 APP 和 CSV 匯出工具</label></li>
+  <li><input type="checkbox" id="g7"><label for="g7">用測試和實驗紀錄，說明模型為什麼合理、有哪些限制</label></li>
+</ul>
+
+<div class="callout tip"><p class="callout-title">下載起始專案</p>
+<p><a href="downloads/flutter-unit06a-07a-coffee-roaster-starter.zip" download>下載 flutter-coffee-roaster-starter.zip</a>：Unit 6A 和 Unit 7A 共用這個專案。裡面有資料格式、小範例、部分測試和標有 <code>TODO</code> 的程式。</p></div>
+<div class="callout warn"><p class="callout-title">只能用於模擬</p>
+<p>你完成的是教學用模型，沒有用真正的烘豆機校正。<strong>不能用它預測真實的烘焙結果，也不能拿來設定或控制真正的機器</strong>。</p></div>
+
+<h2 id="brief">1. 任務情境</h2>
+<p>一間小型咖啡烘焙坊想訓練新進人員。每次練習都使用真正的咖啡豆，不但成本高，也很難重現同樣的狀況。他們希望你的團隊先做一個<strong>烘豆曲線產生器</strong>，並提出下面的需求：</p>
+<blockquote>
+<p>「每一批都要有一點不同，但不能像隨便畫的線。我們有瓦斯和電熱兩種機器，反應速度不一樣。新人要能看懂豆溫、風溫、鍋溫、上升速度和火力之間的關係。看到奇怪的曲線時，也要能重新產生同一批，一起討論原因。」</p>
+</blockquote>
+<h3>需要完成的成果</h3>
+<ul>
+  <li>一個熱模型，每秒計算豆溫、風溫、鍋溫和加熱器的實際輸出。</li>
+  <li>可以用 seed 重現的隨機批次，並支援瓦斯和電熱。</li>
+  <li>可以計算回溫點、RoR 和 DTR 的分析程式。</li>
+  <li>一個圖表 APP，以及一個 CSV 匯出工具。</li>
+  <li>測試結果與模型調整紀錄。</li>
+</ul>
+<p>下圖是其中一種成果。你可以使用不同的版面，但要滿足第 9 節的需求。</p>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-coffee-roaster/gen-gas.png" alt="APP 畫面：瓦斯烘焙的成果範例" width="780" height="2340" loading="lazy"><figcaption>瓦斯烘焙的成果範例</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-coffee-roaster/gen-electric.png" alt="APP 畫面：電熱烘焙的成果範例" width="780" height="2340" loading="lazy"><figcaption>電熱烘焙的成果範例</figcaption></figure>
+</div>
+<p><strong>先觀察再動手</strong>：比較兩張圖的風溫、鍋溫和火力，至少寫下三個差異，並推測原因。</p>
+
+<h2 id="background">2. 背景知識：咖啡豆怎麼烘焙？</h2>
+<p>滾筒式烘豆機會先預熱，再放入室溫的生豆。加熱器會加熱空氣和鍋體，再把熱傳給豆子。操作者通常無法直接知道豆子內部的溫度，只能觀察感測器、聲音、顏色和氣味。</p>
+<div class="flow"><span>預熱</span><b>→</b><span>入豆</span><b>→</b><span>回溫點</span><b>→</b><span>脫水與轉黃</span><b>→</b><span>一爆</span><b>→</b><span>下豆</span></div>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>名詞</th><th>意思</th></tr>
+<tr><td>豆溫（BT）</td><td>豆堆裡感測器的讀數，不一定等於豆子本身的溫度</td></tr>
+<tr><td>風溫（AT）</td><td>熱空氣感測器的讀數</td></tr>
+<tr><td>鍋溫（PT）</td><td>鍋體感測器的讀數</td></tr>
+<tr><td>回溫點</td><td>入豆後，豆溫曲線的最低點</td></tr>
+<tr><td>一爆</td><td>豆子內部壓力升高，開始發出爆裂聲</td></tr>
+<tr><td>RoR</td><td>豆溫上升的速度，單位是 °C／分</td></tr>
+<tr><td>DTR</td><td>從一爆到下豆的時間，占總烘焙時間的百分比</td></tr>
+<tr><td>設定火力</td><td>操作者要求的火力</td></tr>
+<tr><td>實際輸出</td><td>加熱器目前真正的輸出，可能還沒到達設定值</td></tr>
+</table></div>
+<h3>烘焙時，豆子會發生什麼事？</h3>
+<ul>
+  <li><strong>吸收熱量</strong>：豆子從熱空氣和鍋體得到熱。溫差越大，傳熱越快。</li>
+  <li><strong>水分蒸發</strong>：蒸發會吸收熱量，讓豆子升溫變慢。</li>
+  <li><strong>化學反應</strong>：烘焙後期會放出一些熱，因此降低火力後，RoR 不一定會立刻下降。</li>
+</ul>
+<p>研究發現，忽略水分蒸發或化學反應放熱，都會讓預測的豆溫產生偏差。基本版本至少要考慮水分蒸發，進階版本可以再加入化學反應。</p>
+<h3>瓦斯和電熱有什麼不同？</h3>
+<p>一般來說，瓦斯對火力調整的反應比電熱快。不同機器把熱傳給空氣和鍋體的比例也可能不同。火焰通常有穩定燃燒的最低限制，因此本任務規定，<strong>瓦斯只能使用 0%，或 20% 到 100%；電熱可以使用 0% 到 100%</strong>。這是教學設定，不是所有機器的標準。</p>
+
+<h2 id="start">3. 開始專案</h2>
+<ol>
+  <li>解壓縮專案，用 VS Code 打開 <code>flutter-coffee-roaster-starter</code> 資料夾。</li>
+  <li>執行下面的指令，確認環境正常。</li>
+  <li>搜尋 <code>TODO 6A</code>，找出需要完成的地方。</li>
+</ol>
+<pre class="term">flutter pub get
+flutter analyze
+flutter run -d chrome -t lib/chart_example.dart       <span class="t-com"># 看得到折線圖，就可以開始</span>
+flutter test test/unit06a_test.dart                   <span class="t-com"># 剛開始會失敗，這是正常的</span></pre>
+<p>每完成一項任務，就執行對應的測試。例如：</p>
+<pre class="term">flutter test test/unit06a_test.dart --plain-name "6A-2"</pre>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>任務</th><th>完成的內容</th><th>確認方式</th></tr>
+<tr><td>6A-1</td><td>觀察延遲，解釋回溫點</td><td>實驗紀錄</td></tr>
+<tr><td>6A-2</td><td>瓦斯與電熱</td><td><code>6A-2</code> 測試</td></tr>
+<tr><td>6A-3</td><td>每秒更新的熱模型</td><td><code>6A-3</code> 測試</td></tr>
+<tr><td>6A-4</td><td>隨機批次與完整曲線</td><td><code>6A-4</code> 測試，以及自己寫的進階測試</td></tr>
+<tr><td>6A-5</td><td>RoR、回溫點與 DTR</td><td><code>6A-5</code> 測試，以及自己寫的測試</td></tr>
+<tr><td>6A-6</td><td>圖表 APP 與 CSV</td><td>實際操作與檢查清單</td></tr>
+</table></div>
+<div class="callout key"><p class="callout-title">保留公開的名稱和資料格式</p>
+<p>測試和 Unit 7A 會使用起始專案的類別、函式和公開欄位，請保留它們的名稱和用法。你可以自由新增欄位、函式和檔案，內部做法也由你決定。<strong>不要修改題目提供的測試</strong>，但要加入自己的測試。</p></div>
+<h3>怎麼使用提示和 AI？</h3>
+<ul>
+  <li>先自己試，再打開<strong>一層</strong>提示。試過之後，再決定是否打開下一層。</li>
+  <li>可以請 AI 解釋概念、錯誤訊息或幫忙找出測試漏洞。每次都要確認答案，並能用自己的話解釋採用的程式。</li>
+  <li>記錄重要的提問、採用或拒絕的建議，以及你怎麼確認結果。</li>
+</ul>
+
+<h2 id="t1">4. 任務 6A-1：豆子真的先變冷了嗎？</h2>
+<p><strong>問題</strong>：25 度的豆子放進預熱後的烘豆機，應該會一直升溫。但豆溫曲線卻先快速下降，再慢慢上升。為什麼？</p>
+<h3>線索：有延遲的變化</h3>
+<p>溫度不會立刻到達目標。溫差越大，變化越快。每過一秒，可以這樣更新：</p>
+<pre class="term">新的數值 = 目前數值 + (目標數值 - 目前數值) ÷ 延遲秒數</pre>
+<figure class="code"><figcaption><span class="file">s03a_heating.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-com">// 物體在 200 度的環境中逐漸升溫</span>
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-key">const</span> environment = <span class="t-num">200.0</span>;
+  <span class="t-key">const</span> lagSeconds = <span class="t-num">60.0</span>;
+  <span class="t-key">var</span> temperature = <span class="t-num">25.0</span>;
+
+  <span class="t-key">for</span> (<span class="t-key">var</span> second = <span class="t-num">0</span>; second &lt;= <span class="t-num">240</span>; second++) {
+    <span class="t-key">if</span> (second % <span class="t-num">60</span> == <span class="t-num">0</span>) {
+      <span class="t-fn">print</span>(<span class="t-str">&#x27;<span class="t-int">$second</span> 秒：<span class="t-int">${temperature.toStringAsFixed(1)}</span> 度&#x27;</span>);
+    }
+    temperature += (environment - temperature) / lagSeconds;
+  }
+}</code></pre></figure><details class="reveal"><summary>先猜猜看會印出什麼，再點我看執行結果</summary><div class="output"><div class="output-label">執行結果</div><pre>0 秒：25.0 度
+60 秒：136.2 度
+120 秒：176.7 度
+180 秒：191.5 度
+240 秒：196.9 度</pre></div></details>
+<h3>你的實驗</h3>
+<ol>
+  <li>執行範例，再把延遲改成 20 秒和 120 秒，比較結果。</li>
+  <li>另外寫一個小程式，<strong>同時</strong>追蹤兩個溫度：室溫的豆子，以及預熱過的感測器。</li>
+  <li>每 15 秒印出兩個溫度，找出感測器讀數的最低點。</li>
+  <li>改變感測器的延遲，觀察最低點的時間和溫度怎麼改變。</li>
+</ol>
+<p><strong>需要記錄</strong>：先寫下預測，再記錄使用的數值和結果，最後用一段話解釋回溫點。說明時要清楚分開「豆子的溫度」和「感測器的讀數」。</p>
+<details><summary>提示 1：先找出兩個目標</summary>
+<p>豆子會逐漸接近周圍的高溫。感測器又會逐漸接近哪一個溫度？</p></details>
+<details><summary>提示 2：觀察轉折</summary>
+<p>比較感測器讀數高於豆溫和低於豆溫時，下一秒各會往哪個方向變化。最低點附近，兩個數值有什麼關係？</p></details>
+
+<h2 id="t2">5. 任務 6A-2：瓦斯和電熱</h2>
+<p><strong>問題</strong>：兩台機器都把火力從 80% 改成 40%。為什麼不能讓實際輸出立刻變成 40%？兩台機器又該怎麼表現出差異？</p>
+<h3>需求</h3>
+<ul>
+  <li>在 <code>HeaterType</code> 加入需要的特性，至少包含最大功率、輸出延遲，以及熱分給空氣和鍋體的比例。</li>
+  <li>完成 <code>validatePower</code>。0 和 100 可以使用，超出範圍時要說明原因。</li>
+  <li>遵守第 2 節的瓦斯火力限制。邊界值 19 和 20 也要自己測試。</li>
+  <li>瓦斯的實際輸出必須比電熱更快接近設定值。</li>
+</ul>
+<h3>思考問題</h3>
+<ul>
+  <li>如果之後要加入第三種加熱器，哪些程式需要修改？怎麼減少重複的 <code>if</code>？</li>
+  <li>熱的比例加起來應該是多少？如果不是，模型會發生什麼問題？</li>
+</ul>
+<details><summary>提示 1：把差異變成資料</summary>
+<p>複習 enum 的建構式和 <code>final</code> 欄位。模擬器只要讀取加熱器的特性，不必在每個步驟檢查它是瓦斯還是電熱。</p></details>
+<details><summary>提示 2：選擇延遲</summary>
+<p>瓦斯可以從幾秒開始試，電熱則從數十秒開始。接著檢查改變火力 10 秒後，兩者有沒有明顯差異。</p></details>
+
+<h2 id="t3">6. 任務 6A-3：建立熱模型</h2>
+<p><strong>問題</strong>：操作者只改變火力，豆溫、風溫和鍋溫卻會一起改變。你要怎麼用程式表示熱在三者之間的流動？</p>
+<svg class="diagram" viewBox="0 0 720 340" width="720" role="img" aria-label="加熱器、空氣、鍋體和豆子四個方塊，加熱器與空氣、鍋體相連，空氣、鍋體和豆子也彼此相連">
+  <rect x="280" y="16" width="160" height="52" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+  <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"><rect x="60" y="144" width="160" height="52" rx="10"/><rect x="500" y="144" width="160" height="52" rx="10"/></g>
+  <rect x="280" y="272" width="160" height="52" rx="10" fill="var(--tip-soft)" stroke="var(--tip)" stroke-width="1.5"/>
+  <g fill="currentColor" text-anchor="middle" font-size="18"><text x="360" y="48">加熱器</text><text x="140" y="176">空氣</text><text x="580" y="176">鍋體</text><text x="360" y="304">豆子</text></g>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"><path d="M276 42H140V140"/><path d="M444 42H580V140"/><path d="M224 170H496"/><path d="M140 200V298H276"/><path d="M580 200V298H444"/></g>
+</svg>
+<p>圖中的虛線代表可能的熱傳遞，但<strong>還沒有畫方向</strong>。先在紙上加上箭頭，再補上散熱和水分蒸發。思考哪些熱傳遞的方向可能隨溫度改變。</p>
+<h3>可以使用的物理關係</h3>
+<pre class="term">每秒傳遞的熱 = 傳熱係數 × 兩邊的溫差
+每秒溫度變化 = (得到的熱 - 失去的熱) ÷ 熱容量</pre>
+<p>熱的單位是焦耳（J），功率的單位是瓦特（W）。<strong>1 W 就是每秒 1 J</strong>，所以每次更新一秒時，兩者可以直接搭配使用。</p>
+<h3>需求</h3>
+<ul>
+  <li>先在 <code>RoastBatch</code> 加入模型需要的條件和預設值，例如入豆溫度、室溫、豆重、含水率和一爆溫度。</li>
+  <li>模擬豆子、空氣和鍋體的溫度，並處理加熱器延遲、散熱和水分蒸發。</li>
+  <li>分開保存<strong>豆子本身的溫度</strong>和<strong>豆溫感測器的讀數</strong>。APP 只能讀到感測器的數值。</li>
+  <li>剛建立模擬器時，<code>current</code> 就要有第 0 秒的資料。<code>step()</code> 每次前進一秒。</li>
+  <li><code>firstCrackAt</code> 只記錄第一次一爆。使用豆子本身的溫度判斷，再比較一爆時的感測器讀數。</li>
+  <li><code>hasBeans</code> 是 <code>false</code> 時，豆子不再參與熱傳遞。Unit 7A 會用到這個狀態。</li>
+  <li>加入小幅的感測器雜訊，但不能影響模型內部的真實溫度。相同條件要產生相同的雜訊。</li>
+</ul>
+<h3>開始試驗的範圍</h3>
+<p>下面是 1 公斤豆子的<strong>試驗範圍</strong>，不是標準答案。先從範圍中間附近開始，再根據結果調整。</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>項目</th><th>試驗範圍</th></tr>
+<tr><td>加熱器最大功率</td><td>4500 到 8500 W</td></tr>
+<tr><td>直接加熱空氣的比例</td><td>瓦斯可以高一點，電熱可以低一點，都在 0.3 到 0.6 之間</td></tr>
+<tr><td>空氣到豆子的傳熱係數</td><td>2 到 7 W/°C</td></tr>
+<tr><td>鍋體到豆子的傳熱係數</td><td>3 到 10 W/°C</td></tr>
+<tr><td>鍋體和空氣的傳熱係數</td><td>6 到 22 W/°C</td></tr>
+<tr><td>空氣散熱係數</td><td>5 到 13 W/°C</td></tr>
+<tr><td>鍋體散熱係數</td><td>3 到 9 W/°C</td></tr>
+<tr><td>空氣的等效熱容量</td><td>1500 到 4000 J/°C</td></tr>
+<tr><td>鍋體的等效熱容量</td><td>2500 到 6500 J/°C</td></tr>
+<tr><td>每公斤豆子的熱容量</td><td>1500 到 2000 J/°C</td></tr>
+<tr><td>豆溫感測器延遲</td><td>20 到 60 秒</td></tr>
+<tr><td>入豆與一爆溫度</td><td>入豆約 190 到 200 °C；豆子本身約在 198 到 202 °C 開始一爆</td></tr>
+<tr><td>生豆含水率</td><td>約 10% 到 12%</td></tr>
+</table></div>
+<p>「空氣的等效熱容量」也包含風道等會一起升溫的部分，所以比單純的空氣大很多。水分蒸發時，每公斤約需要 240 萬焦耳。</p>
+<details><summary>提示 1：先列出每一秒的流程</summary>
+<p>先不要寫公式，用文字列出每一秒要做的事。計算熱傳遞時，應該使用這一秒剛開始的溫度，還是已經更新到一半的溫度？兩種做法的結果可能不同。</p></details>
+<details><summary>提示 2：檢查熱的去向</summary>
+<p>空氣傳給豆子 100 J 時，豆子得到 100 J，空氣就要失去 100 J。逐條檢查熱傳遞，確認每一份熱在兩邊的正負號相反。</p></details>
+<details><summary>提示 3：處理水分蒸發</summary>
+<p>記錄剩餘水量。豆子還很冷時，蒸發很少；溫度越高，蒸發越快。可以讓<strong>每秒蒸發剩餘水量的一小部分</strong>，並讓比例隨溫度增加。在約 150 °C 時，比例可以從每秒 0.1% 到 0.6% 之間開始試。想想看：怎麼確保蒸發量不會超過剩餘水量？</p></details>
+<details><summary>提示 4：逐步加入功能</summary>
+<p>依序完成加熱器、空氣與鍋體、豆子、水分、感測器延遲，最後才加入雜訊。每完成一步，就印出第 0、60、120 秒的資料，確認變化方向合理。</p></details>
+
+<h2 id="t4">7. 任務 6A-4：隨機，但要合理</h2>
+<p><strong>問題</strong>：下面的程式每分鐘隨機產生一個溫度。每個數字都在範圍內，為什麼仍然不像烘豆曲線？</p>
+<figure class="code"><figcaption><span class="file">s04b_bad_curve.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:math&#x27;</span>;
+
+<span class="t-com">// 每分鐘各自抽一個溫度，看起來不像烘豆曲線</span>
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-key">final</span> random = <span class="t-type">Random</span>(<span class="t-num">42</span>);
+  <span class="t-key">for</span> (<span class="t-key">var</span> minute = <span class="t-num">0</span>; minute &lt;= <span class="t-num">8</span>; minute++) {
+    <span class="t-key">final</span> temperature = <span class="t-num">90</span> + random.<span class="t-fn">nextInt</span>(<span class="t-num">121</span>);
+    <span class="t-fn">print</span>(<span class="t-str">&#x27;<span class="t-int">$minute</span> 分：<span class="t-int">$temperature</span> 度&#x27;</span>);
+  }
+}</code></pre></figure><details class="reveal"><summary>先猜猜看會印出什麼，再點我看執行結果</summary><div class="output"><div class="output-label">執行結果</div><pre>0 分：167 度
+1 分：128 度
+2 分：129 度
+3 分：205 度
+4 分：111 度
+5 分：125 度
+6 分：185 度
+7 分：106 度
+8 分：97 度</pre></div></details>
+<h3>需求</h3>
+<ul>
+  <li>完成 <code>RoastBatch.random(seed)</code>。思考哪些條件每一批都可能不同，以及合理的變化範圍。</li>
+  <li>為兩種加熱器設計火力計畫，決定什麼時間使用多少火力。每次操作也要有一點差異。</li>
+  <li>完成 <code>generateProfile</code>。從第 0 秒開始記錄，每秒一筆，直到下豆或達到 <code>maxSeconds</code>。</li>
+  <li>在達到時間限制前，豆溫感測器到達下豆溫度，<code>completed</code> 才是 <code>true</code>。請選擇合理的下豆溫度，例如 208 到 214 °C。</li>
+  <li>相同的 seed 和程式要產生相同結果，不同 seed 要有差異。</li>
+</ul>
+<h3>基本目標</h3>
+<p>起始專案的測試會檢查兩種加熱器，各 20 批：</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>檢查項目</th><th>範圍</th></tr>
+<tr><td>完成</td><td>每一批都在 18 分鐘內達到下豆溫度</td></tr>
+<tr><td>回溫點</td><td>0:45 到 2:00，70 到 115 °C</td></tr>
+<tr><td>一爆</td><td>7:00 到 13:00</td></tr>
+<tr><td>下豆</td><td>8:00 到 16:00</td></tr>
+<tr><td>風溫與鍋溫</td><td>100 到 320 °C</td></tr>
+</table></div>
+<h3>進階目標：讓曲線更像真的</h3>
+<p>通過基本測試，不代表曲線形狀已經合理。完成任務 6A-5 後，請<strong>自己寫測試</strong>，檢查兩種加熱器各至少 10 批：</p>
+<ul>
+  <li>回溫點在 0:50 到 1:50，溫度是 75 到 110 °C。</li>
+  <li>一爆在 7:30 到 12:00，下豆在 8:30 到 14:30。</li>
+  <li>風溫和鍋溫都不超過 300 °C。</li>
+  <li>用 30 秒間隔計算三個時間的 RoR：<strong>A</strong> 是回溫點後 2 分鐘，<strong>B</strong> 是 A 和一爆中間的時間，<strong>C</strong> 是一爆時。A 至少比 B 高 5 °C／分，C 最多只能比 B 高 0.5 °C／分。</li>
+</ul>
+<p>這些都是教學模擬器的目標，不是烘豆標準。想一想：只用一種固定火力，能不能達到進階目標？先預測，再用實驗確認。</p>
+<details><summary>提示 1：什麼該隨機？</summary>
+<p>溫度是結果。哪些<strong>原因</strong>會造成每一批不同？每次從很小的變化範圍開始，確認 20 批都合理後，再慢慢增加。</p></details>
+<details><summary>提示 2：一入豆就結束？</summary>
+<p>查看第 0 秒的豆溫感測器讀數。它已經接近或高於下豆溫度嗎？什麼時候開始檢查才合理？另外，如果豆溫永遠達不到目標，迴圈要怎麼結束？</p></details>
+<details><summary>提示 3：設計火力計畫</summary>
+<p>先用三到五個時間點。烘焙前段需要比較多熱，越接近一爆，通常越需要減少火力。因為熱傳遞有延遲，要比想看到變化的時間更早調整。</p></details>
+<h3>模型調整線索</h3>
+<p><strong>一次只改一項</strong>，記錄原來的數值、新的數值和結果。也要固定 seed，才能公平比較。</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>看到的結果</th><th>可以先試試看</th></tr>
+<tr><td>回溫點太早</td><td>稍微增加豆溫感測器延遲</td></tr>
+<tr><td>回溫點太晚</td><td>稍微減少豆溫感測器延遲</td></tr>
+<tr><td>回溫溫度太高</td><td>稍微降低空氣和鍋體到豆子的傳熱係數</td></tr>
+<tr><td>回溫溫度太低</td><td>稍微提高空氣和鍋體到豆子的傳熱係數</td></tr>
+<tr><td>一爆太早或溫度太高</td><td>所有階段的火力都降低 5%</td></tr>
+<tr><td>一爆太晚或無法完成</td><td>所有階段的火力都提高 5%</td></tr>
+<tr><td>RoR 沒有明顯下降</td><td>前段火力提高 5%，後段火力降低 5%</td></tr>
+<tr><td>溫度突然變成無限大</td><td>檢查熱的正負號、單位和熱容量</td></tr>
+</table></div>
+<p>這些是方向，不保證一次就成功。修正一個問題後，可能出現另一個問題，所以每次都要重新執行所有測試。連續調整幾次仍沒有進展時，先回到試驗範圍的中間附近，再逐項比較。</p>
+
+<h2 id="t5">8. 任務 6A-5：分析曲線</h2>
+<p><strong>問題</strong>：感測器的讀數只差 0.1 °C，看起來很小。但用相差 1 秒的資料計算，RoR 會差多少？換成相差 30 秒呢？先自己算，再用模擬資料確認。</p>
+<h3>需求</h3>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>功能</th><th>規則</th></tr>
+<tr><td>RoR</td><td>往前找第一筆<strong>至少</strong>相差 <code>window</code> 秒的資料，並用實際經過的秒數計算。沒有合適的資料，或時間差超過 <code>window</code> 的兩倍時，回傳 <code>null</code></td></tr>
+<tr><td>回溫點</td><td>確認豆溫已經開始回升，才回傳最低點，不能被小雜訊誤導。如果第一筆資料晚於入豆後 30 秒，就無法確定，回傳 <code>null</code></td></tr>
+<tr><td>DTR</td><td>還沒有一爆，或時間不正確時，回傳 <code>null</code></td></tr>
+</table></div>
+<h3>自己補上的測試</h3>
+<ul>
+  <li>資料中斷太久、完全沒有資料，以及剛好等於時間界線。</li>
+  <li>豆溫還在下降時，不能提早判斷回溫點。</li>
+  <li>豆溫下降途中，因為雜訊而短暫上升 0.2 °C。</li>
+  <li>從第 200 秒才開始收到資料。</li>
+</ul>
+<details><summary>提示 1：不要用資料筆數代表時間</summary>
+<p>往前數 30 筆，不一定是 30 秒。資料可能漏掉，Unit 7A 也可能不是每秒記錄一筆。應該比較哪個欄位？</p></details>
+<details><summary>提示 2：怎麼確認已經回溫？</summary>
+<p>一邊讀資料，一邊記住目前最低點。等豆溫回升到<strong>明顯大於雜訊</strong>時再確認。自己決定需要回升多少，並用測試說明理由。</p></details>
+
+<h2 id="t6">9. 任務 6A-6：圖表 APP 與 CSV</h2>
+<p><strong>問題</strong>：新進人員要怎麼在一個畫面中，看出「火力改變」和「溫度改變」之間的時間差？</p>
+<h3>APP 需求</h3>
+<ul>
+  <li>可以輸入 seed，檢查內容，並顯示清楚的錯誤訊息。</li>
+  <li>可以選擇瓦斯或電熱，也可以隨機產生一批。</li>
+  <li>顯示回溫點、一爆、下豆時間和 DTR。沒有完成的批次也要清楚標示。</li>
+  <li>畫出豆溫、風溫、鍋溫、RoR、設定火力和實際輸出，並標出一爆。</li>
+  <li>標示單位和圖例。不能只用顏色分辨不同的線，所有圖也要能比較同一個時間。</li>
+  <li>在手機寬度的畫面上，文字和圖表都不能超出螢幕。</li>
+</ul>
+<h3>CSV 需求</h3>
+<ul>
+  <li>可以從命令列指定 seed 和加熱方式。參數錯誤時，要說明正確用法。</li>
+  <li>第一列是欄位名稱，之後每秒一列。沒有 RoR 的資料要怎麼表示？</li>
+  <li>用試算表開啟 CSV，畫出豆溫曲線，確認和 APP 一致。</li>
+</ul>
+<h3>圖表小範例</h3>
+<p>這個範例只畫一條固定資料的線。請先看懂它，再設計自己的圖表：</p>
+<figure class="code"><figcaption><span class="file">chart_example.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:fl_chart/fl_chart.dart&#x27;</span>;
+<span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
+
+<span class="t-key">void</span> <span class="t-fn">main</span>() {
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">ChartExamplePage</span>()));
+}
+
+<span class="t-com">// fl_chart 的最小範例：用固定資料畫一條線。</span>
+<span class="t-com">// TODO 6A-6：參考這個範例，設計自己的烘豆圖表。</span>
+<span class="t-key">class</span> <span class="t-type">ChartExamplePage</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
+  <span class="t-key">const</span> <span class="t-type">ChartExamplePage</span>({<span class="t-key">super</span>.key});
+
+  @override
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+    <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
+      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;折線圖範例&#x27;</span>)),
+      body: <span class="t-type">Padding</span>(
+        padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
+        child: <span class="t-type">SizedBox</span>(
+          height: <span class="t-num">240</span>,
+          child: <span class="t-type">LineChart</span>(
+            <span class="t-type">LineChartData</span>(
+              minY: <span class="t-num">0</span>,
+              maxY: <span class="t-num">40</span>,
+              lineBarsData: [
+                <span class="t-type">LineChartBarData</span>(
+                  spots: <span class="t-key">const</span> [
+                    <span class="t-type">FlSpot</span>(<span class="t-num">0</span>, <span class="t-num">10</span>), <span class="t-com">// x 是時間，y 是數值</span>
+                    <span class="t-type">FlSpot</span>(<span class="t-num">1</span>, <span class="t-num">25</span>),
+                    <span class="t-type">FlSpot</span>(<span class="t-num">2</span>, <span class="t-num">18</span>),
+                    <span class="t-type">FlSpot</span>(<span class="t-num">3</span>, <span class="t-num">30</span>),
+                  ],
+                  dotData: <span class="t-key">const</span> <span class="t-type">FlDotData</span>(show: <span class="t-key">false</span>),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre></figure>
+<details><summary>提示 1：先畫出版面</summary>
+<p>溫度、RoR 和火力的單位與範圍不同。全部放進同一張圖，會發生什麼問題？如果分開，怎麼讓同一個時間對齊？</p></details>
+<details><summary>提示 2：轉換資料</summary>
+<p>每一條線都需要一組 <code>FlSpot</code>。先寫一個小函式，把 <code>RoastPoint</code> 清單轉成需要的點，再想想怎麼讓不同的線共用它。RoR 是 <code>null</code> 時，應該畫成 0，還是不畫？</p></details>
+<details><summary>提示 3：查詢需要的設定</summary>
+<p>到 <a href="https://github.com/imaNNeo/fl_chart/blob/main/repo_files/documentations/line_chart.md" target="_blank" rel="noopener">fl_chart 的 LineChart 文件</a>搜尋：<code>dashArray</code>、<code>titlesData</code>、<code>extraLinesData</code>、<code>minX</code> 和 <code>maxX</code>。每次只加入一項，確認畫面正常後再繼續。</p></details>
+
+<h2 id="evidence">10. 證明你的模型合理</h2>
+<p>不要只展示最好看的一條曲線。請準備下面的證據：</p>
+<ol>
+  <li><strong>測試結果</strong>：題目提供的測試，以及自己加入的測試。</li>
+  <li><strong>多批結果</strong>：兩種加熱器各至少 100 批，整理一爆和下豆時間的最短、平均和最長值，以及沒有完成的批數。</li>
+  <li><strong>比較實驗</strong>：使用相同的批次條件和火力變化，只改變加熱方式，比較兩者的反應。</li>
+  <li><strong>調整紀錄</strong>：至少五次。每次都寫出看到的問題、改變的項目、預測和實際結果。<strong>失敗的嘗試也要保留</strong>。</li>
+  <li><strong>模型限制</strong>：至少列出三項真實機器有、但模型沒有處理的因素，並說明可能的影響。</li>
+</ol>
+<div class="callout key"><p class="callout-title">調整紀錄的寫法（格式範例）</p>
+<p>「問題：有三批無法在時間內完成。改變：所有階段的火力提高 5%。預測：每一批都能完成，但一爆會提早。結果：全部完成，但有一批的一爆太早。下一步：……」</p>
+<p>這只是格式範例，請使用自己的實驗結果。</p></div>
+
+<h2 id="deliver">11. 完成檢查與討論</h2>
+<h3>建議整理的成果</h3>
+<ul>
+  <li>可以執行的專案，並在 README 寫出執行方法。</li>
+  <li>熱的流向圖、APP 的 widget tree 和狀態說明。</li>
+  <li>第 10 節的證據、AI 使用紀錄和 APP 畫面。</li>
+</ul>
+<h3>完成前，逐項確認</h3>
+<ul>
+  <li>執行 <code>flutter analyze</code> 沒有問題，題目提供的 <code>6A</code> 測試全部通過。</li>
+  <li>換一台使用相同 Dart 版本的電腦，相同的 seed 仍能產生相同曲線。</li>
+  <li>每位組員都能解釋回溫點，以及一項自己調整過的參數。</li>
+  <li>圖表的單位、圖例和時間軸都清楚，不看顏色也能分辨線條。</li>
+  <li>說明中沒有宣稱這個模型可以代表真正的機器。</li>
+</ul>
+<h3>討論問題</h3>
+<ul>
+  <li>兩組使用不同的參數，卻都通過測試，哪一組的模型比較正確？還需要什麼資料才能判斷？</li>
+  <li>測試範圍太寬或太窄時，各會造成什麼問題？</li>
+  <li>RoR 的時間間隔增加時，獲得了什麼，又失去了什麼？</li>
+  <li>如果火力一改變，豆溫就立刻改變，會讓新進人員學到什麼錯誤觀念？</li>
+</ul>
+
+<h2 id="stuck">12. 卡住時怎麼辦？</h2>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>狀況</th><th>先檢查</th></tr>
+<tr><td>UnimplementedError</td><td>訊息裡的 TODO 編號，代表還沒有完成的任務</td></tr>
+<tr><td>6A-3 測試失敗</td><td>第 0 秒的資料是否存在，以及 <code>second</code> 是否每次只增加 1</td></tr>
+<tr><td>程式一直執行</td><td>迴圈是否每次都前進一秒，以及有沒有檢查 <code>maxSeconds</code></td></tr>
+<tr><td>結果無法重現</td><td>是否有任何地方使用沒有 seed 的 <code>Random()</code></td></tr>
+<tr><td>只有一種加熱器失敗</td><td>該加熱器的功率、熱的比例和火力計畫</td></tr>
+<tr><td>不知道該改哪個數字</td><td>固定 seed，畫出曲線，再根據第 7 節的線索一次只改一項</td></tr>
+</table></div>
+<p>請別人幫忙前，先準備：<strong>想完成什麼、預期結果、實際結果、使用的 seed，以及已經試過的方法</strong>。</p>
+
+<h2 id="more">13. 延伸閱讀與下一步</h2>
+<ul>
+  <li><a href="https://perfectdailygrind.com/2020/07/using-roast-curves-to-guide-the-coffee-roasting-process/" target="_blank" rel="noopener">使用烘豆曲線</a></li>
+  <li><a href="https://www.frontiersin.org/articles/10.3389/frfst.2025.1603783/full" target="_blank" rel="noopener">咖啡豆烘焙的熱模型研究</a></li>
+  <li><a href="https://api.dart.dev/dart-math/Random/Random.html" target="_blank" rel="noopener">Dart：Random 與 seed</a>（亂數的產生方式可能隨版本改變）</li>
+  <li><a href="https://pub.dev/packages/fl_chart" target="_blank" rel="noopener">fl_chart 套件</a></li>
+</ul>
+<p>完成後，繼續進行 <a href="flutter-unit07a.html">Unit 7A：烘豆監控與火力控制 APP</a>，讓你的模型變成可以即時控制的模擬烘豆機。</p>
+</main></div>
+<footer class="site"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p><p>參考資料：docs.flutter.dev 與 dart.dev 官方文件（CC BY 4.0）。</p></footer>
+<script>
+(function(){
+  var root=document.documentElement,key='flutter-handout-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  document.querySelector('button.theme').addEventListener('click',function(){
+    var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark';
+    try{localStorage.setItem(key,root.dataset.theme);}catch(e){}
+  });
+  var sbKey='flutter-handout-sidebar',hasToc=!!document.querySelector('.toc');
+  function setSb(hidden){if(hidden)root.dataset.sidebar='hidden';else delete root.dataset.sidebar;}
+  try{if(hasToc&&localStorage.getItem(sbKey)==='hidden')setSb(true);}catch(e){}
+  [['button.sidebar-hide',true],['button.sidebar-show',false]].forEach(function(pair){
+    var b=document.querySelector(pair[0]);if(!b)return;
+    b.addEventListener('click',function(){
+      setSb(pair[1]);
+      try{localStorage.setItem(sbKey,pair[1]?'hidden':'shown');}catch(e){}
+      var other=document.querySelector(pair[1]?'button.sidebar-show':'button.sidebar-hide');if(other)other.focus();
+    });
+  });
+  var fsKey='flutter-handout-fontsize',fsBtns=document.querySelectorAll('.fontsize button');
+  function setFs(v){
+    if(v==='normal')delete root.dataset.fs;else root.dataset.fs=v;
+    fsBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fs===v));});
+  }
+  try{var fsSaved=localStorage.getItem(fsKey);if(fsSaved==='medium'||fsSaved==='large')setFs(fsSaved);}catch(e){}
+  fsBtns.forEach(function(b){b.addEventListener('click',function(){
+    setFs(b.dataset.fs);
+    try{localStorage.setItem(fsKey,b.dataset.fs);}catch(e){}
+  });});
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=btn.closest('figure').querySelector('pre').innerText;
+      var done=function(){btn.textContent='已複製 ✓';setTimeout(function(){btn.textContent='複製';},1500);};
+      if(navigator.clipboard){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+      function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+        try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+    });
+  });
+  var page=location.pathname.split('/').pop()||'index.html';
+  document.querySelectorAll('.goals input').forEach(function(box,i){
+    var id='flutter-handout-'+page+'-goal-'+i;
+    try{box.checked=localStorage.getItem(id)==='1';}catch(e){}
+    box.addEventListener('change',function(){try{localStorage.setItem(id,box.checked?'1':'0');}catch(e){}});
+  });
+  var links=document.querySelectorAll('.toc a');
+  if(links.length&&'IntersectionObserver' in window){
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+      if(en.isIntersecting){links.forEach(function(a){a.classList.remove('active');});
+        var a=map[en.target.id];if(a)a.classList.add('active');}
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h);});
+  }
+  document.querySelectorAll('.deck').forEach(function(deck){
+    var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
+    var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    function fit(){
+      var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
+      canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+    }
+    function show(n){
+      i=(n+slides.length)%slides.length;
+      slides.forEach(function(el,k){el.hidden=k!==i;});
+      count.textContent=(i+1)+' / '+slides.length;
+    }
+    deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
+    deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    fullButton.addEventListener('click',function(){
+      if(document.fullscreenElement){document.exitFullscreen();}
+      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+    });
+    deck.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
+      if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
+      if(e.key==='Home'){show(0);e.preventDefault();}
+      if(e.key==='End'){show(slides.length-1);e.preventDefault();}
+      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+    });
+    if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
+    document.addEventListener('fullscreenchange',function(){
+      var active=document.fullscreenElement===deck;
+      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
+      wasFullscreen=active;
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      fit();
+    });
+    fit();
+  });
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+  var audio=document.getElementById('podcast-audio')||document.querySelector('audio');
+  if(audio){
+    var playBtn=document.getElementById('tocAudioPlay');
+    var timeDisplay=document.getElementById('tocAudioTime');
+    var progressWrap=document.getElementById('tocAudioProgressWrap');
+    var progressBar=document.getElementById('tocAudioProgressBar');
+    var allSpeedBtns=document.querySelectorAll('.speed-btn, .toc-speed-btn');
+    function fmt(s){
+      if(isNaN(s)||!isFinite(s))return '00:00';
+      var m=Math.floor(s/60),sec=Math.floor(s%60);
+      return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+    }
+    function updateUI(){
+      if(timeDisplay){
+        timeDisplay.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+      }
+      if(progressBar&&audio.duration){
+        progressBar.style.width=((audio.currentTime/audio.duration)*100)+'%';
+      }
+    }
+    if(playBtn){
+      playBtn.addEventListener('click',function(){
+        if(audio.paused){audio.play();}else{audio.pause();}
+      });
+    }
+    audio.addEventListener('play',function(){if(playBtn)playBtn.textContent='⏸';});
+    audio.addEventListener('pause',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('ended',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('timeupdate',updateUI);
+    audio.addEventListener('loadedmetadata',updateUI);
+    audio.addEventListener('durationchange',updateUI);
+    if(progressWrap){
+      progressWrap.addEventListener('click',function(e){
+        if(!audio.duration)return;
+        var r=progressWrap.getBoundingClientRect();
+        var pos=(e.clientX-r.left)/r.width;
+        audio.currentTime=Math.max(0,Math.min(1,pos))*audio.duration;
+      });
+    }
+    var badge=document.querySelector('.toc-audio-badge'),trackBtns=document.querySelectorAll('.toc-track-btn');
+    trackBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(btn.getAttribute('aria-pressed')==='true')return;
+        var rate=audio.playbackRate;
+        audio.pause();audio.src=btn.dataset.src;audio.load();
+        audio.defaultPlaybackRate=rate;audio.playbackRate=rate;
+        if(badge)badge.textContent=btn.dataset.duration;
+        if(timeDisplay)timeDisplay.textContent='00:00 / '+btn.dataset.duration;
+        if(progressBar)progressBar.style.width='0%';
+        if(playBtn)playBtn.textContent='▶';
+        trackBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});
+      });
+    });
+    allSpeedBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var spd=parseFloat(btn.getAttribute('data-speed'));
+        if(!spd)return;
+        audio.playbackRate=spd;audio.defaultPlaybackRate=spd;
+        allSpeedBtns.forEach(function(b){
+          var bSpd=parseFloat(b.getAttribute('data-speed'));
+          if(Math.abs(bSpd-spd)<0.01){b.classList.add('active');}else{b.classList.remove('active');}
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

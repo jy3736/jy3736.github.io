@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 7A：烘豆監控與火力控制 APP（專題任務）｜Flutter APP 開發講義</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--surface-2:#f3f1ec;--text:#1f2328;--muted:#5b6270;
+  --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
+  --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
+  --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#6a737d;--t-str:#0a7a3e;--t-int:#b35900;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;
+  --term-bg:#1e2227;--term-text:#e6e6e6;
+  --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+}
+*{box-sizing:border-box}
+:root{--fs:1}
+:root[data-fs="medium"]{--fs:1.12}
+:root[data-fs="large"]{--fs:1.25}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px * var(--fs))/1.8 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;z-index:10;background:var(--surface);padding:.3rem .6rem}
+header.site{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;
+  padding:.6rem max(16px,5%);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--text);text-decoration:none}
+nav.pages{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
+nav.pages a{padding:.15rem .7rem;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.92rem}
+nav.pages a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fontsize{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.fontsize button{border:0;background:transparent;color:var(--muted);cursor:pointer;height:2.2rem;min-width:2rem;padding:0 .45rem;line-height:1;font-weight:600}
+.fontsize button+button{border-left:1px solid var(--line)}
+.fontsize button[data-fs="normal"]{font-size:13px}
+.fontsize button[data-fs="medium"]{font-size:16px}
+.fontsize button[data-fs="large"]{font-size:19px}
+.fontsize button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+button.sidebar-hide,button.sidebar-show{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:.2rem .8rem;cursor:pointer;font-size:.82rem;line-height:1.5}
+button.sidebar-hide:hover,button.sidebar-show:hover{color:var(--accent);border-color:var(--accent)}
+.sidebar-bar{position:sticky;top:-1.5rem;z-index:2;display:flex;justify-content:flex-end;
+  margin:-1.5rem 0 .6rem;padding:1.5rem 0 .5rem;background:var(--bg);border-bottom:1px solid var(--line)}
+button.sidebar-show{display:none;position:fixed;left:.8rem;top:4.6rem;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+:root[data-sidebar="hidden"] button.sidebar-show{display:inline-block}
+@media (max-width:960px){.sidebar-bar{position:static;margin:0;padding:0;border:0}
+  button.sidebar-hide,button.sidebar-show{position:fixed;left:auto;right:1rem;top:auto;bottom:1rem;z-index:6;
+  margin:0;padding:.45rem .95rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}}
+button.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  width:2.2rem;height:2.2rem;cursor:pointer;font-size:1rem}
+.layout{display:grid;grid-template-columns:clamp(240px,22vw,340px) minmax(0,1fr);gap:clamp(1.5rem,2.4vw,2.5rem);width:90%;margin:0 auto}
+.layout.single{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .layout{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .toc{display:none}
+@media (min-width:961px){:root[data-sidebar="hidden"] .layout{width:80%}}
+main{min-width:0;padding-block:1.5rem 4rem}
+.toc{position:sticky;top:4.5rem;align-self:start;max-height:calc(100vh - 5.5rem);overflow:auto;padding-block:1.5rem;font-size:.9rem}
+.toc-title{font-weight:700;margin:0 0 .4rem;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:.25rem .65rem;color:var(--muted);text-decoration:none;line-height:1.5;margin-left:-2px;border-left:2px solid transparent}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);gap:0;width:92%}
+  header.site{padding-inline:4%}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:1rem;margin-top:1.2rem}}
+@media (max-width:640px){body{font-size:calc(16px * var(--fs))}
+  .brand{flex:1}nav.pages{order:3;flex-basis:100%}
+  .layout{width:94%}
+  header.site{padding-inline:3%}
+  main{padding-block:1rem 3rem}
+  h2{margin:2.4rem 0 .8rem;font-size:1.35rem}
+  .toc{font-size:.88rem}}
+h1{font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1.35;margin:.5rem 0 .6rem}
+h2{font-size:1.5rem;line-height:1.4;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;margin:2rem 0 .6rem}
+p,li{max-width:none}
+.lead{font-size:1.08rem;color:var(--muted)}
+.step-badge{display:inline-block;min-width:1.8rem;padding:0 .45rem;margin-right:.4rem;border-radius:6px;background:var(--accent);color:#fff;
+  text-align:center;font-size:.95rem;line-height:1.8rem;vertical-align:.15em}
+code,kbd{font-family:var(--mono);font-size:.9em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05rem .35rem;border-radius:5px;overflow-wrap:anywhere}
+main{overflow-wrap:break-word}
+.flow span{max-width:100%;overflow-wrap:anywhere}
+kbd{background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;padding:.05rem .4rem;border-radius:5px}
+figure.code{margin:1.1rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.35rem .5rem .35rem .9rem;
+  border-bottom:1px solid var(--line);background:var(--surface-2);font-size:.85rem;color:var(--muted)}
+.file{font-family:var(--mono)}
+button.copy{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.1rem .7rem;cursor:pointer;font-size:.85rem}
+figure.code pre,.output pre,pre.term{margin:0;padding:.9rem 1rem;overflow-x:auto;font:calc(14.5px * var(--fs))/1.65 var(--mono);color:var(--code-text);tab-size:2}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-int{color:var(--t-int);font-weight:600}
+.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}
+.output{margin:.6rem 0 1rem;border-radius:var(--radius);overflow:hidden;background:var(--term-bg)}
+.output-label{font-size:.8rem;color:#9aa4b2;padding:.35rem 1rem 0}
+.output pre{color:var(--term-text)}
+.output.is-error pre{color:#ffb4ae}
+pre.term{background:var(--term-bg);color:var(--term-text);border-radius:var(--radius);margin:1rem 0}
+pre.term .t-com{color:#8b949e}
+details{margin:.8rem 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+details>summary{cursor:pointer;padding:.6rem 1rem;font-weight:600;list-style:none;color:var(--accent)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▶";display:inline-block;margin-right:.5rem;font-size:.75em;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>:not(summary){margin-inline:1rem}
+details[open]{padding-bottom:.4rem}
+.stdin-note{font-size:.92rem;color:var(--muted);margin:.2rem 1rem}
+.callout{border-left:4px solid var(--c);background:var(--cs);border-radius:0 var(--radius) var(--radius) 0;padding:.7rem 1rem;margin:1.2rem 0}
+.callout>.callout-title{font-weight:700;color:var(--c);margin:0 0 .2rem}
+.callout>:last-child{margin-bottom:0}.callout p{margin:.3rem 0}
+.tip{--c:var(--tip);--cs:var(--tip-soft)}.warn{--c:var(--warn);--cs:var(--warn-soft)}
+.key{--c:var(--key);--cs:var(--key-soft)}.err{--c:var(--err);--cs:var(--err-soft)}
+.try{--c:var(--accent);--cs:var(--accent-soft)}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface-2)}
+.nowrap1 td:first-child,.nowrap1 th:first-child{white-space:nowrap}
+.goals{list-style:none;padding:0}
+.goals li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0}
+.goals input{width:1.15rem;height:1.15rem;margin-top:.35rem;accent-color:var(--accent);flex:none}
+.flow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.35rem .8rem;font-weight:600}
+.flow b{color:var(--muted)}
+.boxes{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.boxes div{border:2px solid var(--accent);border-radius:8px;min-width:4.2rem;text-align:center;background:var(--surface)}
+.boxes div small{display:block;background:var(--accent);color:#fff;font-family:var(--mono)}
+.boxes div span{display:block;padding:.2rem .4rem;font-family:var(--mono)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
+a.card{display:flex;flex-direction:column;position:relative;overflow:hidden;
+  border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--cs),var(--surface) 70%);padding:1rem 1.1rem;color:var(--text);text-decoration:none;
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 22%,transparent)}
+a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.card .week{display:inline-block;align-self:flex-start;margin:0 0 .5rem;padding:.05rem .7rem;border-radius:999px;
+  background:var(--c);color:var(--surface);font-weight:700;font-size:.9rem}
+.card h3{margin:0 0 .4rem;color:var(--c);line-height:1.5}
+.card p{margin:.3rem 0}
+.card .go{margin-top:auto;padding-top:.5rem;font-weight:700;color:var(--c)}
+a.card:hover .go{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+blockquote{margin:1rem 0;padding:.4rem 1.1rem;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0}
+.shots{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1rem 0}
+figure.shot{margin:0;flex:0 1 250px;text-align:center}
+figure.shot img{display:block;width:100%;height:auto;border:6px solid #30353b;border-radius:18px}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:.4rem}
+svg.diagram{max-width:100%;height:auto;display:block;margin:1rem auto;color:var(--text)}
+footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:1.2rem 16px;text-align:center}
+@media print{header.site,.toc,button.copy,button.theme,.fontsize,button.sidebar-hide,button.sidebar-show{display:none !important}
+  details{border:none}details>summary{display:none}details>*{display:block!important}
+  .layout{display:block}body{font-size:12pt}}
+.toc-audio{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem .75rem;margin-bottom:1.2rem}
+.toc-audio-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem}
+.toc-audio-title{font-weight:700;color:var(--text);font-size:.86rem;display:flex;align-items:center;gap:.3rem}
+.toc-audio-badge{font-size:.75rem;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:999px;font-family:var(--mono);font-weight:600}
+.toc-audio-tracks{display:flex;gap:.3rem;margin-bottom:.55rem}
+.toc-track-btn{flex:1 1 0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;
+  padding:.2rem .3rem;font-size:.78rem;cursor:pointer;line-height:1.4}
+.toc-track-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.toc-audio-controls{display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem}
+.toc-audio-btn{background:var(--accent);color:#fff;border:none;border-radius:50%;width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;line-height:1;flex-shrink:0;transition:transform .1s,background-color .15s}
+.toc-audio-btn:hover{filter:brightness(1.1);transform:scale(1.06)}
+.toc-audio-progress-wrap{flex:1;height:7px;background:var(--line);border-radius:999px;cursor:pointer;position:relative;overflow:hidden}
+.toc-audio-progress-bar{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .1s linear}
+.toc-audio-time-row{display:flex;justify-content:flex-end;font-size:.75rem;color:var(--muted);font-family:var(--mono);margin-bottom:.45rem}
+.toc-audio-speed{display:flex;align-items:center;justify-content:space-between;gap:.25rem;padding-top:.45rem;border-top:1px solid var(--line)}
+.toc-speed-label{font-size:.74rem;color:var(--muted);font-weight:600}
+.toc-speed-btns{display:flex;gap:.2rem;flex-wrap:wrap}
+.toc-speed-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:.08rem .32rem;font-size:.75rem;cursor:pointer;font-family:var(--mono);line-height:1.2}
+.toc-speed-btn:hover{border-color:var(--accent);color:var(--accent)}
+.toc-speed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.toc-qr{margin-top:1.3rem;padding-top:.9rem;border-top:1px solid var(--line);text-align:center}
+.toc-qr-title{font-size:.8rem;font-weight:700;color:var(--text);margin:0 0 .55rem}
+.toc-qr-code{display:inline-block;background:#fff;padding:.4rem;border-radius:6px;line-height:0}
+.toc-qr-code svg{display:block;width:124px;height:124px}
+.toc-qr-hint{font-size:.72rem;color:var(--muted);margin:.5rem 0 0;line-height:1.5}
+@media (max-width:960px){.toc-qr{display:none}}
+.deck{margin:1.2rem 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.deck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.deck-stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#14213D}
+.deck-canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.deck-slide{position:absolute;inset:0}
+.deck-slide>section{position:relative;width:1920px;height:1080px;overflow:hidden;line-height:1.4;font-size:32px}
+.deck-slide :is(h1,h2,h3,p,ol,ul,li,table){margin:0;padding:0;border:0;max-width:none;overflow-wrap:normal}
+.deck-slide h1{line-height:1.1}.deck-slide h2{line-height:1.15}.deck-slide h3{line-height:1.2}
+.deck-slide ol,.deck-slide ul{padding-left:1.4em}
+.deck-slide table{width:100%;border-collapse:collapse;background:transparent}
+.deck-slide th,.deck-slide td{border:1px solid #D9D3C4;padding:.35em .6em;text-align:left;background:transparent}
+.deck-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.45rem .8rem;border-top:1px solid var(--line);background:var(--surface-2)}
+.deck-bar button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.15rem .8rem;cursor:pointer;font-size:.9rem}
+.deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.deck-bar button:disabled{opacity:.4;cursor:default}
+.deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
+.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+@media print{.deck{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site">
+  <a class="brand" href="index.html">Flutter APP 開發講義</a>
+  <nav class="pages" aria-label="講義"><a href="index.html">首頁</a><a href="flutter-unit01.html">Unit 1</a><a href="flutter-unit02.html">Unit 2</a><a href="flutter-unit03.html">Unit 3</a><a href="flutter-unit04.html">Unit 4</a><a href="flutter-unit05.html">Unit 5</a><a href="flutter-unit06a.html">Unit 6A</a><a href="flutter-unit07a.html" aria-current="page">Unit 7A</a></nav>
+  <div class="fontsize" role="group" aria-label="文字大小">
+    <button type="button" data-fs="normal" aria-label="文字大小：標準" aria-pressed="true">A</button>
+    <button type="button" data-fs="medium" aria-label="文字大小：中" aria-pressed="false">A</button>
+    <button type="button" data-fs="large" aria-label="文字大小：大" aria-pressed="false">A</button>
+  </div>
+  <button class="theme" type="button" aria-label="切換深色／淺色模式">◐</button>
+</header>
+<div class="layout"><nav class="toc" aria-label="本頁目錄"><div class="sidebar-bar"><button class="sidebar-hide" type="button" aria-label="隱藏側欄">◀ 隱藏側欄</button></div><p class="toc-title">本頁目錄</p><ol><li><a href="#brief">1. 任務情境</a></li><li><a href="#system">2. 系統與訊息規格</a></li><li><a href="#rules">3. 必須遵守的安全規則</a></li><li><a href="#start">4. 任務與測試</a></li><li><a href="#t1">5. 任務 7A-1：不要相信收到的資料</a></li><li><a href="#t2">6. 任務 7A-2：設計烘豆機控制器</a></li><li><a href="#t3">7. 任務 7A-3：把安全保護放在烘豆機端</a></li><li><a href="#t4">8. 任務 7A-4：模擬烘豆機與即時資料</a></li><li><a href="#t5">9. 任務 7A-5：設計監控 APP</a></li><li><a href="#acceptance">10. 整個系統的驗收</a></li><li><a href="#deliver">11. 完成檢查與討論</a></li><li><a href="#stuck">12. 卡住時怎麼辦？</a></li><li><a href="#more">13. 延伸挑戰與參考資料</a></li></ol><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" width="180" height="180" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h45v45h-45z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h1m2 0h1m1 0h4m1 0h2m1 0h1m2 0h2m1 0h1m1 0h7m-37 1h1m5 0h1m1 0h2m2 0h4m2 0h1m1 0h3m1 0h3m3 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m4 0h3m2 0h1m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h3m1 0h1m2 0h2m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h2m4 0h4m2 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m3 0h2m1 0h1m1 0h1m1 0h1m8 0h1m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h2m2 0h1m2 0h1m1 0h4m2 0h1m2 0h3m-29 1h1m5 0h1m1 0h4m1 0h1m2 0h1m5 0h5m1 0h3m2 0h3m-36 1h3m2 0h1m1 0h2m1 0h2m1 0h1m2 0h3m4 0h3m1 0h1m3 0h3m1 0h1m-34 1h1m1 0h3m3 0h2m1 0h1m1 0h2m2 0h1m1 0h1m5 0h2m2 0h3m1 0h2m-35 1h1m2 0h1m1 0h3m2 0h1m5 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h1m-36 1h1m1 0h1m2 0h1m1 0h1m3 0h5m3 0h1m2 0h2m2 0h2m1 0h2m4 0h1m-35 1h4m1 0h2m2 0h3m1 0h2m1 0h3m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m-32 1h1m1 0h1m1 0h2m3 0h1m2 0h2m2 0h1m2 0h2m3 0h2m1 0h5m1 0h2m-34 1h3m2 0h1m1 0h1m2 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h1m3 0h1m1 0h2m-35 1h1m2 0h5m4 0h4m2 0h1m1 0h1m1 0h6m1 0h2m1 0h1m1 0h3m-33 1h2m2 0h2m2 0h1m3 0h2m5 0h1m3 0h2m4 0h1m1 0h1m-34 1h2m1 0h8m3 0h2m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m-37 1h1m2 0h1m6 0h1m1 0h5m1 0h1m4 0h1m4 0h3m2 0h1m2 0h1m-37 1h1m2 0h4m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m-35 1h2m1 0h3m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m1 0h1m1 0h5m2 0h1m1 0h1m-34 1h1m2 0h4m4 0h1m2 0h3m3 0h2m1 0h6m1 0h3m1 0h2m-33 1h1m2 0h2m1 0h4m3 0h3m2 0h2m3 0h1m2 0h4m1 0h2m-37 1h1m5 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h2m6 0h1m2 0h1m-31 1h2m3 0h1m2 0h1m1 0h1m3 0h1m2 0h2m1 0h1m2 0h3m1 0h3m1 0h1m1 0h1m-34 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m2 0h2m1 0h1m1 0h2m-37 1h1m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h5m-36 1h1m2 0h1m2 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h2m3 0h9m1 0h3m-29 1h1m1 0h1m1 0h5m1 0h2m1 0h8m3 0h1m-33 1h7m5 0h4m1 0h5m1 0h4m1 0h1m1 0h1m1 0h1m2 0h2m-37 1h1m5 0h1m2 0h1m1 0h2m3 0h1m6 0h2m1 0h1m1 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h1m2 0h1m3 0h8m1 0h2m-36 1h1m1 0h3m1 0h1m3 0h2m5 0h1m2 0h1m1 0h3m2 0h1m2 0h1m2 0h2m1 0h1m-37 1h1m1 0h3m1 0h1m2 0h4m11 0h1m1 0h1m2 0h1m3 0h1m1 0h2m-37 1h1m5 0h1m4 0h1m3 0h2m1 0h1m7 0h5m1 0h2m2 0h1m-37 1h7m1 0h1m1 0h1m5 0h1m2 0h1m2 0h3m3 0h1m1 0h2m1 0h1m2 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></nav><main id="main"><button class="sidebar-show" type="button" aria-label="顯示側欄">▶ 顯示側欄</button><h1>Unit 7A：烘豆監控與火力控制 APP（專題任務）</h1>
+<p class="lead">你在 Unit 6A 完成的模型，現在要變成一台<strong>可以透過 MQTT 操作的模擬烘豆機</strong>。你還要設計一個 APP，即時顯示曲線並控制火力。真正的挑戰不是讓按鈕有反應，而是<strong>訊息重複、資料中斷或 APP 當機時，系統仍然能安全處理</strong>。</p>
+
+<h3>完成後，你應該能做到（完成了就打勾，會自動記在這台電腦的瀏覽器裡）</h3>
+<ul class="goals">
+  <li><input type="checkbox" id="g1"><label for="g1">設計並檢查 MQTT 訊息</label></li>
+  <li><input type="checkbox" id="g2"><label for="g2">用狀態圖設計烘豆機控制器</label></li>
+  <li><input type="checkbox" id="g3"><label for="g3">讓安全規則在 APP 當機或斷線時仍然有效</label></li>
+  <li><input type="checkbox" id="g4"><label for="g4">正確處理重複、較舊和不同批次的資料</label></li>
+  <li><input type="checkbox" id="g5"><label for="g5">完成即時圖表和火力控制畫面</label></li>
+  <li><input type="checkbox" id="g6"><label for="g6">設計並完成失敗情況的測試</label></li>
+</ul>
+
+<div class="callout tip"><p class="callout-title">繼續使用 Unit 6A 的專案</p>
+<p>請先完成 <a href="flutter-unit06a.html">Unit 6A</a>，並通過基本測試，再開始這個單元。MQTT 的基礎請複習 <a href="flutter-unit05.html">Unit 5</a>。需要重新開始時，可以<a href="downloads/flutter-unit06a-07a-coffee-roaster-starter.zip" download>下載起始專案</a>。</p></div>
+<div class="callout err"><p class="callout-title">只能控制模擬烘豆機</p>
+<p>這個專案使用公開的 broker，也沒有帳號和權限管理，<strong>絕對不能連接真正的瓦斯或電熱設備</strong>。真正的機器必須有不依賴 APP、網路和一般程式的安全保護，例如實體緊急停止、獨立的過熱保護，以及瓦斯機的火焰偵測和瓦斯切斷裝置。安裝與修改必須由合格人員處理。</p></div>
+
+<h2 id="brief">1. 任務情境</h2>
+<p>烘焙坊很喜歡你們的曲線產生器，於是提出新的需求：</p>
+<blockquote>
+<p>「我們想讓新人像在真正的機器旁一樣操作：看著即時曲線入豆、調整火力，再決定什麼時候下豆。調整後要看得出機器有沒有接受，也要知道實際輸出到了多少。」</p>
+<p>「上次試用別的 APP，網路斷線後，畫面還一直顯示正常的溫度。有人以為機器一切正常，其實資料早就停止更新了。還有一次，同一個指令被執行了兩次。我們不希望再發生這種事。」</p>
+</blockquote>
+<h3>先找出問題</h3>
+<p>開始寫程式前，和組員討論下面的情況。分別寫出<strong>使用者會看到什麼、烘豆機應該怎麼做、APP 應該怎麼做</strong>：</p>
+<ul>
+  <li>烘焙途中，APP 突然關閉。</li>
+  <li>APP 仍連線到 broker，但烘豆機停止回報資料。</li>
+  <li>調整火力的指令送達兩次。</li>
+  <li>上一批的下豆指令，到了下一批才送達。</li>
+  <li>按下「停止加熱」時，APP 正在等待另一個指令的回覆。</li>
+  <li>火力設定已經改變，但實際輸出還沒有跟上。</li>
+</ul>
+<div class="callout key"><p class="callout-title">設計的核心問題</p>
+<p>如果 APP 在最糟的時候當機，哪些規則<strong>還必須繼續執行</strong>？這些規則應該放在哪裡？</p></div>
+
+<h2 id="system">2. 系統與訊息規格</h2>
+<svg class="diagram" viewBox="0 0 760 330" width="760" role="img" aria-label="模擬烘豆機、broker 和監控 APP，模擬烘豆機與監控 APP 透過 broker 交換四種訊息">
+  <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"><rect x="20" y="80" width="160" height="170" rx="10"/><rect x="580" y="80" width="160" height="170" rx="10"/></g>
+  <rect x="310" y="60" width="140" height="210" rx="10" fill="var(--key-soft)" stroke="var(--key)" stroke-width="1.5"/>
+  <g fill="currentColor" text-anchor="middle" font-size="18"><text x="100" y="172">模擬烘豆機</text><text x="380" y="172">Broker</text><text x="660" y="172">監控 APP</text></g>
+  <g fill="none" stroke="var(--tip)" stroke-width="2.5"><path d="M184 110H302M293 103L303 110L293 117"/><path d="M454 110H572M563 103L573 110L563 117"/></g>
+  <g fill="none" stroke="var(--warn)" stroke-width="2.5"><path d="M576 220H458M467 213L457 220L467 227"/><path d="M306 220H188M197 213L187 220L197 227"/></g>
+  <text x="380" y="34" text-anchor="middle" font-size="16" fill="var(--tip)">telemetry、ack</text>
+  <text x="380" y="306" text-anchor="middle" font-size="16" fill="var(--warn)">command、heartbeat</text>
+</svg>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>Topic 結尾</th><th>方向</th><th>內容</th></tr>
+<tr><td><code>telemetry</code></td><td>烘豆機 → APP</td><td>每秒一次，包含烘豆機目前的<strong>完整</strong>狀態</td></tr>
+<tr><td><code>ack</code></td><td>烘豆機 → APP</td><td>指令成功，或拒絕的原因</td></tr>
+<tr><td><code>command</code></td><td>APP → 烘豆機</td><td>火力、入豆、下豆、停止加熱、下一批</td></tr>
+<tr><td><code>heartbeat</code></td><td>APP → 烘豆機</td><td>文字 <code>alive</code>，表示 APP 正在執行，而且收得到新資料</td></tr>
+</table></div>
+<p>完整的 topic 已經放在 <code>lib/config.dart</code>。開始前，把 <code>change-me</code> 改成小組代號，但不要使用姓名或學號。</p>
+<h3>三種火力數字</h3>
+<p>畫面上會出現三個和火力有關的數字，請先討論每個數字由誰決定、什麼時候改變：</p>
+<ul>
+  <li>使用者在滑桿上選擇、<strong>還沒有送出</strong>的火力。</li>
+  <li>烘豆機<strong>已經接受</strong>的設定火力。</li>
+  <li>加熱器<strong>目前真正</strong>的輸出。</li>
+</ul>
+<p>收到 <code>ack</code> 時，哪一個數字已經確定？哪一個可能還在改變？</p>
+
+<h2 id="rules">3. 必須遵守的安全規則</h2>
+<p>這些規則不是選做題，所有設計都必須遵守。數字是<strong>模擬器的教學設定</strong>，不能直接用在真正的機器上。</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>編號</th><th>規則</th></tr>
+<tr><td>S1</td><td>收到停止加熱指令時，烘豆機一定要停止，不檢查批次編號或目前階段</td></tr>
+<tr><td>S2</td><td>停止後要維持停止。重新連線或收到 heartbeat 後，都不能自動恢復加熱</td></tr>
+<tr><td>S3</td><td>停止加熱<strong>不會</strong>自動下豆。停止後，如果鍋內有豆子，人員仍可以確認後再下豆</td></tr>
+<tr><td>S4</td><td>烘焙中超過 8 秒沒有收到 heartbeat，就停止加熱。剛好 8 秒仍可繼續</td></tr>
+<tr><td>S5</td><td>入豆前，最近 8 秒內必須收過 heartbeat</td></tr>
+<tr><td>S6</td><td>烘焙中，豆溫達到 230 °C、風溫達到 300 °C，或鍋溫達到 310 °C 時，停止加熱。原因要包含「過高」</td></tr>
+<tr><td>S7</td><td>加速模擬時，也要逐秒檢查溫度，不能跳過中間的資料</td></tr>
+<tr><td>S8</td><td>除了停止加熱，所有指令都要檢查批次編號</td></tr>
+<tr><td>S9</td><td>收到相同 ID 的指令時只執行一次，並回覆相同的結果。至少要記住最近 100 個指令</td></tr>
+<tr><td>S10</td><td>APP 5 秒沒有收到新資料時，要標示資料已過期、停用一般操作，並停止送出 heartbeat</td></tr>
+<tr><td>S11</td><td>APP 已連線時，不論是否正在等待其他回覆，都可以送出停止加熱</td></tr>
+<tr><td>S12</td><td>APP 無法送出停止指令，或 5 秒內沒有收到確認時，要提醒使用機器上的緊急停止</td></tr>
+</table></div>
+<div class="callout warn"><p class="callout-title">停止加熱不等於解除危險</p>
+<p>停止加熱後，鍋體和豆子仍然很熱。發生冒煙或起火時，不同機器的處理方式可能不同。一份事故調查指出，操作者把豆子放到冷卻盤後，風扇帶來的空氣讓火勢變大；也有製造商的緊急流程會設法移出豆子。使用真正的機器前，<strong>必須熟悉製造商的緊急處理流程，並接受訓練</strong>。遇到危險時不要等 APP，請立即依照該流程處理。</p></div>
+
+<h2 id="start">4. 任務與測試</h2>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>任務</th><th>完成的內容</th><th>確認方式</th></tr>
+<tr><td>7A-1</td><td>訊息格式與資料檢查</td><td><code>7A-1</code> 測試，以及自己寫的測試</td></tr>
+<tr><td>7A-2</td><td>烘豆機階段與指令</td><td><code>7A-2</code> 測試，以及自己寫的測試</td></tr>
+<tr><td>7A-3</td><td>烘豆機的安全保護</td><td><code>7A-3</code> 測試，以及自己寫的測試</td></tr>
+<tr><td>7A-4</td><td>模擬烘豆機與即時資料</td><td>自己寫的測試與 MQTT 工具</td></tr>
+<tr><td>7A-5</td><td>監控與控制 APP</td><td>自己寫的畫面測試與實際操作</td></tr>
+</table></div>
+<pre class="term">flutter test test/unit07a_test.dart --plain-name "7A-1"</pre>
+<p>題目提供的測試只檢查<strong>部分</strong>規則。通過這些測試，不代表第 3 節的規則都完成了，<strong>其餘規則要由你設計測試</strong>。提示和 AI 的使用方式與 Unit 6A 相同。</p>
+
+<h2 id="t1">5. 任務 7A-1：不要相信收到的資料</h2>
+<p><strong>問題</strong>：公開 topic 上的任何人都可能傳送內容。訊息可能不是 JSON、缺少欄位、型別錯誤，也可能出現 150% 火力或 9999 °C。怎麼避免 APP 或烘豆機因為一則訊息而當機？</p>
+<h3>完整範例：CommandAck</h3>
+<p>起始專案已經完成 <code>CommandAck</code>。先找出它怎麼處理「不是 JSON」和「欄位不正確」：</p>
+<figure class="code"><figcaption><span class="file">protocol.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:convert&#x27;</span>;
+
+<span class="t-key">import</span> <span class="t-str">&#x27;roast/heater.dart&#x27;</span>;
+<span class="t-key">import</span> <span class="t-str">&#x27;roast/simulator.dart&#x27;</span>;
+
+<span class="t-key">enum</span> <span class="t-type">RoasterPhase</span> {
+  <span class="t-fn">ready</span>(<span class="t-str">&#x27;等待入豆&#x27;</span>),
+  <span class="t-fn">roasting</span>(<span class="t-str">&#x27;烘焙中&#x27;</span>),
+  <span class="t-fn">cooling</span>(<span class="t-str">&#x27;已下豆&#x27;</span>),
+  <span class="t-fn">stopped</span>(<span class="t-str">&#x27;已停止加熱&#x27;</span>);
+
+  <span class="t-key">const</span> <span class="t-type">RoasterPhase</span>(<span class="t-key">this</span>.label);
+
+  <span class="t-key">final</span> <span class="t-type">String</span> label;
+}
+
+<span class="t-key">enum</span> <span class="t-type">CommandType</span> {
+  <span class="t-fn">power</span>(<span class="t-str">&#x27;設定火力&#x27;</span>),
+  <span class="t-fn">charge</span>(<span class="t-str">&#x27;入豆&#x27;</span>),
+  <span class="t-fn">drop</span>(<span class="t-str">&#x27;下豆&#x27;</span>),
+  <span class="t-fn">stop</span>(<span class="t-str">&#x27;停止加熱&#x27;</span>),
+  <span class="t-fn">reset</span>(<span class="t-str">&#x27;準備下一批&#x27;</span>);
+
+  <span class="t-key">const</span> <span class="t-type">CommandType</span>(<span class="t-key">this</span>.label);
+
+  <span class="t-key">final</span> <span class="t-type">String</span> label;
+}
+
+<span class="t-com">// 完整範例：指令結果。請先看懂它怎麼檢查資料，再完成另外兩個類別。</span>
+<span class="t-key">class</span> <span class="t-type">CommandAck</span> {
+  <span class="t-key">const</span> <span class="t-type">CommandAck</span>({<span class="t-key">required</span> <span class="t-key">this</span>.id, <span class="t-key">required</span> <span class="t-key">this</span>.ok, <span class="t-key">required</span> <span class="t-key">this</span>.message});
+
+  <span class="t-key">final</span> <span class="t-type">String</span> id;
+  <span class="t-key">final</span> <span class="t-type">bool</span> ok;
+  <span class="t-key">final</span> <span class="t-type">String</span> message;
+
+  static <span class="t-type">CommandAck</span>? <span class="t-fn">tryParse</span>(<span class="t-type">String</span> text) {
+    <span class="t-key">try</span> {
+      <span class="t-key">if</span> (<span class="t-fn">jsonDecode</span>(text) <span class="t-key">case</span> {
+        <span class="t-str">&#x27;id&#x27;</span>: <span class="t-key">final</span> <span class="t-type">String</span> id,
+        <span class="t-str">&#x27;ok&#x27;</span>: <span class="t-key">final</span> <span class="t-type">bool</span> ok,
+        <span class="t-str">&#x27;message&#x27;</span>: <span class="t-key">final</span> <span class="t-type">String</span> message,
+      }) {
+        <span class="t-key">return</span> <span class="t-type">CommandAck</span>(id: id, ok: ok, message: message);
+      }
+    } on <span class="t-type">FormatException</span> {
+      <span class="t-key">return</span> <span class="t-key">null</span>; <span class="t-com">// 不是 JSON</span>
+    }
+    <span class="t-key">return</span> <span class="t-key">null</span>; <span class="t-com">// 缺少欄位，或型別不正確</span>
+  }
+
+  <span class="t-type">String</span> <span class="t-fn">toJsonText</span>() {
+    <span class="t-key">return</span> <span class="t-fn">jsonEncode</span>({<span class="t-str">&#x27;id&#x27;</span>: id, <span class="t-str">&#x27;ok&#x27;</span>: ok, <span class="t-str">&#x27;message&#x27;</span>: message});
+  }
+}
+
+<span class="t-com">// 烘豆機每秒回報一次的完整狀態</span>
+<span class="t-key">class</span> <span class="t-type">Telemetry</span> {
+  <span class="t-key">const</span> <span class="t-type">Telemetry</span>({
+    <span class="t-key">required</span> <span class="t-key">this</span>.batchId,
+    <span class="t-key">required</span> <span class="t-key">this</span>.heater,
+    <span class="t-key">required</span> <span class="t-key">this</span>.phase,
+    <span class="t-key">required</span> <span class="t-key">this</span>.hasBeans,
+    <span class="t-key">required</span> <span class="t-key">this</span>.point,
+    <span class="t-key">required</span> <span class="t-key">this</span>.firstCrackAt,
+    <span class="t-key">required</span> <span class="t-key">this</span>.message,
+  });
+
+  <span class="t-key">final</span> <span class="t-type">String</span> batchId;
+  <span class="t-key">final</span> <span class="t-type">HeaterType</span> heater;
+  <span class="t-key">final</span> <span class="t-type">RoasterPhase</span> phase;
+  <span class="t-key">final</span> <span class="t-type">bool</span> hasBeans;
+  <span class="t-key">final</span> <span class="t-type">RoastPoint</span> point;
+  <span class="t-key">final</span> <span class="t-type">int</span>? firstCrackAt;
+  <span class="t-key">final</span> <span class="t-type">String</span> message;
+
+  static <span class="t-type">Telemetry</span>? <span class="t-fn">tryParse</span>(<span class="t-type">String</span> text) {
+    <span class="t-key">throw</span> <span class="t-type">UnimplementedError</span>(<span class="t-str">&#x27;TODO 7A-1：檢查並轉換 telemetry&#x27;</span>);
+  }
+
+  <span class="t-type">String</span> <span class="t-fn">toJsonText</span>() {
+    <span class="t-key">throw</span> <span class="t-type">UnimplementedError</span>(<span class="t-str">&#x27;TODO 7A-1：轉換成 JSON&#x27;</span>);
+  }
+}
+
+<span class="t-key">class</span> <span class="t-type">RoastCommand</span> {
+  <span class="t-key">const</span> <span class="t-type">RoastCommand</span>({
+    <span class="t-key">required</span> <span class="t-key">this</span>.id,
+    <span class="t-key">required</span> <span class="t-key">this</span>.batchId,
+    <span class="t-key">required</span> <span class="t-key">this</span>.type,
+    <span class="t-key">this</span>.value,
+  });
+
+  <span class="t-key">final</span> <span class="t-type">String</span> id;
+  <span class="t-key">final</span> <span class="t-type">String</span> batchId;
+  <span class="t-key">final</span> <span class="t-type">CommandType</span> type;
+  <span class="t-key">final</span> <span class="t-type">int</span>? value; <span class="t-com">// 只有設定火力時使用</span>
+
+  static <span class="t-type">RoastCommand</span>? <span class="t-fn">tryParse</span>(<span class="t-type">String</span> text) {
+    <span class="t-key">throw</span> <span class="t-type">UnimplementedError</span>(<span class="t-str">&#x27;TODO 7A-1：檢查並轉換指令&#x27;</span>);
+  }
+
+  <span class="t-type">String</span> <span class="t-fn">toJsonText</span>() {
+    <span class="t-key">throw</span> <span class="t-type">UnimplementedError</span>(<span class="t-str">&#x27;TODO 7A-1：轉換成 JSON&#x27;</span>);
+  }
+}</code></pre></figure>
+<h3>Telemetry 的 JSON 欄位</h3>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>欄位</th><th>型別與規則</th></tr>
+<tr><td><code>batchId</code></td><td>文字，每一批都不同</td></tr>
+<tr><td><code>heater</code></td><td><code>gas</code> 或 <code>electric</code></td></tr>
+<tr><td><code>phase</code></td><td><code>ready</code>、<code>roasting</code>、<code>cooling</code> 或 <code>stopped</code></td></tr>
+<tr><td><code>hasBeans</code></td><td><code>true</code> 或 <code>false</code></td></tr>
+<tr><td><code>second</code></td><td>0 以上的整數</td></tr>
+<tr><td><code>bean</code>、<code>air</code>、<code>pan</code></td><td>數字，-20 到 500</td></tr>
+<tr><td><code>power</code></td><td>整數，0 到 100</td></tr>
+<tr><td><code>output</code></td><td>數字，0 到 100</td></tr>
+<tr><td><code>firstCrackAt</code></td><td><code>null</code>，或 0 到 <code>second</code> 之間的整數</td></tr>
+<tr><td><code>message</code></td><td>給使用者看的文字</td></tr>
+</table></div>
+<p>指令的 JSON 有 <code>id</code>、<code>batchId</code>、<code>type</code> 和 <code>value</code>。<code>id</code> 不能是空字串，<code>value</code> 可以是 <code>null</code>。</p>
+<h3>需求</h3>
+<ul>
+  <li>完成 <code>Telemetry</code> 和 <code>RoastCommand</code> 的 <code>tryParse</code> 與 <code>toJsonText</code>。</li>
+  <li>遇到不正確的資料時回傳 <code>null</code>，不能拋出例外。</li>
+  <li>為每一種錯誤至少設計一個測試，範圍也要測試界線兩邊的數值。</li>
+</ul>
+<h3>思考問題</h3>
+<ul>
+  <li>為什麼每次都要傳送完整狀態，而不是只傳送改變的欄位？</li>
+  <li><code>id</code> 和 <code>batchId</code> 分別能避免什麼問題？</li>
+  <li>格式正確的訊息就一定可信嗎？指令的權限應該怎麼管理？</li>
+</ul>
+<details><summary>提示 1：分成兩步檢查</summary>
+<p>先用模式比對確認欄位和型別，再檢查狀態名稱與數值範圍。溫度在 JSON 中可能是 <code>int</code> 或 <code>double</code>，哪個型別可以同時接收兩者？</p></details>
+<details><summary>提示 2：轉換 enum</summary>
+<p>比較 <code>HeaterType.values.byName()</code> 和 <code>HeaterType.values.asNameMap()</code>。收到不存在的名稱時，兩者各會發生什麼事？</p></details>
+
+<h2 id="t2">6. 任務 7A-2：設計烘豆機控制器</h2>
+<p><strong>問題</strong>：鍋內沒有豆子時可以下豆嗎？停止加熱後可以重新設定火力嗎？如果每個按鈕都各自判斷，規則很容易互相矛盾。</p>
+<h3>四個階段</h3>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>階段</th><th>意思</th></tr>
+<tr><td><code>ready</code></td><td>已完成預熱，等待入豆</td></tr>
+<tr><td><code>roasting</code></td><td>鍋內有豆子，正在烘焙</td></tr>
+<tr><td><code>cooling</code></td><td>已經正常下豆，並停止加熱</td></tr>
+<tr><td><code>stopped</code></td><td>因為指令或安全保護而停止，鍋內可能還有豆子</td></tr>
+</table></div>
+<h3>先畫狀態圖</h3>
+<p>畫出四個階段，並用箭頭標示每個指令。<strong>不能執行的指令也要標示出來</strong>，並寫出拒絕的原因。至少回答：</p>
+<ul>
+  <li>每個階段可以接受哪些指令？</li>
+  <li>哪些情況只看 <code>phase</code> 還不夠，也要檢查 <code>hasBeans</code>？</li>
+  <li>停止後再下豆，階段應該是 <code>cooling</code> 還是 <code>stopped</code>？說明理由，並確認沒有違反 S2。</li>
+  <li>什麼時候可以準備下一批？鍋內還有豆子時呢？</li>
+</ul>
+<h3>需求</h3>
+<ul>
+  <li>使用 Unit 6A 的模擬器完成 <code>RoasterDevice</code>，但不要在裡面使用 MQTT、<code>Timer</code> 或 <code>DateTime.now()</code>。</li>
+  <li>可以在 <code>ready</code> 或 <code>roasting</code> 設定火力，並由烘豆機檢查數值。</li>
+  <li>每次啟動和每一批都要有不同的 <code>batchId</code>。準備下一批時，要產生新的豆子，並把時間和一爆紀錄歸零。</li>
+  <li>每個指令都要回覆成功或拒絕，拒絕時要說明原因。</li>
+</ul>
+<p>為了簡化，預熱和沒有豆子時的降溫可以不模擬。等待入豆時，<code>second</code> 要維持在 0。</p>
+<details><summary>提示 1：集中處理規則</summary>
+<p>讓所有指令都經過同一個地方。依序思考：哪個指令最優先？要先檢查是否重複，還是先檢查批次？改變順序可能造成什麼問題？</p></details>
+<details><summary>提示 2：<code>hasBeans</code> 的陷阱</summary>
+<p>Unit 6A 的模擬器一建立就包含豆子，但在 <code>ready</code> 階段，使用者還沒有按下入豆。控制器怎麼分辨「模擬器準備好的豆子」和「已經放進鍋內的豆子」？</p></details>
+<details><summary>提示 3：記住處理過的指令</summary>
+<p>哪一種集合可以用指令 ID 找到原來的回覆？也要想想：怎麼避免它無限增加？被拒絕的指令再次送達時，應該重新檢查，還是回覆原來的結果？</p></details>
+
+<h2 id="t3">7. 任務 7A-3：把安全保護放在烘豆機端</h2>
+<p><strong>問題</strong>：APP 當機時，無法再送出任何指令。烘豆機要怎麼知道 APP 已經沒有回應，並自行停止加熱？</p>
+<h3>需求</h3>
+<ul>
+  <li>完成第 3 節中由烘豆機負責的 S1 到 S9。</li>
+  <li>時間由 <code>now</code> 傳入，讓測試不必真的等待 8 秒。</li>
+  <li>停止後，即使設定火力已經是 0，也要繼續模擬鍋內的豆子。觀察實際輸出和溫度是否立刻歸零。</li>
+</ul>
+<h3>設計失敗測試</h3>
+<p>為每條規則設計<strong>準備、操作、預期結果</strong>。例如，S4 要測試剛好 8 秒和超過 8 秒。請再設計：</p>
+<ul>
+  <li>先送 60%，再送 40%，最後重複第一個指令。設定火力應該是多少？</li>
+  <li>停止指令使用錯誤的批次編號時，是否仍會停止？</li>
+  <li>停止後再收到 heartbeat，是否仍維持停止？</li>
+  <li>兩種加熱器都持續使用 100% 火力，是否都會因為過熱而停止？</li>
+  <li>使用 10 倍速時，溫度第一次超過限制後，是否立刻停止？</li>
+</ul>
+<details><summary>提示 1：時間差</summary>
+<p>記錄最後一次 heartbeat 的時間，再用 <code>DateTime</code> 的 <code>difference</code> 比較。還沒有收過任何 heartbeat 時，要怎麼處理？「超過 8 秒」應該用 <code>&gt;</code> 還是 <code>&gt;=</code>？</p></details>
+<details><summary>提示 2：加速時的安全檢查</summary>
+<p>如果一次前進 10 秒，最後才檢查溫度，中間可能發生什麼事？找出每一次 <code>step()</code> 之後需要做的檢查。</p></details>
+<details><summary>提示 3：共用停止流程</summary>
+<p>手動停止、過熱和失去連線的原因不同，但哪些動作相同？把相同的動作放在一起，可以避免某一種情況漏掉步驟。</p></details>
+
+<h2 id="t4">8. 任務 7A-4：模擬烘豆機與即時資料</h2>
+<h3>第一部分：連接 MQTT</h3>
+<p><strong>問題</strong>：控制器已經通過測試，怎麼讓它每秒更新並透過 MQTT 通訊，同時在斷線時繼續執行安全檢查？</p>
+<p>完成 <code>tool/fake_roaster.dart</code>：</p>
+<ul>
+  <li>可以選擇 <code>gas</code> 或 <code>electric</code>，以及 1 到 10 倍速。參數錯誤時，要說明正確用法。</li>
+  <li>接收指令和 heartbeat，並回覆指令結果。</li>
+  <li>每一秒真實時間更新一次，並回報完整狀態。</li>
+  <li>斷線時繼續更新和檢查安全，再定期嘗試重新連線。連線成功後要重新訂閱。</li>
+  <li>在終端機顯示重要的狀態變化，方便找出問題。</li>
+</ul>
+<pre class="term"><span class="t-com"># 終端機 1：5 倍速的瓦斯模擬烘豆機</span>
+dart run tool/fake_roaster.dart gas 5
+
+<span class="t-com"># 終端機 2：監控 APP</span>
+flutter run -d chrome</pre>
+<p><strong>先不要打開 APP</strong>。使用 MQTTX 訂閱 topic，查看 telemetry，再自己建立指令和 heartbeat，確認烘豆機會回覆。倍速只會加快模擬時間，8 秒和 5 秒仍使用真實時間。</p>
+<h3>第二部分：整理即時資料</h3>
+<p><strong>問題</strong>：QoS 1 可能重複傳送訊息。APP 也可能在烘焙途中才打開，或突然收到新批次的資料。什麼時候該加入圖表、更新畫面、忽略資料，或清除舊曲線？</p>
+<p>完成 <code>RoastLog.add</code>，並為下面的情況寫測試：</p>
+<ul>
+  <li>同一批資料依序到達、重複到達，以及較舊的資料後來才到達。</li>
+  <li>秒數相同，但階段改變，例如剛剛下豆。</li>
+  <li>入豆前的資料，以及下豆後的資料。</li>
+  <li>收到新批次的第一筆資料。</li>
+  <li>中途才開始接收資料。確認 RoR 和回溫點不會用不足的資料猜測。</li>
+</ul>
+<details><summary>提示 1：分開狀態和圖表</summary>
+<p>有些資料不應該增加圖表的點，但仍可能帶來新的狀態。<code>latest</code> 和 <code>points</code> 需要使用完全相同的更新條件嗎？</p></details>
+<details><summary>提示 2：在斷線時繼續執行</summary>
+<p>MQTT 連線和每秒更新是兩件不同的工作。怎麼安排計時器，才不會因為等待連線而停止安全檢查？重新連線時，怎麼避免同時開始多次連線？</p></details>
+
+<h2 id="t5">9. 任務 7A-5：設計監控 APP</h2>
+<p><strong>問題</strong>：操作者同時要看曲線、調整火力並判斷下豆時間。怎麼讓他快速知道<strong>資料是否可信、機器正在做什麼，以及現在可以做什麼</strong>？</p>
+<p>下圖是其中一種設計，版面可以不同，但要滿足所有需求。</p>
+<div class="shots">
+<figure class="shot"><img src="figures/flutter-coffee-roaster/mon-roasting.png" alt="APP 畫面：範例：電熱烘焙中" width="780" height="2600" loading="lazy"><figcaption>範例：電熱烘焙中</figcaption></figure>
+<figure class="shot"><img src="figures/flutter-coffee-roaster/mon-stale.png" alt="APP 畫面：範例：資料已過期" width="780" height="2600" loading="lazy"><figcaption>範例：資料已過期</figcaption></figure>
+</div>
+<h3>需要顯示</h3>
+<ul>
+  <li>broker 連線、烘豆機階段、加熱方式、資料是否過期，以及最新訊息。</li>
+  <li>烘焙時間、豆溫、風溫、鍋溫、RoR 和 DTR。</li>
+  <li>設定火力和實際輸出，並清楚分辨還沒送出的火力。</li>
+  <li>即時溫度、RoR 和火力圖，時間要能互相對照。</li>
+  <li>可以開關的參考曲線，並說明它不代表最佳的烘焙方式。</li>
+</ul>
+<h3>需要操作</h3>
+<ul>
+  <li>重新連線、設定火力、入豆、下豆、停止加熱和準備下一批。</li>
+  <li>拖動滑桿時不能一直送出指令，使用者確認後才送一次。</li>
+  <li>送出指令後要等待<strong>相同 ID</strong>的回覆。5 秒內沒有回覆時，請使用者先確認烘豆機的狀態。</li>
+  <li>下豆前要確認。確認視窗開啟時，批次或狀態可能改變，所以送出前要再次檢查。</li>
+  <li>停止加熱要隨時看得到，而且不需要再次確認。APP 沒有連線時，要清楚說明無法遠端停止。</li>
+</ul>
+<h3>設計時要回答</h3>
+<ul>
+  <li>哪些按鈕應該在什麼情況停用？把<strong>連線、資料是否過期、等待回覆、目前階段和鍋內是否有豆子</strong>都列入考慮。</li>
+  <li>烘豆機的設定火力從 60% 改成 0% 時，滑桿還停在 60% 會有什麼風險？如果設定值沒有改變，可以蓋掉使用者正在選擇的數值嗎？</li>
+  <li>什麼時候可以送出 heartbeat？瀏覽器分頁移到背景後，可能發生什麼事？</li>
+  <li>等待火力回覆時按下停止，畫面應該等待哪一個回覆？較晚送達的火力回覆要怎麼處理？</li>
+</ul>
+<details><summary>提示 1：列出狀態和計時器</summary>
+<p>先列出頁面需要記住的資料，再列出三種和時間有關的工作：定期送出 heartbeat、判斷資料過期，以及等待回覆。每個計時器什麼時候開始、重新開始或取消？</p></details>
+<details><summary>提示 2：先完成一條完整流程</summary>
+<p>不要一次完成所有按鈕。先完成「收到 telemetry → 更新畫面」，再完成一個指令：「送出 → 等待 → 收到回覆」。確認可以處理成功、拒絕和逾時後，再加入其他指令。</p></details>
+<details><summary>提示 3：關閉頁面時</summary>
+<p>逐一檢查 <code>StreamSubscription</code>、計時器和 MQTT 連線。頁面關閉後，如果其中一個仍在執行，可能出現什麼錯誤？使用 <code>await</code> 之後，更新畫面前還要檢查什麼？</p></details>
+<details><summary>提示 4：測試 APP</summary>
+<p>使用專案提供的 <code>FakeLink</code>。它可以模擬收到訊息，也會記錄 APP 送出的內容。測試可以用 <code>tester.pump(const Duration(seconds: 5))</code> 推進時間，不必真的等待。畫面有持續執行的計時器時，要避免使用 <code>pumpAndSettle()</code> 等待所有工作結束。</p></details>
+
+<h2 id="acceptance">10. 整個系統的驗收</h2>
+<p>自動測試通過後，再用真實的 broker 操作。每一項都要記錄<strong>操作、預期結果、實際結果和證據</strong>，例如畫面、終端機訊息或 MQTTX 紀錄：</p>
+<ol>
+  <li>分別使用瓦斯和電熱，完成一批入豆、調整火力、一爆和下豆。</li>
+  <li>降低火力，比較設定值和實際輸出的變化速度。</li>
+  <li>烘焙途中關閉 APP。等待約 10 秒，確認烘豆機自行停止。重新打開 APP 後，仍維持停止。</li>
+  <li>停止模擬烘豆機，確認 APP 會顯示資料已過期，並停用一般操作。</li>
+  <li>傳送錯誤的 JSON、超出範圍的火力、舊批次的指令和重複指令。</li>
+  <li>等待其他指令回覆時，按下停止加熱。</li>
+  <li>持續使用 100% 火力，確認會因為過熱而停止。</li>
+  <li>烘焙途中才打開另一個 APP，檢查曲線和 RoR。</li>
+</ol>
+<div class="callout key"><p class="callout-title">讓另一組來測試</p>
+<p>請另一組不要先看你們的程式，直接依照 README 操作，並<strong>至少找出兩個可能失敗的情況</strong>。記錄他們怎麼操作、你們怎麼確認問題，以及修正後新增了哪些測試。測試時要使用同一個小組代號，完成後再改回各自的代號。</p></div>
+
+<h2 id="deliver">11. 完成檢查與討論</h2>
+<h3>建議整理的成果</h3>
+<ul>
+  <li>完整專案，以及包含兩個終端機指令的 README。</li>
+  <li>訊息流程圖、烘豆機狀態圖，以及 APP 的按鈕啟用規則。</li>
+  <li>S1 到 S12 對應的程式位置，以及確認每條規則的測試或操作證據。</li>
+  <li>自動測試結果、系統驗收紀錄、另一組的測試結果和 AI 使用紀錄。</li>
+  <li>三分鐘的示範，其中要包含<strong>至少一個失敗情況</strong>。</li>
+</ul>
+<h3>完成前，逐項確認</h3>
+<ul>
+  <li>執行 <code>flutter analyze</code> 沒有問題，題目提供的 <code>6A</code> 和 <code>7A</code> 測試全部通過。</li>
+  <li>S1 到 S12 都有測試或操作證據。</li>
+  <li>APP 關閉時，所有監聽和計時器都會停止。</li>
+  <li>每位組員都能解釋一條安全規則、它放在哪裡，以及怎麼測試。</li>
+  <li>專案只連接模擬烘豆機，也沒有傳送個人資料或密碼。</li>
+</ul>
+<h3>討論問題</h3>
+<ul>
+  <li>「APP 已連線到 broker」、「烘豆機在線」和「資料是最新的」有什麼不同？</li>
+  <li>收到成功的 <code>ack</code>，為什麼實際輸出仍可能不同？</li>
+  <li>有兩個 APP 都在送出 heartbeat，其中一個當機時，安全保護是否仍符合預期？怎麼改進？</li>
+  <li>模擬烘豆機的程式本身當機時，哪些保護會失效？真正的機器還需要什麼？</li>
+  <li>APP 可以根據 RoR 自動調整火力嗎？延遲、錯誤資料和安全責任會帶來哪些問題？</li>
+</ul>
+
+<h2 id="stuck">12. 卡住時怎麼辦？</h2>
+<p>依照訊息流動的順序檢查：<strong>烘豆機控制器 → 模擬烘豆機 → broker → 訊息解析 → RoastLog → 畫面</strong>。先確認前一步正確，再檢查下一步。</p>
+<div class="table-wrap"><table class="nowrap1">
+<tr><th>狀況</th><th>先檢查</th></tr>
+<tr><td>7A-2 一開始就失敗</td><td>Unit 6A 是否完成，以及 <code>heartbeat()</code> 是否記錄時間</td></tr>
+<tr><td>MQTTX 看不到資料</td><td>連線、小組代號、完整 topic 和模擬烘豆機的終端機</td></tr>
+<tr><td>MQTTX 正常，APP 沒資料</td><td>訂閱的時間點、<code>tryParse</code> 的結果和資料範圍</td></tr>
+<tr><td>入豆一直被拒絕</td><td>拒絕的原因，以及最近 8 秒內是否收到 heartbeat</td></tr>
+<tr><td>烘焙途中停止</td><td>最新訊息、heartbeat、溫度限制，以及 APP 分頁是否在背景</td></tr>
+<tr><td>一直等待回覆</td><td>指令和 <code>ack</code> 的 ID 是否相同，以及逾時處理</td></tr>
+<tr><td>圖表混入上一批</td><td>批次改變時，舊資料是否清除</td></tr>
+</table></div>
+
+<h2 id="more">13. 延伸挑戰與參考資料</h2>
+<ul>
+  <li>設計方法，讓同一時間只有一個 APP 可以操作火力，但任何 APP 都能送出停止加熱。</li>
+  <li>增加接近溫度上限的警告，並避免溫度在界線附近時，警告不停出現又消失。</li>
+  <li>計算目前曲線和參考曲線的差距。先決定缺少資料時怎麼處理，再寫測試。</li>
+  <li>根據 RoR 提供火力建議，但<strong>只顯示建議，不自動執行</strong>。</li>
+</ul>
+<ul>
+  <li><a href="flutter-unit05.html">Unit 5：MQTT 用戶端</a></li>
+  <li><a href="https://pub.dev/packages/mqtt_client" target="_blank" rel="noopener">mqtt_client 套件</a></li>
+  <li><a href="https://dart.dev/language/patterns" target="_blank" rel="noopener">Dart：模式比對</a></li>
+  <li><a href="https://api.flutter.dev/flutter/dart-async/Timer-class.html" target="_blank" rel="noopener">Timer API</a></li>
+  <li><a href="https://docs.flutter.dev/cookbook/testing/widget/introduction" target="_blank" rel="noopener">Flutter：widget test</a></li>
+  <li><a href="https://www.technicalsafetybc.ca/regulatory-resources/incident-investigations/commercial-coffee-roaster-catches-fire-due-failed-exhaust-fan" target="_blank" rel="noopener">Technical Safety BC：烘豆機火災事故調查</a></li>
+  <li><a href="https://support.roestcoffee.com/emergency-procedures-p3000" target="_blank" rel="noopener">製造商緊急流程的例子：ROEST P3000</a>（只適用於該機型）</li>
+</ul>
+</main></div>
+<footer class="site"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p><p>參考資料：docs.flutter.dev 與 dart.dev 官方文件（CC BY 4.0）。</p></footer>
+<script>
+(function(){
+  var root=document.documentElement,key='flutter-handout-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  document.querySelector('button.theme').addEventListener('click',function(){
+    var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark';
+    try{localStorage.setItem(key,root.dataset.theme);}catch(e){}
+  });
+  var sbKey='flutter-handout-sidebar',hasToc=!!document.querySelector('.toc');
+  function setSb(hidden){if(hidden)root.dataset.sidebar='hidden';else delete root.dataset.sidebar;}
+  try{if(hasToc&&localStorage.getItem(sbKey)==='hidden')setSb(true);}catch(e){}
+  [['button.sidebar-hide',true],['button.sidebar-show',false]].forEach(function(pair){
+    var b=document.querySelector(pair[0]);if(!b)return;
+    b.addEventListener('click',function(){
+      setSb(pair[1]);
+      try{localStorage.setItem(sbKey,pair[1]?'hidden':'shown');}catch(e){}
+      var other=document.querySelector(pair[1]?'button.sidebar-show':'button.sidebar-hide');if(other)other.focus();
+    });
+  });
+  var fsKey='flutter-handout-fontsize',fsBtns=document.querySelectorAll('.fontsize button');
+  function setFs(v){
+    if(v==='normal')delete root.dataset.fs;else root.dataset.fs=v;
+    fsBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fs===v));});
+  }
+  try{var fsSaved=localStorage.getItem(fsKey);if(fsSaved==='medium'||fsSaved==='large')setFs(fsSaved);}catch(e){}
+  fsBtns.forEach(function(b){b.addEventListener('click',function(){
+    setFs(b.dataset.fs);
+    try{localStorage.setItem(fsKey,b.dataset.fs);}catch(e){}
+  });});
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=btn.closest('figure').querySelector('pre').innerText;
+      var done=function(){btn.textContent='已複製 ✓';setTimeout(function(){btn.textContent='複製';},1500);};
+      if(navigator.clipboard){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+      function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+        try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+    });
+  });
+  var page=location.pathname.split('/').pop()||'index.html';
+  document.querySelectorAll('.goals input').forEach(function(box,i){
+    var id='flutter-handout-'+page+'-goal-'+i;
+    try{box.checked=localStorage.getItem(id)==='1';}catch(e){}
+    box.addEventListener('change',function(){try{localStorage.setItem(id,box.checked?'1':'0');}catch(e){}});
+  });
+  var links=document.querySelectorAll('.toc a');
+  if(links.length&&'IntersectionObserver' in window){
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+      if(en.isIntersecting){links.forEach(function(a){a.classList.remove('active');});
+        var a=map[en.target.id];if(a)a.classList.add('active');}
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h);});
+  }
+  document.querySelectorAll('.deck').forEach(function(deck){
+    var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
+    var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    function fit(){
+      var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
+      canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+    }
+    function show(n){
+      i=(n+slides.length)%slides.length;
+      slides.forEach(function(el,k){el.hidden=k!==i;});
+      count.textContent=(i+1)+' / '+slides.length;
+    }
+    deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
+    deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    fullButton.addEventListener('click',function(){
+      if(document.fullscreenElement){document.exitFullscreen();}
+      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+    });
+    deck.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
+      if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
+      if(e.key==='Home'){show(0);e.preventDefault();}
+      if(e.key==='End'){show(slides.length-1);e.preventDefault();}
+      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+    });
+    if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
+    document.addEventListener('fullscreenchange',function(){
+      var active=document.fullscreenElement===deck;
+      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
+      wasFullscreen=active;
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      fit();
+    });
+    fit();
+  });
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+  var audio=document.getElementById('podcast-audio')||document.querySelector('audio');
+  if(audio){
+    var playBtn=document.getElementById('tocAudioPlay');
+    var timeDisplay=document.getElementById('tocAudioTime');
+    var progressWrap=document.getElementById('tocAudioProgressWrap');
+    var progressBar=document.getElementById('tocAudioProgressBar');
+    var allSpeedBtns=document.querySelectorAll('.speed-btn, .toc-speed-btn');
+    function fmt(s){
+      if(isNaN(s)||!isFinite(s))return '00:00';
+      var m=Math.floor(s/60),sec=Math.floor(s%60);
+      return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+    }
+    function updateUI(){
+      if(timeDisplay){
+        timeDisplay.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+      }
+      if(progressBar&&audio.duration){
+        progressBar.style.width=((audio.currentTime/audio.duration)*100)+'%';
+      }
+    }
+    if(playBtn){
+      playBtn.addEventListener('click',function(){
+        if(audio.paused){audio.play();}else{audio.pause();}
+      });
+    }
+    audio.addEventListener('play',function(){if(playBtn)playBtn.textContent='⏸';});
+    audio.addEventListener('pause',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('ended',function(){if(playBtn)playBtn.textContent='▶';});
+    audio.addEventListener('timeupdate',updateUI);
+    audio.addEventListener('loadedmetadata',updateUI);
+    audio.addEventListener('durationchange',updateUI);
+    if(progressWrap){
+      progressWrap.addEventListener('click',function(e){
+        if(!audio.duration)return;
+        var r=progressWrap.getBoundingClientRect();
+        var pos=(e.clientX-r.left)/r.width;
+        audio.currentTime=Math.max(0,Math.min(1,pos))*audio.duration;
+      });
+    }
+    var badge=document.querySelector('.toc-audio-badge'),trackBtns=document.querySelectorAll('.toc-track-btn');
+    trackBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(btn.getAttribute('aria-pressed')==='true')return;
+        var rate=audio.playbackRate;
+        audio.pause();audio.src=btn.dataset.src;audio.load();
+        audio.defaultPlaybackRate=rate;audio.playbackRate=rate;
+        if(badge)badge.textContent=btn.dataset.duration;
+        if(timeDisplay)timeDisplay.textContent='00:00 / '+btn.dataset.duration;
+        if(progressBar)progressBar.style.width='0%';
+        if(playBtn)playBtn.textContent='▶';
+        trackBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});
+      });
+    });
+    allSpeedBtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var spd=parseFloat(btn.getAttribute('data-speed'));
+        if(!spd)return;
+        audio.playbackRate=spd;audio.defaultPlaybackRate=spd;
+        allSpeedBtns.forEach(function(b){
+          var bSpd=parseFloat(b.getAttribute('data-speed'));
+          if(Math.abs(bSpd-spd)<0.01){b.classList.add('active');}else{b.classList.remove('active');}
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
