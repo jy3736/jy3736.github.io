@@ -209,8 +209,20 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 .deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
 .deck-bar button:disabled{opacity:.4;cursor:default}
 .deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
-.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
-.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+.deck-learning{border-top:1px solid var(--line);color:var(--text);background:var(--surface);font-size:1rem;line-height:1.55;padding:.65rem 1rem}
+.deck-learning [data-note]{margin:0 auto;max-width:84ch;overflow-wrap:anywhere}
+.deck-learning p{margin:0}
+.deck-learning p+p{margin-top:.4em}
+.deck:is(:fullscreen,.deck-expanded){display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:1;min-height:0;aspect-ratio:auto;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-learning{font-size:clamp(1rem,2.4vmin,1.5rem)}
+.deck:is(:fullscreen,.deck-expanded) .deck-bar{order:1}
+.deck.deck-expanded{position:fixed;inset:0;z-index:1000;margin:0}
+html:has(.deck-expanded){overflow:hidden}
+@media (orientation:portrait){
+  .deck:is(:fullscreen,.deck-expanded){justify-content:center}
+  .deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:0 1 auto;aspect-ratio:16/9}
+}
 @media print{.deck{display:none}}
 </style>
 </head>
@@ -244,6 +256,11 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 <p><a href="downloads/flutter-unit04-flutter-input-forms.zip" download>下載 flutter-input-forms.zip</a>：包含本頁各節的範例、設備報修 APP 和測試。練習題請自己完成，參考解答在第 8 節。</p></div>
 
 <h2 id="think">1. 輸入資料的四個步驟</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="think" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="從輸入到回饋">
+  <img src="figures/flutter-unit04-infographics/think.png" alt="從輸入到回饋" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>處理表單依序接收輸入、驗證、處理、回饋。例如報修單漏填教室代號時，在欄位提示修正。資料通過檢查後才送出，再顯示處理結果。</p><p>可用三次操作檢查流程：空白時看到修正提示，填妥後送出，等待處理時不能連按送出。最後要能辨認是成功還是失敗。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <div class="flow"><span>① 輸入或選擇</span><b>→</b><span>② 讀取與整理</span><b>→</b><span>③ 檢查</span><b>→</b><span>④ 儲存或說明錯誤</span></div>
 <p>輸入框提供的內容都是<strong>文字</strong>，就算看起來像數字，也是 <code>String</code>。使用前要先整理、轉換並檢查。設計每個欄位前，先回答下面的問題：</p>
 <div class="table-wrap"><table class="nowrap1">
@@ -262,6 +279,11 @@ flutter run -d chrome -t lib/s03a_controller.dart    <span class="t-com"># 指�
 <p>每個輸入範例至少要試三種資料：<strong>正確、空白、剛好在邊界</strong>。範例以 Flutter 3.35 測試，使用 <code>package:flutter/material.dart</code>。</p>
 
 <h2 id="text">3. 輸入文字：TextField</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="text" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="文字輸入有兩種讀法">
+  <img src="figures/flutter-unit04-infographics/text.png" alt="文字輸入有兩種讀法" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>按下送出才需要姓名時，用 TextEditingController 讀取當下的文字。需要邊輸入邊預覽公告標題時，用 onChanged 在每次修改時更新預覽。</p><p>需要讀取姓名時，可用 controller.text.trim() 去掉前後空白。controller 由 State 保管，頁面移除時呼叫 dispose() 釋放。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>方法</th><th>什麼時候取得文字</th><th>例子</th></tr>
 <tr><td><code>controller</code></td><td>需要時再讀取，例如按下按鈕時</td><td>送出姓名</td></tr>
@@ -456,6 +478,11 @@ flutter run -d chrome -t lib/s03a_controller.dart    <span class="t-com"># 指�
 <p>任何字串都包含空字串，所以沒有輸入關鍵字時會顯示全部設備。</p>
 
 <h2 id="choice">4. 選擇適合的輸入元件</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="choice" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="用對元件，輸入更清楚">
+  <img src="figures/flutter-unit04-infographics/choice.png" alt="用對元件，輸入更清楚" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>只有開或關兩種值時用 Switch，例如控制燈的狀態。要在指定範圍內選溫度等數值時用 Slider，再把選值顯示在旁邊供確認。</p><p>溫度滑桿若從 20 到 30 度、每次調 1 度，divisions 要設 10，因為 11 個可選數值之間有 10 段間隔。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>能讓使用者<strong>直接選擇</strong>，通常就不必請他打字。這樣比較方便，也能減少格式錯誤。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>要輸入的資料</th><th>適合的元件</th><th>例子</th></tr>
@@ -630,6 +657,11 @@ flutter run -d chrome -t lib/s03a_controller.dart    <span class="t-com"># 指�
 </ul>
 
 <h2 id="form">5. 檢查與送出：Form</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="form" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="先驗證，再送出">
+  <img src="figures/flutter-unit04-infographics/form.png" alt="先驗證，再送出" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>按送出時呼叫 FormState.validate()。各欄位的 validator 回傳 null 代表通過，回傳文字就顯示錯誤。全部通過才開始儲存，等待期間停用送出。</p><p>以 0 到 50 的溫度欄位為例，0 和 50 都通過，50.1 就顯示超出範圍。空白或 abc 要提供可供修正的提示。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p><code>Form</code> 可以一次檢查多個欄位。每個 <code>validator</code> 都會收到欄位內容，並用回傳值表示結果：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>回傳值</th><th>意思</th></tr>
@@ -862,6 +894,11 @@ flutter run -d chrome -t lib/s03a_controller.dart    <span class="t-com"># 指�
 <p>不論成功或失敗，都要把 <code>_saving</code> 改回 <code>false</code>，否則按鈕會一直停用。在 <code>await</code> 之後也要先檢查 <code>mounted</code>。</p>
 
 <h2 id="project">6. 綜合實作：設備報修 APP</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="project" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="報修表單怎麼驗收">
+  <img src="figures/flutter-unit04-infographics/project.png" alt="報修表單怎麼驗收" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>以設備報修驗收兩條基本路徑。必填資料空白就提示修正，所有欄位通過檢查才新增一筆。若延伸成遠端儲存，失敗時要顯示原因並允許重試。</p><p>教室代號要符合一個大寫英文字母加三個數字，例如 P310。先測空白時留在表單，再測有效資料回到清單並增加一筆。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>首頁會顯示報修紀錄。按下「+」就能填寫報修表單，資料正確時才會回到首頁並新增一筆。紀錄只存在記憶體中，重新啟動 APP 後就會消失。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>欄位</th><th>輸入元件</th><th>檢查規則</th></tr>
@@ -1486,6 +1523,7 @@ All tests passed!</pre>
   document.querySelectorAll('.deck').forEach(function(deck){
     var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
     var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    var notes=deck.querySelectorAll('.deck-learning [data-note]');
     function fit(){
       var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
       canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
@@ -1493,30 +1531,52 @@ All tests passed!</pre>
     function show(n){
       i=(n+slides.length)%slides.length;
       slides.forEach(function(el,k){el.hidden=k!==i;});
+      notes.forEach(function(el,k){el.hidden=k!==i;});
       count.textContent=(i+1)+' / '+slides.length;
     }
     deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
     deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
-    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasExpanded=false;
+    function isExpanded(){
+      return document.fullscreenElement===deck||deck.classList.contains('deck-expanded');
+    }
+    function syncExpanded(){
+      var active=isExpanded();
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      if(wasExpanded&&!active&&restoreFocus){restoreFocus.focus();}
+      wasExpanded=active;
+      fit();
+    }
+    function closeExpanded(){
+      if(document.fullscreenElement===deck){document.exitFullscreen();}
+      else{deck.classList.remove('deck-expanded');syncExpanded();}
+    }
+    function expandInWindow(){
+      deck.classList.add('deck-expanded');
+      syncExpanded();
+    }
     fullButton.addEventListener('click',function(){
-      if(document.fullscreenElement){document.exitFullscreen();}
-      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+      if(isExpanded()){closeExpanded();return;}
+      restoreFocus=deck.contains(document.activeElement)?document.activeElement:fullButton;
+      fullButton.focus();
+      if(deck.requestFullscreen){deck.requestFullscreen().catch(expandInWindow);}
+      else{expandInWindow();}
     });
     deck.addEventListener('keydown',function(e){
       if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
       if(e.key==='Home'){show(0);e.preventDefault();}
       if(e.key==='End'){show(slides.length-1);e.preventDefault();}
-      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+      if(e.key==='Escape'&&isExpanded()){closeExpanded();e.preventDefault();}
+      if(e.key==='Tab'&&isExpanded()){
+        var buttons=deck.querySelectorAll('.deck-bar button:not(:disabled)');
+        var first=buttons[0],last=buttons[buttons.length-1];
+        if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+        if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+      }
     });
     if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
-    document.addEventListener('fullscreenchange',function(){
-      var active=document.fullscreenElement===deck;
-      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
-      wasFullscreen=active;
-      fullButton.textContent=active?'離開全螢幕':'全螢幕';
-      fit();
-    });
+    document.addEventListener('fullscreenchange',syncExpanded);
     fit();
   });
   window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});

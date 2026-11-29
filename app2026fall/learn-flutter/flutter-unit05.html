@@ -209,8 +209,20 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 .deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
 .deck-bar button:disabled{opacity:.4;cursor:default}
 .deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
-.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
-.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+.deck-learning{border-top:1px solid var(--line);color:var(--text);background:var(--surface);font-size:1rem;line-height:1.55;padding:.65rem 1rem}
+.deck-learning [data-note]{margin:0 auto;max-width:84ch;overflow-wrap:anywhere}
+.deck-learning p{margin:0}
+.deck-learning p+p{margin-top:.4em}
+.deck:is(:fullscreen,.deck-expanded){display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:1;min-height:0;aspect-ratio:auto;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-learning{font-size:clamp(1rem,2.4vmin,1.5rem)}
+.deck:is(:fullscreen,.deck-expanded) .deck-bar{order:1}
+.deck.deck-expanded{position:fixed;inset:0;z-index:1000;margin:0}
+html:has(.deck-expanded){overflow:hidden}
+@media (orientation:portrait){
+  .deck:is(:fullscreen,.deck-expanded){justify-content:center}
+  .deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:0 1 auto;aspect-ratio:16/9}
+}
 @media print{.deck{display:none}}
 </style>
 </head>
@@ -245,6 +257,11 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 <p><a href="downloads/flutter-unit05-flutter-mqtt-client.zip" download>下載 flutter-mqtt-client.zip</a>：包含各步驟的 APP、教室控制面板、模擬裝置和測試。這個專案有多個檔案，也會使用外部套件，請在自己的電腦上執行。</p></div>
 
 <h2 id="concept">1. MQTT 怎麼傳送訊息？</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="concept" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="MQTT 訊息經過 Broker">
+  <img src="figures/flutter-unit05-infographics/concept.png" alt="MQTT 訊息經過 Broker" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>MQTT 像是一個訊息轉運站。送出訊息的人不需要知道誰會收到，只要把訊息送到指定的 <strong>topic</strong>（主題）。<strong>broker</strong> 會把訊息轉送給訂閱這個 topic 的用戶端。</p>
 <svg class="diagram" viewBox="0 0 720 300" width="720" role="img" aria-label="裝置把感測資料發布到 broker，再由 broker 轉送給 APP；APP 把風扇指令發布到 broker，再由 broker 轉送給裝置">
   <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5">
@@ -336,6 +353,11 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <p>連線後，訂閱 <code>flutter-lab/你的小組代號/#</code>，就能看到小組的所有訊息。送出測試訊息時，請選擇純文字格式。</p>
 
 <h2 id="design">3. 把連線和畫面分開</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="design" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="連線邏輯和畫面分開">
+  <img src="figures/flutter-unit05-infographics/design.png" alt="連線邏輯和畫面分開" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>如果把 MQTT 程式都寫在畫面裡，每個頁面都要重複處理連線，也很難測試。這個專案把工作分開：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>檔案</th><th>負責的事</th></tr>
@@ -616,6 +638,11 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <p>畫面會從「連線中」變回「未連線」，而且可以再試一次。等待時間會因平台和網路而不同，有時會立刻失敗，有時要等幾秒。</p></details>
 
 <h2 id="receive">5. 步驟二：接收訊息</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="receive" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="訂閱後才會接到訊息">
+  <img src="figures/flutter-unit05-infographics/receive.png" alt="訂閱後才會接到訊息" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p><strong>目標</strong>：訂閱小組的 <code>chat</code> topic，並把最新訊息顯示在最上面。</p>
 <div class="flow"><span>連線成功</span><b>→</b><span>訂閱 chatTopic</span><b>→</b><span>messages 收到訊息</span><b>→</b><span>setState 更新清單</span></div>
 <h3>基本範例</h3>
@@ -849,6 +876,11 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <p>不能。Topic 區分大小寫，所以 <code>blue-cat</code> 和 <code>Blue-cat</code> 是不同的 topic，而且不會出現錯誤訊息。</p></details>
 
 <h2 id="json">7. 用 JSON 傳送多項資料</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="json" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="一則 JSON 帶多個欄位">
+  <img src="figures/flutter-unit05-infographics/json.png" alt="一則 JSON 帶多個欄位" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>感測器一次要傳送溫度和濕度，所以使用 JSON。<strong>不能假設收到的資料一定正確</strong>。公開 topic 上的其他人可能傳來任何內容，裝置程式也可能出錯。</p>
 <div class="flow"><span>收到文字</span><b>→</b><span>是 JSON 嗎？</span><b>→</b><span>欄位和型別正確嗎？</span><b>→</b><span>建立 SensorReading</span></div>
 <figure class="code"><figcaption><span class="file">sensor_reading.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:convert&#x27;</span>;
@@ -896,6 +928,11 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <p><strong>想一想</strong>：這個方法會檢查型別，但還沒有檢查範圍，所以 500 °C 也會通過。你會怎麼限制合理的溫度和濕度？</p>
 
 <h2 id="dashboard">8. 綜合實作：教室控制面板</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="dashboard" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="送出指令，等裝置回報">
+  <img src="figures/flutter-unit05-infographics/dashboard.png" alt="送出指令，等裝置回報" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>現在把三個步驟和 JSON 組合起來。APP 會顯示 broker、感測資料和風扇狀態，也能送出指令。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>Topic 結尾</th><th>方向</th><th>Payload</th></tr>
@@ -1623,6 +1660,7 @@ All tests passed!</pre>
   document.querySelectorAll('.deck').forEach(function(deck){
     var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
     var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    var notes=deck.querySelectorAll('.deck-learning [data-note]');
     function fit(){
       var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
       canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
@@ -1630,30 +1668,52 @@ All tests passed!</pre>
     function show(n){
       i=(n+slides.length)%slides.length;
       slides.forEach(function(el,k){el.hidden=k!==i;});
+      notes.forEach(function(el,k){el.hidden=k!==i;});
       count.textContent=(i+1)+' / '+slides.length;
     }
     deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
     deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
-    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasExpanded=false;
+    function isExpanded(){
+      return document.fullscreenElement===deck||deck.classList.contains('deck-expanded');
+    }
+    function syncExpanded(){
+      var active=isExpanded();
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      if(wasExpanded&&!active&&restoreFocus){restoreFocus.focus();}
+      wasExpanded=active;
+      fit();
+    }
+    function closeExpanded(){
+      if(document.fullscreenElement===deck){document.exitFullscreen();}
+      else{deck.classList.remove('deck-expanded');syncExpanded();}
+    }
+    function expandInWindow(){
+      deck.classList.add('deck-expanded');
+      syncExpanded();
+    }
     fullButton.addEventListener('click',function(){
-      if(document.fullscreenElement){document.exitFullscreen();}
-      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+      if(isExpanded()){closeExpanded();return;}
+      restoreFocus=deck.contains(document.activeElement)?document.activeElement:fullButton;
+      fullButton.focus();
+      if(deck.requestFullscreen){deck.requestFullscreen().catch(expandInWindow);}
+      else{expandInWindow();}
     });
     deck.addEventListener('keydown',function(e){
       if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
       if(e.key==='Home'){show(0);e.preventDefault();}
       if(e.key==='End'){show(slides.length-1);e.preventDefault();}
-      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+      if(e.key==='Escape'&&isExpanded()){closeExpanded();e.preventDefault();}
+      if(e.key==='Tab'&&isExpanded()){
+        var buttons=deck.querySelectorAll('.deck-bar button:not(:disabled)');
+        var first=buttons[0],last=buttons[buttons.length-1];
+        if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+        if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+      }
     });
     if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
-    document.addEventListener('fullscreenchange',function(){
-      var active=document.fullscreenElement===deck;
-      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
-      wasFullscreen=active;
-      fullButton.textContent=active?'離開全螢幕':'全螢幕';
-      fit();
-    });
+    document.addEventListener('fullscreenchange',syncExpanded);
     fit();
   });
   window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});

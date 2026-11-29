@@ -209,8 +209,20 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 .deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
 .deck-bar button:disabled{opacity:.4;cursor:default}
 .deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
-.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
-.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+.deck-learning{border-top:1px solid var(--line);color:var(--text);background:var(--surface);font-size:1rem;line-height:1.55;padding:.65rem 1rem}
+.deck-learning [data-note]{margin:0 auto;max-width:84ch;overflow-wrap:anywhere}
+.deck-learning p{margin:0}
+.deck-learning p+p{margin-top:.4em}
+.deck:is(:fullscreen,.deck-expanded){display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:1;min-height:0;aspect-ratio:auto;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-learning{font-size:clamp(1rem,2.4vmin,1.5rem)}
+.deck:is(:fullscreen,.deck-expanded) .deck-bar{order:1}
+.deck.deck-expanded{position:fixed;inset:0;z-index:1000;margin:0}
+html:has(.deck-expanded){overflow:hidden}
+@media (orientation:portrait){
+  .deck:is(:fullscreen,.deck-expanded){justify-content:center}
+  .deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:0 1 auto;aspect-ratio:16/9}
+}
 @media print{.deck{display:none}}
 </style>
 </head>
@@ -244,6 +256,11 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 <p><a href="downloads/flutter-unit02-flutter-ui-widgets.zip" download>下載 flutter-ui-widgets.zip</a>：包含本頁各節的範例、教室環境看板和測試。練習題請自己完成，參考解答在第 10 節。</p></div>
 
 <h2 id="tree">1. 畫面是一棵 widget tree</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="tree" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="畫面是一棵 Widget Tree">
+  <img src="figures/flutter-unit02-infographics/tree.png" alt="畫面是一棵 Widget Tree" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>文字和圖示是 widget，置中、留白、排成一列這些看不見的排版設定，<strong>也是 widget</strong>。把小 widget 放進大 widget 裡，就組成一棵<strong>widget tree</strong>（元件樹）。這種做法叫做<strong>組合</strong>（composition）。</p>
 <svg class="diagram" viewBox="0 0 640 330" width="640" role="img" aria-label="widget tree：MaterialApp 包含 Scaffold，Scaffold 包含 AppBar 與 Center，兩者各包含一個 Text">
   <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -288,6 +305,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <p>新版官方文件介紹了獨立的 <code>material_ui</code> 套件，所以你可能會看到 <code>package:material_ui/material_ui.dart</code>。本單元的範例以 Flutter 3.35 測試，使用 SDK 內建的 <code>package:flutter/material.dart</code>。官方文件的 DartPad 範例也使用這個寫法。<strong>同一個專案先固定用一種</strong>，不要混用。</p></div>
 
 <h2 id="scaffold">3. 畫面骨架：MaterialApp 與 Scaffold</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="scaffold" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="從 APP 到頁面骨架">
+  <img src="figures/flutter-unit02-infographics/scaffold.png" alt="從 APP 到頁面骨架" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p><strong>目標</strong>：打開 APP 後，看到標題列和一行文字。資料固定不變，也還沒有互動，所以用 <code>StatelessWidget</code> 就夠了。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>名稱</th><th>負責的事</th></tr>
@@ -538,6 +560,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <p><strong>改改看</strong>：把 <code>celsius</code> 依序改成 <code>28.0</code> 和 <code>27.9</code>。執行前先猜畫面，再說明是哪一行程式造成的差異。</p>
 
 <h2 id="layout">5. 排列元件：Row、Column 與 Expanded</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="layout" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="橫排、直排與剩餘空間">
+  <img src="figures/flutter-unit02-infographics/layout.png" alt="橫排、直排與剩餘空間" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p><strong>目標</strong>：把圖示、名稱和數值排整齊。<code>Row</code> 由左到右橫排（在中文這類由左到右的介面中），<code>Column</code> 由上到下直排。兩者都用 <code>children</code> 放多個 widget，也可以互相包起來。</p>
 <svg class="diagram" viewBox="0 0 680 300" width="680" role="img" aria-label="Row 的主軸是水平方向，交叉軸是垂直方向；Column 的主軸是垂直方向，交叉軸是水平方向">
   <g fill="currentColor" text-anchor="middle" font-size="17">
@@ -907,6 +934,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <p><strong>改改看</strong>：在 <code>rooms</code> 裡增加到 15 間教室，確認清單可以捲動。再把 <code>ListView</code> 換成 <code>Column</code>（要先拿掉 <code>padding</code>），看看內容太長時會怎麼樣。</p>
 
 <h2 id="state">7. 讓畫面回應：按鈕與 setState</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="state" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="按鈕怎麼更新畫面">
+  <img src="figures/flutter-unit02-infographics/state.png" alt="按鈕怎麼更新畫面" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <h3>基本範例：按鈕與 callback</h3>
 <p><code>onPressed</code> 需要一個函式，Flutter 會在使用者按下按鈕時呼叫它。這種<strong>先交出去、等事件發生才執行</strong>的函式叫做 callback。</p>
 <figure class="code"><figcaption><span class="file">s07a_button.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
@@ -1074,6 +1106,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <p>接下來的教室環境看板，就是這一節的情境範例。</p>
 
 <h2 id="dashboard">8. 綜合實作：教室環境看板</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="dashboard" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="資料往下，事件往上">
+  <img src="figures/flutter-unit02-infographics/dashboard.png" alt="資料往下，事件往上" width="1671" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>把前面的積木組合起來：顯示每間教室的溫度，並能開關各教室的風扇，最上方還會統計開了幾台。這裡的開關只會改變 APP 裡的狀態，還沒有連接真正的風扇。</p>
 <h3>先設計，再寫程式</h3>
 <div class="table-wrap"><table class="nowrap1">
@@ -1634,6 +1671,7 @@ All tests passed!</pre>
   document.querySelectorAll('.deck').forEach(function(deck){
     var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
     var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    var notes=deck.querySelectorAll('.deck-learning [data-note]');
     function fit(){
       var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
       canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
@@ -1641,30 +1679,52 @@ All tests passed!</pre>
     function show(n){
       i=(n+slides.length)%slides.length;
       slides.forEach(function(el,k){el.hidden=k!==i;});
+      notes.forEach(function(el,k){el.hidden=k!==i;});
       count.textContent=(i+1)+' / '+slides.length;
     }
     deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
     deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
-    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasExpanded=false;
+    function isExpanded(){
+      return document.fullscreenElement===deck||deck.classList.contains('deck-expanded');
+    }
+    function syncExpanded(){
+      var active=isExpanded();
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      if(wasExpanded&&!active&&restoreFocus){restoreFocus.focus();}
+      wasExpanded=active;
+      fit();
+    }
+    function closeExpanded(){
+      if(document.fullscreenElement===deck){document.exitFullscreen();}
+      else{deck.classList.remove('deck-expanded');syncExpanded();}
+    }
+    function expandInWindow(){
+      deck.classList.add('deck-expanded');
+      syncExpanded();
+    }
     fullButton.addEventListener('click',function(){
-      if(document.fullscreenElement){document.exitFullscreen();}
-      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+      if(isExpanded()){closeExpanded();return;}
+      restoreFocus=deck.contains(document.activeElement)?document.activeElement:fullButton;
+      fullButton.focus();
+      if(deck.requestFullscreen){deck.requestFullscreen().catch(expandInWindow);}
+      else{expandInWindow();}
     });
     deck.addEventListener('keydown',function(e){
       if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
       if(e.key==='Home'){show(0);e.preventDefault();}
       if(e.key==='End'){show(slides.length-1);e.preventDefault();}
-      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+      if(e.key==='Escape'&&isExpanded()){closeExpanded();e.preventDefault();}
+      if(e.key==='Tab'&&isExpanded()){
+        var buttons=deck.querySelectorAll('.deck-bar button:not(:disabled)');
+        var first=buttons[0],last=buttons[buttons.length-1];
+        if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+        if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+      }
     });
     if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
-    document.addEventListener('fullscreenchange',function(){
-      var active=document.fullscreenElement===deck;
-      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
-      wasFullscreen=active;
-      fullButton.textContent=active?'離開全螢幕':'全螢幕';
-      fit();
-    });
+    document.addEventListener('fullscreenchange',syncExpanded);
     fit();
   });
   window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});

@@ -209,8 +209,20 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 .deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
 .deck-bar button:disabled{opacity:.4;cursor:default}
 .deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
-.deck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
-.deck:fullscreen .deck-stage{flex:1;aspect-ratio:auto;background:#000}
+.deck-learning{border-top:1px solid var(--line);color:var(--text);background:var(--surface);font-size:1rem;line-height:1.55;padding:.65rem 1rem}
+.deck-learning [data-note]{margin:0 auto;max-width:84ch;overflow-wrap:anywhere}
+.deck-learning p{margin:0}
+.deck-learning p+p{margin-top:.4em}
+.deck:is(:fullscreen,.deck-expanded){display:flex;flex-direction:column;border:0;border-radius:0;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:1;min-height:0;aspect-ratio:auto;background:#000}
+.deck:is(:fullscreen,.deck-expanded) .deck-learning{font-size:clamp(1rem,2.4vmin,1.5rem)}
+.deck:is(:fullscreen,.deck-expanded) .deck-bar{order:1}
+.deck.deck-expanded{position:fixed;inset:0;z-index:1000;margin:0}
+html:has(.deck-expanded){overflow:hidden}
+@media (orientation:portrait){
+  .deck:is(:fullscreen,.deck-expanded){justify-content:center}
+  .deck:is(:fullscreen,.deck-expanded) .deck-stage{flex:0 1 auto;aspect-ratio:16/9}
+}
 @media print{.deck{display:none}}
 </style>
 </head>
@@ -245,6 +257,11 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 <p>自己做完一輪之後，再<a href="downloads/flutter-unit01-flutter-ui-ta-reference.zip" download>下載參考成品 flutter-ui-ta-reference.zip</a> 對照：它是照本頁的指令，由代理人實際建出來的，裡面有測試紀錄與設計說明。</p></div>
 
 <h2 id="why">1. 為什麼需要 RAG？</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="why" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="RAG 先找資料，再回答">
+  <img src="figures/flutter-unit01-infographics/why.png" alt="RAG 先找資料，再回答" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>檢索增強生成（RAG）先把文件切成段落並建立索引。有人問「按鈕怎麼水平排列」時，助教用索引找到排版段落，讀原文確認用法，再回答並附上引用行號。</p><p>更新知識庫時才需要重新切分與建索引。每次提問都要重新找相關段落。例如先查「Row、按鈕、間距」，再核對原文有沒有說明如何留白。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>直接問大型語言模型（LLM）「Flutter 的某個參數怎麼用」，它會根據訓練時讀過的資料回答。資料可能過時，也可能根本沒讀過，這時它仍會寫出一段看起來很合理的答案，這就是<strong>幻覺</strong>（hallucination）。</p>
 <p><strong>檢索增強生成</strong>（Retrieval-Augmented Generation，RAG）像是把閉卷考試改成開書考試：回答前先翻到課本相關的那幾頁，只根據那幾頁作答，而且要寫出是哪一頁。</p>
 <div class="flow"><span>① 切分文件</span><b>→</b><span>② 建立索引</span><b>→</b><span>③ 依問題找出相關段落</span><b>→</b><span>④ 讀原文後作答並附來源</span></div>
@@ -253,6 +270,11 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 <p>答案有根據：每句話都能追到知識庫的某一段。範圍可控：知識庫沒有的內容，系統可以明確說「找不到」，而不是硬掰。</p></div>
 
 <h2 id="agent">2. 這次的做法：讓 AI 代理人當建造工具</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="agent" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="誰負責設計、建造與驗收">
+  <img src="figures/flutter-unit01-infographics/agent.png" alt="誰負責設計、建造與驗收" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>你先訂出檢索、引用與拒答規則，代理人負責寫索引工具與問答技能。驗收時可問知識庫未收錄的資料庫問題，檢查代理人是否依規則拒答。</p><p>建造時可要求代理人交付索引工具、問答規則與測試結果。檢查回覆時，把答案與引用原文並排比對，找出它漏引或自行補充的內容。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>Codex 與 Claude Code 不只會聊天，還能在你的專案資料夾裡<strong>讀檔、寫檔、執行指令</strong>。所以 RAG 的每個階段都可以交給它：你用文字說清楚需求，它寫出檔案並執行，你檢查結果，不對就請它修正。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>角色</th><th>負責的事</th></tr>
@@ -358,6 +380,11 @@ Widget buttonsWithSpacing() {
 <p>代理人執行指令前會請你同意。看到 <code>rm</code>、<code>pip install</code>、存取專案資料夾以外的路徑時，先問它為什麼需要。這次的索引工具只用 Python 標準函式庫，不需要安裝任何套件。</p></div>
 
 <h2 id="chunk">5. 階段一：文本切分（Chunking）</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="chunk" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="切分文件，保留完整程式碼">
+  <img src="figures/flutter-unit01-infographics/chunk.png" alt="切分文件，保留完整程式碼" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>先依 Markdown 的 ## 標題切分，小節超過 900 字時可在空行細分。每段記下檔名和起訖行號，例如狀態文件第 91 到 128 行應保留完整的 Clock 範例。</p><p>過長的段落可能讓無關內容一起被找出。切短時仍要保留完整的程式碼區塊，並保留原始行號，讓助教能開回正確位置。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>整份文件太長，一次全部交給 LLM 既浪費又容易失焦，所以要先切成小塊（chunk），之後只取最相關的幾塊。切分方式直接決定檢索品質，這部分的規則要由你訂。</p>
 <figure class="code"><figcaption><span class="file">給代理人的指令 1：切分</span><button class="copy" type="button">複製</button></figcaption><pre><code>請在 .agents/skills/flutter-ui-ta/scripts/ 建立 kb_index.py，只能用 Python 標準函式庫。
 先做切分功能，規則如下：
@@ -397,6 +424,11 @@ $ python3 .agents/skills/flutter-ui-ta/scripts/kb_index.py chunks
 <p>代理人版有一個優勢：區塊記了行號，代理人找到區塊後會<strong>回到原檔閱讀前後文</strong>，所以參考成品不需要重疊。你也可以請代理人加上重疊，比較測試結果有沒有差別。</p>
 
 <h2 id="retrieve">6. 階段二與三：建立索引與檢索</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="retrieve" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="分數用來排名，覆蓋率用來篩選">
+  <img src="figures/flutter-unit01-infographics/retrieve.png" alt="分數用來排名，覆蓋率用來篩選" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>BM25 依關鍵字匹配程度排序，覆蓋率則衡量關鍵字資訊有多少出現在段落裡。以本例門檻 0.60 判斷，setState 的分數雖較低，覆蓋率 1.00 仍可採用。</p><p>比較兩次查詢：Navigator 切換頁面的 BM25 分數是 6.17，高於 setState 的 2.45，但覆蓋率只有 0.39，低於本例門檻。兩種數值服務於不同的判斷。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>常見的檢索方式有兩種：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>方式</th><th>原理</th><th>優缺點</th></tr>
@@ -601,6 +633,11 @@ if __name__ == &quot;__main__&quot;:
 </details>
 
 <h2 id="skill">7. 階段四：把問答規則寫成 SKILL.md</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="skill" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="找到段落後，還要讀原文">
+  <img src="figures/flutter-unit01-infographics/skill.png" alt="找到段落後，還要讀原文" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>用 2 到 4 個主題詞檢索，命中後依行號讀原文，再引用能支持答案的段落。查到 Scaffold 也要核對原文是否解釋題目所問的換頁 API，沒有依據時就說明超出範圍。</p><p>檢索結果提供檔名、行號與章節，方便回原文查證。若只查到相關名稱，先換一組主題詞再查。找不到能支持答案的內容時就說明限制。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p><strong>技能</strong>（skill）是一個資料夾，裡面的 <code>SKILL.md</code> 告訴代理人「遇到某類問題時要怎麼做」。開頭的 <code>name</code> 與 <code>description</code> 讓代理人判斷什麼時候該用這個技能，內文則是它必須遵守的流程。功能需求要逐條寫成規則：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>功能需求</th><th>SKILL.md 裡對應的規則</th></tr>
@@ -688,6 +725,11 @@ description: 只根據 knowledge/ 裡的 Flutter UI 知識庫回答問題的問�
 - 執行驗收測試時，五題各自在新的對話中提問，把檢索結果與回覆記錄到 `test_results.md`。</code></pre></figure>
 
 <h2 id="test">9. 測試與驗收</h2>
+<!-- infographic-2026-11-29:start -->
+<figure class="deck" data-slide="test" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="用新對話驗收問答助教">
+  <img src="figures/flutter-unit01-infographics/test.png" alt="用新對話驗收問答助教" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>每題開新對話，避免建造過程影響答案。問「什麼是 Widget？」時核對定義和引用行號。問 sqflite 資料庫時，這個只收錄 Flutter UI 文件的助教應拒答。</p><p>可再問「三個按鈕如何水平排列並留間距？」驗收時確認答案同時說明排列與留白，並能從引文查到所用的 Flutter 元件。</p></div></figcaption></figure>
+<!-- infographic-2026-11-29:end -->
 <p>規則寫好不代表代理人會遵守，要用測試證明。<strong>每一題都開一個新的對話</strong>，避免前面建造系統時的對話內容影響答案。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>題型</th><th>測試問題</th><th>驗收重點</th></tr>
@@ -801,6 +843,7 @@ description: 只根據 knowledge/ 裡的 Flutter UI 知識庫回答問題的問�
   document.querySelectorAll('.deck').forEach(function(deck){
     var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
     var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
+    var notes=deck.querySelectorAll('.deck-learning [data-note]');
     function fit(){
       var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
       canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
@@ -808,30 +851,52 @@ description: 只根據 knowledge/ 裡的 Flutter UI 知識庫回答問題的問�
     function show(n){
       i=(n+slides.length)%slides.length;
       slides.forEach(function(el,k){el.hidden=k!==i;});
+      notes.forEach(function(el,k){el.hidden=k!==i;});
       count.textContent=(i+1)+' / '+slides.length;
     }
     deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
     deck.querySelector('.deck-next').addEventListener('click',function(){show(i+1);});
-    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasFullscreen=false;
+    var fullButton=deck.querySelector('.deck-full'),restoreFocus=null,wasExpanded=false;
+    function isExpanded(){
+      return document.fullscreenElement===deck||deck.classList.contains('deck-expanded');
+    }
+    function syncExpanded(){
+      var active=isExpanded();
+      fullButton.textContent=active?'離開全螢幕':'全螢幕';
+      if(wasExpanded&&!active&&restoreFocus){restoreFocus.focus();}
+      wasExpanded=active;
+      fit();
+    }
+    function closeExpanded(){
+      if(document.fullscreenElement===deck){document.exitFullscreen();}
+      else{deck.classList.remove('deck-expanded');syncExpanded();}
+    }
+    function expandInWindow(){
+      deck.classList.add('deck-expanded');
+      syncExpanded();
+    }
     fullButton.addEventListener('click',function(){
-      if(document.fullscreenElement){document.exitFullscreen();}
-      else if(deck.requestFullscreen){restoreFocus=document.activeElement;deck.requestFullscreen();}
+      if(isExpanded()){closeExpanded();return;}
+      restoreFocus=deck.contains(document.activeElement)?document.activeElement:fullButton;
+      fullButton.focus();
+      if(deck.requestFullscreen){deck.requestFullscreen().catch(expandInWindow);}
+      else{expandInWindow();}
     });
     deck.addEventListener('keydown',function(e){
       if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
       if(e.key==='Home'){show(0);e.preventDefault();}
       if(e.key==='End'){show(slides.length-1);e.preventDefault();}
-      if(e.key==='Escape'&&document.fullscreenElement===deck){document.exitFullscreen();e.preventDefault();}
+      if(e.key==='Escape'&&isExpanded()){closeExpanded();e.preventDefault();}
+      if(e.key==='Tab'&&isExpanded()){
+        var buttons=deck.querySelectorAll('.deck-bar button:not(:disabled)');
+        var first=buttons[0],last=buttons[buttons.length-1];
+        if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+        if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+      }
     });
     if('ResizeObserver' in window){new ResizeObserver(fit).observe(stage);}else{window.addEventListener('resize',fit);}
-    document.addEventListener('fullscreenchange',function(){
-      var active=document.fullscreenElement===deck;
-      if(wasFullscreen&&!active&&restoreFocus){restoreFocus.focus();}
-      wasFullscreen=active;
-      fullButton.textContent=active?'離開全螢幕':'全螢幕';
-      fit();
-    });
+    document.addEventListener('fullscreenchange',syncExpanded);
     fit();
   });
   window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
