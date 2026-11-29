@@ -1455,10 +1455,11 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
     enteredFullscreen = false;
     closing = false;
   };
-  figures.forEach(figure => figure.querySelector('button').addEventListener('click', event => {
+  const open = (figure, button) => {
     createViewer();
-    opener = event.currentTarget;
-    group = figures.filter(f => f.dataset.section === figure.dataset.section);
+    opener = button;
+    const { deck, section } = figure.dataset;
+    group = figures.filter(f => deck ? f.dataset.deck === deck : f.dataset.section === section);
     index = group.indexOf(figure);
     oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -1466,7 +1467,15 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
     viewer.hidden = false;
     render();
     viewer.querySelector('[data-action="close"]').focus();
-  }));
+  };
+  figures.forEach(figure => {
+    const button = figure.querySelector('.lecture-slide-open');
+    button.addEventListener('click', () => open(figure, button));
+  });
+  document.querySelectorAll('button[data-lecture-start]').forEach(button => {
+    const first = figures.find(figure => figure.dataset.deck === button.dataset.lectureStart);
+    if (first) button.addEventListener('click', () => open(first, button));
+  });
   document.addEventListener('fullscreenchange', () => {
     if (!viewer) return;
     full.textContent = document.fullscreenElement === viewer ? '離開全螢幕' : '全螢幕';
