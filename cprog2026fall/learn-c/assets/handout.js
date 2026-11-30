@@ -105,25 +105,30 @@
     if(!slides.length)return;
     var img=deck.querySelector('.slide-deck-stage img'),count=deck.querySelector('.slide-deck-count'),
       title=deck.querySelector('.slide-deck-title'),prev=deck.querySelector('[data-step="-1"]'),
-      next=deck.querySelector('[data-step="1"]'),full=deck.querySelector('.slide-deck-full'),i=0;
+      next=deck.querySelector('[data-step="1"]'),full=deck.querySelector('.slide-deck-full'),
+      i=Number(deck.getAttribute('data-slide-start'))||0;
     function show(n){
-      i=Math.max(0,Math.min(slides.length-1,n));
+      var index=Math.max(0,Math.min(slides.length-1,n)),changed=index!==i;
+      i=index;
       img.src=slides[i].src;img.alt='第 '+(i+1)+' 張：'+slides[i].title;
       count.textContent=(i+1)+' / '+slides.length;title.textContent=slides[i].title;
       prev.disabled=i===0;next.disabled=i===slides.length-1;
+      if(changed&&slides[i].audio)deck.dispatchEvent(new CustomEvent('slidechange',{detail:slides[i]}));
       if(i+1<slides.length){new Image().src=slides[i+1].src;}
     }
     prev.addEventListener('click',function(){show(i-1);});
     next.addEventListener('click',function(){show(i+1);});
     img.addEventListener('click',function(){show(i+1);});
     deck.addEventListener('keydown',function(e){
+      // On the audio seek bar and speed menu, these keys change their value, not the slide.
+      if(e.target.closest('.slide-audio'))return;
       if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
       else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
       else if(e.key==='Home'){show(0);e.preventDefault();}
       else if(e.key==='End'){show(slides.length-1);e.preventDefault();}
     });
     var startX=null;
-    deck.addEventListener('touchstart',function(e){startX=e.touches[0].clientX;},{passive:true});
+    deck.addEventListener('touchstart',function(e){startX=e.target.closest('.slide-audio')?null:e.touches[0].clientX;},{passive:true});
     deck.addEventListener('touchend',function(e){
       if(startX===null)return;var dx=e.changedTouches[0].clientX-startX;
       if(Math.abs(dx)>40)show(dx<0?i+1:i-1);startX=null;
@@ -157,28 +162,81 @@
     deck.addEventListener('keydown',function(e){
       if(e.key==='Escape'&&deck.classList.contains('is-full')&&!fsEl()){setFull(false);e.preventDefault();}
     });
-    show(0);
+    show(i);
   });
+  // Slide audio: own controls instead of the browser's, because Chrome keeps key presses made inside
+  // its controls from the page (Esc would not leave the full-screen overlay).
+  var slideAudios=[].slice.call(document.querySelectorAll('.slide-audio audio'));
+  slideAudios.forEach(function(audio){
+    function clock(s){s=Math.floor(s);return (s<600?'0':'')+Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+    function seconds(duration){var parts=duration.split(':');return parts[0]*60+Number(parts[1]);}
+    var label=audio.getAttribute('aria-label'),time=audio.parentNode.querySelector('.slide-audio-time'),
+      length=seconds(time.textContent),box=document.createElement('div');
+    box.className='slide-audio-controls';
+    box.innerHTML='<button type="button" class="slide-audio-play">▶</button>'+
+      '<input type="range" min="0" max="'+length+'" step="1" value="0">'+
+      '<select aria-label="播放速度">'+['0.8','1.0','1.25','1.5'].map(function(s){
+        return '<option value="'+s+'"'+(s==='1.0'?' selected':'')+'>'+s+'x</option>';}).join('')+'</select>';
+    var play=box.children[0],seek=box.children[1],speed=box.children[2];
+    seek.setAttribute('aria-label','播放進度：'+label);
+    function update(){
+      var now=Math.min(audio.currentTime,length);
+      seek.value=now;seek.setAttribute('aria-valuetext',clock(now)+'，全長 '+clock(length));
+      time.textContent=clock(now)+' / '+clock(length);
+      play.textContent=audio.paused?'▶':'⏸';
+      play.setAttribute('aria-label',(audio.paused?'播放：':'暫停：')+label);
+    }
+    play.addEventListener('click',function(){
+      if(!audio.paused){audio.pause();return;}
+      var p=audio.play();
+      // Pausing before the audio has loaded also rejects (AbortError); that is not a failure.
+      if(p&&p.catch)p.catch(function(e){if(e.name!=='AbortError')time.textContent='無法播放，請檢查網路後再試';});
+    });
+    seek.addEventListener('input',function(){audio.currentTime=Number(seek.value);update();});
+    speed.addEventListener('change',function(){
+      slideAudios.forEach(function(a){
+        a.defaultPlaybackRate=a.playbackRate=Number(speed.value);
+        a.parentNode.querySelector('select').value=speed.value;
+      });
+    });
+    var deck=audio.closest('.slide-deck[data-slide-start]');
+    if(deck)deck.addEventListener('slidechange',function(e){
+      var slide=e.detail;
+      audio.pause();
+      label='投影片語音講解：'+slide.title;
+      length=seconds(slide.audio.duration);
+      audio.setAttribute('aria-label',label);
+      seek.setAttribute('aria-label','播放進度：'+label);
+      seek.max=length;
+      audio.src=slide.audio.src;
+      audio.load();
+      update();
+    });
+    ['play','pause','ended','timeupdate','seeked'].forEach(function(ev){audio.addEventListener(ev,update);});
+    audio.parentNode.appendChild(box);audio.controls=false;update();
+  });
+  // On pages with slide audio, only one recording plays at a time (including the sidebar podcast).
+  if(slideAudios.length)document.addEventListener('play',function(e){
+    document.querySelectorAll('audio').forEach(function(a){if(a!==e.target)a.pause();});
+  },true);
   // Step-through figures (tools/anim_figures.py): each step swaps classes and values that the build precomputed.
   document.querySelectorAll('figure.anim').forEach(function(fig){
-    var full=fig.querySelector('.anim-full'),returnFocus=null,savedOverflow='';
+    // The figure is only visible full screen (.anim-fullscreen); its .anim-open button is all the page shows.
+    var full=fig.querySelector('.anim-full'),opener=fig.parentNode.querySelector('.anim-open'),savedOverflow='',onOpen=null,onClose=null;
     function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
     function setFull(on){
       var was=fig.classList.contains('anim-fullscreen');
-      if(on&&!was){returnFocus=document.activeElement;savedOverflow=document.documentElement.style.overflow;}
+      if(on&&!was)savedOverflow=document.documentElement.style.overflow;
       fig.classList.toggle('anim-fullscreen',on);
-      full.textContent=on?'✕ 離開全螢幕':'⛶ 全螢幕';
-      full.setAttribute('aria-pressed',String(on));
-      full.setAttribute('aria-label',on?'離開全螢幕':'全螢幕顯示動畫');
-      if(on){document.documentElement.style.overflow='hidden';fig.focus();}
-      else if(was){document.documentElement.style.overflow=savedOverflow;if(returnFocus)returnFocus.focus();}
+      if(on){document.documentElement.style.overflow='hidden';if(!was)fig.focus({preventScroll:true});if(onOpen)onOpen();}
+      else if(was){document.documentElement.style.overflow=savedOverflow;if(onClose)onClose();opener.focus({preventScroll:true});}
     }
     function closeFull(){
       if(fsElement()===fig){var exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)exit.call(document);}
       else setFull(false);
     }
-    full.addEventListener('click',function(){
-      if(fig.classList.contains('anim-fullscreen')){closeFull();return;}
+    full.addEventListener('click',closeFull);
+    opener.addEventListener('click',function(){
       setFull(true);
       var request=fig.requestFullscreen||fig.webkitRequestFullscreen;
       if(request){try{var result=request.call(fig);if(result&&result.catch)result.catch(function(){/* CSS overlay remains available. */});}catch(e){/* CSS overlay remains available. */}}
@@ -210,8 +268,26 @@
       var active=fig.querySelector('.anim-ln.cur'),pane=fig.querySelector('.anim-code');
       if(active&&pane&&fig.querySelector('.anim-io'))pane.scrollTop=Math.max(0,active.offsetTop-pane.offsetTop-pane.clientHeight/2);
       say.innerHTML=st.say;count.textContent=(i+1)+' / '+steps.length;
+      follow();
       prev.disabled=first.disabled=i===0;next.disabled=i===steps.length-1;
       if(i===steps.length-1)stop();
+    }
+    // Scroll the drawing so this step's changed (else highlighted) cells or current node are in view.
+    var stage=fig.querySelector('.anim-stage');
+    function follow(){
+      if(!stage||!stage.clientHeight)return;
+      if(i===0){stage.scrollTo(0,0);return;}
+      var hot=stage.querySelectorAll('.cell.changed:not(.off),.fnode.cur');
+      if(!hot.length)hot=stage.querySelectorAll('.cell.hl:not(.off)');
+      if(!hot.length)return;
+      var box=stage.getBoundingClientRect(),l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+      hot.forEach(function(el){var q=el.getBoundingClientRect();l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom);});
+      function delta(lo,hi,from,size){
+        lo-=from;hi-=from;
+        if(lo>=0&&hi<=size)return 0;
+        return hi-lo>size?lo:(lo+hi-size)/2;
+      }
+      stage.scrollTo(stage.scrollLeft+delta(l,r,box.left,stage.clientWidth),stage.scrollTop+delta(t,b,box.top,stage.clientHeight));
     }
     function stop(){clearInterval(timer);timer=null;play.textContent='▶ 自動播放';play.setAttribute('aria-pressed','false');}
     function start(){
@@ -230,6 +306,8 @@
       else if(e.key==='Home'){stop();show(0);e.preventDefault();}
       else if(e.key==='End'){stop();show(steps.length-1);e.preventDefault();}
     });
+    // Closing pauses; opening re-centers the code pane, which cannot be measured while hidden.
+    onOpen=function(){show(i);};onClose=stop;
     var sx=null;
     fig.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
     fig.addEventListener('touchend',function(e){
