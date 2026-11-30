@@ -708,6 +708,17 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
 .lecture-slide figcaption { color:var(--muted); font-size:.95rem; margin-top:.5rem; }
 .lecture-slide figcaption span { white-space:nowrap; }
 .lecture-slide-open:focus-visible, .infographic-viewer button:focus-visible { outline:3px solid #ef901f; outline-offset:3px; }
+.slide-audio { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; margin-top:.6rem; padding:.6rem .9rem; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); color:var(--text); }
+.slide-audio .slide-audio-title { margin:0; font-size:.95rem; font-weight:700; text-align:left; color:inherit; }
+.slide-audio-time { margin-left:.6rem; font-weight:400; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.slide-audio audio { flex:1 1 260px; min-width:0; max-width:100%; height:40px; }
+.slide-audio-controls { flex:1 1 260px; min-width:0; display:flex; align-items:center; gap:.7rem; }
+.slide-audio .slide-audio-play { flex:none; min-width:44px; min-height:44px; padding:0; border:1px solid var(--accent); border-radius:50%; background:var(--accent-soft); color:var(--text); font-size:1rem; cursor:pointer; }
+.slide-audio input { flex:1 1 0; min-width:0; min-height:44px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.slide-audio select { flex:none; min-height:44px; padding:0 .4rem; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font:inherit; font-size:.9rem; }
+.slide-audio audio:focus-visible, .slide-audio button:focus-visible, .slide-audio input:focus-visible, .slide-audio select:focus-visible { outline:3px solid #ef901f; outline-offset:3px; }
+.infographic-viewer .slide-audio { flex:none; width:min(100%,900px); box-sizing:border-box; margin:0 auto; border-color:#4a5d78; background:#1b2c44; color:#fff; }
+.infographic-viewer .slide-audio-play, .infographic-viewer .slide-audio select { border-color:#adb9c9; background:#fff; color:#102137; }
 .infographic-viewer[hidden] { display:none; }
 .infographic-viewer { position:fixed; inset:0; z-index:10000; background:#101d2e; color:#fff; display:flex; flex-direction:column; padding:16px; box-sizing:border-box; gap:10px; }
 .infographic-viewer:fullscreen { width:100%; height:100%; }
@@ -720,7 +731,7 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
 .infographic-viewer button:disabled { opacity:.4; cursor:default; }
 .infographic-viewer p { margin:0; text-align:center; font-size:.9rem; color:#ced9e8; }
 @media(max-width:600px) { .infographic-viewer { padding:10px; } .infographic-viewer header { flex-direction:column; align-items:stretch; } .infographic-viewer header button { align-self:flex-end; } }
-@media print { .lecture-slide-open { border:0; } .lecture-slide figcaption span,.infographic-viewer { display:none!important; } }
+@media print { .slide-audio { display:none; } .lecture-slide-open { border:0; } .lecture-slide figcaption span,.infographic-viewer { display:none!important; } }
 
 .page.no-toc { grid-template-columns: minmax(0, 1fr); }
 </style>
@@ -1409,6 +1420,22 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
   const figures = [...document.querySelectorAll('.lecture-slide')];
   if (!figures.length) return;
   let viewer, image, title, prev, next, full;
+  // A slide's audio player moves into the viewer while its slide is shown, then back to its figure.
+  // Each move is one DOM step, so audio that is already playing keeps playing.
+  let panel, panelHome;
+  const returnPanel = () => {
+    if (panel) panelHome.append(panel);
+    panel = panelHome = null;
+  };
+  const borrowPanel = figure => {
+    if (panelHome === figure) return;
+    panel?.querySelector('audio').pause();
+    returnPanel();
+    panel = figure.querySelector('.slide-audio');
+    if (!panel) return;
+    panelHome = figure;
+    viewer.querySelector('.slide-controls').before(panel);
+  };
   const createViewer = () => {
     viewer = document.createElement('div');
   viewer.className = 'infographic-viewer';
@@ -1442,12 +1469,14 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
     viewer.querySelector('.slide-count').textContent = `${index + 1} / ${group.length}`;
     prev.disabled = index === 0;
     next.disabled = index === group.length - 1;
+    borrowPanel(figure);
   };
   const move = value => { index = Math.max(0, Math.min(group.length - 1, value)); render(); };
   const close = async () => {
     if (!viewer || viewer.hidden || closing) return;
     closing = true;
     if (document.fullscreenElement === viewer) await document.exitFullscreen().catch(() => {});
+    returnPanel();
     viewer.hidden = true;
     viewer.remove();
     document.body.style.overflow = oldOverflow;
@@ -1476,6 +1505,46 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
     const first = figures.find(figure => figure.dataset.deck === button.dataset.lectureStart);
     if (first) button.addEventListener('click', () => open(first, button));
   });
+  // Replace the browser's audio controls: Chrome keeps key presses made inside them from the page,
+  // so Esc and the arrow keys would stop working in the viewer. Without JavaScript they stay.
+  const clock = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const slideAudios = [...document.querySelectorAll('.slide-audio audio')];
+  slideAudios.forEach(audio => {
+    const label = audio.getAttribute('aria-label');
+    const total = audio.parentElement.querySelector('.slide-audio-time');
+    const [min, sec] = total.textContent.split(':').map(Number);
+    const length = min * 60 + sec;
+    const controls = document.createElement('div');
+    controls.className = 'slide-audio-controls';
+    controls.innerHTML = `<button type="button" class="slide-audio-play">▶</button><input type="range" min="0" max="${length}" step="1" value="0"><select aria-label="播放速度">${['0.8', '1.0', '1.25', '1.5'].map(s => `<option value="${s}"${s === '1.0' ? ' selected' : ''}>${s}x</option>`).join('')}</select>`;
+    const [play, seek, speed] = controls.children;
+    seek.setAttribute('aria-label', `播放進度：${label}`);
+    const update = () => {
+      const now = Math.min(audio.currentTime, length);
+      seek.value = now;
+      seek.setAttribute('aria-valuetext', `${clock(now)}，全長 ${clock(length)}`);
+      total.textContent = `${clock(now)} / ${clock(length)}`;
+      play.textContent = audio.paused ? '▶' : '⏸';
+      play.setAttribute('aria-label', `${audio.paused ? '播放' : '暫停'}：${label}`);
+    };
+    play.addEventListener('click', () => {
+      if (audio.paused) audio.play().catch(() => { total.textContent = '無法播放，請檢查網路後再試'; });
+      else audio.pause();
+    });
+    seek.addEventListener('input', () => { audio.currentTime = Number(seek.value); update(); });
+    speed.addEventListener('change', () => slideAudios.forEach(a => {
+      a.defaultPlaybackRate = a.playbackRate = Number(speed.value);
+      a.parentElement.querySelector('select').value = speed.value;
+    }));
+    ['play', 'pause', 'ended', 'timeupdate', 'seeked'].forEach(name => audio.addEventListener(name, update));
+    audio.after(controls);
+    audio.controls = false;
+    update();
+  });
+  // Only one recording plays at a time, including the sidebar podcast.
+  document.addEventListener('play', event => {
+    document.querySelectorAll('audio').forEach(a => { if (a !== event.target) a.pause(); });
+  }, true);
   document.addEventListener('fullscreenchange', () => {
     if (!viewer) return;
     full.textContent = document.fullscreenElement === viewer ? '離開全螢幕' : '全螢幕';
@@ -1483,6 +1552,8 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
   });
   document.addEventListener('keydown', event => {
     if (!viewer || viewer.hidden) return;
+    // On the seek bar and speed menu, arrows, Home and End change their value, not the slide.
+    if (event.target.matches?.('.slide-audio input, .slide-audio select') && !['Escape','Tab'].includes(event.key)) return;
     if (['Escape','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
       event.preventDefault();
       if (event.key === 'Escape') close();
