@@ -103,18 +103,30 @@
   document.querySelectorAll('.slide-deck').forEach(function(deck){
     var slides;try{slides=JSON.parse(deck.querySelector('.slide-deck-data').textContent);}catch(e){return;}
     if(!slides.length)return;
-    var img=deck.querySelector('.slide-deck-stage img'),count=deck.querySelector('.slide-deck-count'),
+    var stage=deck.querySelector('.slide-deck-stage'),img=stage.querySelector('img'),count=deck.querySelector('.slide-deck-count'),
       title=deck.querySelector('.slide-deck-title'),prev=deck.querySelector('[data-step="-1"]'),
       next=deck.querySelector('[data-step="1"]'),full=deck.querySelector('.slide-deck-full'),
       i=Number(deck.getAttribute('data-slide-start'))||0;
+    // The image is lazy, so it loads only near the screen. Fetch the next slide after that, not on page open.
+    function loaded(){
+      stage.removeAttribute('aria-busy');
+      if(i+1<slides.length){new Image().src=slides[i+1].src;}
+    }
+    img.addEventListener('load',loaded);
+    img.addEventListener('error',function(){stage.removeAttribute('aria-busy');});
+    if(img.complete&&img.naturalWidth)loaded();
     function show(n){
       var index=Math.max(0,Math.min(slides.length-1,n)),changed=index!==i;
       i=index;
-      img.src=slides[i].src;img.alt='第 '+(i+1)+' 張：'+slides[i].title;
+      if(changed){
+        img.src=slides[i].src;
+        // The old picture stays up until the new one arrives; CSS dims it and shows a spinner.
+        if(!img.complete)stage.setAttribute('aria-busy','true');
+      }
+      img.alt='第 '+(i+1)+' 張：'+slides[i].title;
       count.textContent=(i+1)+' / '+slides.length;title.textContent=slides[i].title;
       prev.disabled=i===0;next.disabled=i===slides.length-1;
       if(changed&&slides[i].audio)deck.dispatchEvent(new CustomEvent('slidechange',{detail:slides[i]}));
-      if(i+1<slides.length){new Image().src=slides[i+1].src;}
     }
     prev.addEventListener('click',function(){show(i-1);});
     next.addEventListener('click',function(){show(i+1);});
