@@ -211,6 +211,12 @@ footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem
 .deck-bar button:hover{border-color:var(--accent);color:var(--accent)}
 .deck-bar button:disabled{opacity:.4;cursor:default}
 .deck-count{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:center}
+.deck-audio{border-top:1px solid var(--line);background:var(--surface);padding:.5rem 1rem}
+.deck-audio [data-track]{max-width:84ch;margin:0 auto;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.deck-audio [data-track][hidden]{display:none}
+.deck-audio-title{margin:0;font-size:.88rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.deck-audio-time{font-size:.75rem;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:999px;font-family:var(--mono);font-weight:600}
+.deck-audio audio{flex:1;min-width:14rem;height:2.2rem}
 .deck-learning{border-top:1px solid var(--line);color:var(--text);background:var(--surface);font-size:1rem;line-height:1.55;padding:.65rem 1rem}
 .deck-learning [data-note]{margin:0 auto;max-width:84ch;overflow-wrap:anywhere}
 .deck-learning p{margin:0}
@@ -355,6 +361,7 @@ html:has(.deck-expanded){overflow:hidden}
     var stage=deck.querySelector('.deck-stage'),canvas=deck.querySelector('.deck-canvas');
     var slides=deck.querySelectorAll('.deck-slide'),count=deck.querySelector('.deck-count'),i=Number(deck.dataset.initialIndex||0);
     var notes=deck.querySelectorAll('.deck-learning [data-note]');
+    var tracks=deck.querySelectorAll('.deck-audio [data-track]');
     function fit(){
       var w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w/1920,h/1080);
       canvas.style.transform='translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
@@ -363,6 +370,10 @@ html:has(.deck-expanded){overflow:hidden}
       i=(n+slides.length)%slides.length;
       slides.forEach(function(el,k){el.hidden=k!==i;});
       notes.forEach(function(el,k){el.hidden=k!==i;});
+      tracks.forEach(function(el,k){
+        if(k!==i){var a=el.querySelector('audio');if(!a.paused)a.pause();}
+        el.hidden=k!==i;
+      });
       count.textContent=(i+1)+' / '+slides.length;
     }
     deck.querySelector('.deck-prev').addEventListener('click',function(){show(i-1);});
@@ -394,6 +405,7 @@ html:has(.deck-expanded){overflow:hidden}
       else{expandInWindow();}
     });
     deck.addEventListener('keydown',function(e){
+      if(e.target.tagName==='AUDIO')return;  // arrow keys seek the slide's audio
       if(e.key==='ArrowRight'||e.key==='PageDown'){show(i+1);e.preventDefault();}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1);e.preventDefault();}
       if(e.key==='Home'){show(0);e.preventDefault();}
@@ -410,8 +422,12 @@ html:has(.deck-expanded){overflow:hidden}
     document.addEventListener('fullscreenchange',syncExpanded);
     fit();
   });
+  // One voice at a time: starting any track pauses the others on the page.
+  document.addEventListener('play',function(e){
+    document.querySelectorAll('audio').forEach(function(a){if(a!==e.target&&!a.paused)a.pause();});
+  },true);
   window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
-  var audio=document.getElementById('podcast-audio')||document.querySelector('audio');
+  var audio=document.getElementById('podcast-audio');
   if(audio){
     var playBtn=document.getElementById('tocAudioPlay');
     var timeDisplay=document.getElementById('tocAudioTime');
