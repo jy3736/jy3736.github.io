@@ -11,8 +11,8 @@
   --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
   --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
   --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
-  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#6a737d;--t-str:#0a7a3e;--t-int:#b35900;
-  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#5f6873;--t-str:#0a7a3e;--t-int:#a35100;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;--t-var:#24476b;
   --term-bg:#1e2227;--term-text:#e6e6e6;
   --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
 }
@@ -22,7 +22,7 @@
   --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
   --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
   --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
-  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0;--term-bg:#0f1113;
 }}
 :root[data-theme="dark"]{
   --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
@@ -30,7 +30,7 @@
   --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
   --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
   --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
-  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0;--term-bg:#0f1113;
 }
 *{box-sizing:border-box}
 :root{--fs:1}
@@ -107,13 +107,15 @@ figure.code figcaption{display:flex;justify-content:space-between;align-items:ce
 button.copy{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.1rem .7rem;cursor:pointer;font-size:.85rem}
 figure.code pre,.output pre,pre.term{margin:0;padding:.9rem 1rem;overflow-x:auto;font:calc(14.5px * var(--fs))/1.65 var(--mono);color:var(--code-text);tab-size:2}
 .t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-int{color:var(--t-int);font-weight:600}
-.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}
+.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}.t-var{color:var(--t-var)}
 .output{margin:.6rem 0 1rem;border-radius:var(--radius);overflow:hidden;background:var(--term-bg)}
 .output-label{font-size:.8rem;color:#9aa4b2;padding:.35rem 1rem 0}
 .output pre{color:var(--term-text)}
 .output.is-error pre{color:#ffb4ae}
 pre.term{background:var(--term-bg);color:var(--term-text);border-radius:var(--radius);margin:1rem 0}
-pre.term .t-com{color:#8b949e}
+/* Terminal blocks are dark in both themes, so they always use the dark token colors. */
+pre.term{--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;--t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0}
+pre.term,.output{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 details{margin:.8rem 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
 details>summary{cursor:pointer;padding:.6rem 1rem;font-weight:600;list-style:none;color:var(--accent)}
 details>summary::-webkit-details-marker{display:none}
@@ -244,9 +246,9 @@ html:has(.deck-expanded){overflow:hidden}
 <h3>這個單元你會學到（學會了就打勾，會自動記在這台電腦的瀏覽器裡）</h3>
 <ul class="goals">
   <li><input type="checkbox" id="g1"><label for="g1">說明 broker、publish、subscribe、topic 與 payload 的作用</label></li>
-  <li><input type="checkbox" id="g2"><label for="g2">設計清楚的 topic，並正確使用 <code>+</code> 和 <code>#</code></label></li>
-  <li><input type="checkbox" id="g3"><label for="g3">用 <code>mqtt_client</code> 連線，並顯示未連線、連線中和已連線</label></li>
-  <li><input type="checkbox" id="g4"><label for="g4">訂閱 topic，並用 <code>Stream</code> 和 <code>setState</code> 顯示收到的訊息</label></li>
+  <li><input type="checkbox" id="g2"><label for="g2">設計清楚的 topic，並正確使用 <code><span class="t-key">+</span></code> 和 <code><span class="t-key">#</span></code></label></li>
+  <li><input type="checkbox" id="g3"><label for="g3">用 <code><span class="t-var">mqtt_client</span></code> 連線，並顯示未連線、連線中和已連線</label></li>
+  <li><input type="checkbox" id="g4"><label for="g4">訂閱 topic，並用 <code><span class="t-type">Stream</span></code> 和 <code><span class="t-var">setState</span></code> 顯示收到的訊息</label></li>
   <li><input type="checkbox" id="g5"><label for="g5">正確送出中文訊息，並說明為什麼要用 UTF-8</label></li>
   <li><input type="checkbox" id="g6"><label for="g6">安全地解析 JSON，不讓錯誤的訊息影響 APP</label></li>
   <li><input type="checkbox" id="g7"><label for="g7">等裝置回報後再更新狀態，並處理沒有回應和斷線的情況</label></li>
@@ -260,7 +262,15 @@ html:has(.deck-expanded){overflow:hidden}
 <!-- infographic-2026-11-29:start -->
 <figure class="deck" data-slide="concept" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="MQTT 訊息經過 Broker">
   <img src="figures/flutter-unit05-infographics/concept.png" alt="MQTT 訊息經過 Broker" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="連線邏輯和畫面分開">
+  <img src="figures/flutter-unit05-infographics/design.png" alt="連線邏輯和畫面分開" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="訂閱後才會接到訊息">
+  <img src="figures/flutter-unit05-infographics/receive.png" alt="訂閱後才會接到訊息" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="一則 JSON 帶多個欄位">
+  <img src="figures/flutter-unit05-infographics/json.png" alt="一則 JSON 帶多個欄位" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="送出指令，等裝置回報">
+  <img src="figures/flutter-unit05-infographics/dashboard.png" alt="送出指令，等裝置回報" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">1 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div><div data-note="1" hidden><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div><div data-note="2" hidden><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div><div data-note="3" hidden><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div><div data-note="4" hidden><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <p>MQTT 像是一個訊息轉運站。送出訊息的人不需要知道誰會收到，只要把訊息送到指定的 <strong>topic</strong>（主題）。<strong>broker</strong> 會把訊息轉送給訂閱這個 topic 的用戶端。</p>
 <svg class="diagram" viewBox="0 0 720 300" width="720" role="img" aria-label="裝置把感測資料發布到 broker，再由 broker 轉送給 APP；APP 把風扇指令發布到 broker，再由 broker 轉送給裝置">
@@ -279,22 +289,22 @@ html:has(.deck-expanded){overflow:hidden}
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>名詞</th><th>意思</th><th>本單元的例子</th></tr>
 <tr><td>Client</td><td>連線到 broker 的程式或裝置</td><td>Flutter APP、模擬裝置</td></tr>
-<tr><td>Publish</td><td>把訊息發布到某個 topic</td><td>APP 發布 <code>ON</code></td></tr>
+<tr><td>Publish</td><td>把訊息發布到某個 topic</td><td>APP 發布 <code><span class="t-str">ON</span></code></td></tr>
 <tr><td>Subscribe</td><td>訂閱 topic，接收符合的訊息</td><td>APP 訂閱感測資料</td></tr>
-<tr><td>Payload</td><td>訊息的內容</td><td><code>{"celsius":28.5,"humidity":65}</code></td></tr>
+<tr><td>Payload</td><td>訊息的內容</td><td><code>{<span class="t-var">&quot;celsius&quot;</span>:<span class="t-num">28.5</span>,<span class="t-var">&quot;humidity&quot;</span>:<span class="t-num">65</span>}</code></td></tr>
 </table></div>
 <p>同一個 client 可以<strong>同時發布和訂閱</strong>。這個單元的 APP 就會接收感測資料，也會送出指令。</p>
 
 <h3>怎麼設計 topic</h3>
-<p>Topic 用 <code>/</code> 分層，由大範圍寫到小範圍，而且<strong>區分大小寫</strong>：</p>
-<pre class="term">flutter-lab/小組代號/p306/sensor       <span class="t-com"># 裝置 → APP：感測資料</span>
-flutter-lab/小組代號/p306/fan/set      <span class="t-com"># APP → 裝置：風扇指令</span>
-flutter-lab/小組代號/p306/fan/state    <span class="t-com"># 裝置 → APP：風扇目前狀態</span></pre>
-<p>指令用 <code>set</code>，目前狀態用 <code>state</code>。分成兩個 topic，就能清楚分辨「<strong>希望</strong>風扇開啟」和「風扇<strong>已經</strong>開啟」。</p>
+<p>Topic 用 <code><span class="t-key">/</span></code> 分層，由大範圍寫到小範圍，而且<strong>區分大小寫</strong>：</p>
+<pre class="term" data-lang="topic"><span class="t-str">flutter-lab/小組代號/p306/sensor</span>       <span class="t-com"># 裝置 → APP：感測資料</span>
+<span class="t-str">flutter-lab/小組代號/p306/fan/set</span>      <span class="t-com"># APP → 裝置：風扇指令</span>
+<span class="t-str">flutter-lab/小組代號/p306/fan/state</span>    <span class="t-com"># 裝置 → APP：風扇目前狀態</span></pre>
+<p>指令用 <code><span class="t-var">set</span></code>，目前狀態用 <code><span class="t-var">state</span></code>。分成兩個 topic，就能清楚分辨「<strong>希望</strong>風扇開啟」和「風扇<strong>已經</strong>開啟」。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>萬用字元</th><th>意思</th><th>例子</th></tr>
-<tr><td><code>+</code></td><td>代表完整的一層</td><td><code>a/+/sensor</code> 符合 <code>a/p306/sensor</code></td></tr>
-<tr><td><code>#</code></td><td>代表上一層和下面所有層級，只能放在最後</td><td><code>a/#</code> 符合 <code>a</code>、<code>a/p306/fan/set</code></td></tr>
+<tr><td><code><span class="t-key">+</span></code></td><td>代表完整的一層</td><td><code><span class="t-str">a/+/sensor</span></code> 符合 <code><span class="t-str">a/p306/sensor</span></code></td></tr>
+<tr><td><code><span class="t-key">#</span></code></td><td>代表上一層和下面所有層級，只能放在最後</td><td><code><span class="t-str">a/#</span></code> 符合 <code><span class="t-var">a</span></code>、<code><span class="t-str">a/p306/fan/set</span></code></td></tr>
 </table></div>
 <p>萬用字元只能用來<strong>訂閱</strong>，不能用來發布。</p>
 
@@ -307,32 +317,32 @@ flutter-lab/小組代號/p306/fan/state    <span class="t-com"># 裝置 → APP�
 <tr><td>Retain</td><td>broker 會保留這個 topic 最新的一則保留訊息，並在新的訂閱建立時送出</td></tr>
 </table></div>
 <p>QoS 是 <strong>client 和 broker 之間</strong>的傳送保證。發布到 broker、從 broker 送給訂閱者，是兩段不同的傳送。就算使用 QoS 2，也不能保證另一端的裝置在線上，或已經完成指令。</p>
-<p>範例使用 QoS 1，所以程式必須能處理重複訊息。指令使用 <code>ON</code> 和 <code>OFF</code>，不用「切換」，因為收到兩次 <code>ON</code> 仍然是開啟，收到兩次「切換」卻會回到原來的狀態。</p>
+<p>範例使用 QoS 1，所以程式必須能處理重複訊息。指令使用 <code><span class="t-str">ON</span></code> 和 <code><span class="t-str">OFF</span></code>，不用「切換」，因為收到兩次 <code><span class="t-str">ON</span></code> 仍然是開啟，收到兩次「切換」卻會回到原來的狀態。</p>
 <p>本單元不使用 retain，以免在公開的 broker 上留下舊資料。模擬裝置會每 3 秒回報一次目前狀態。</p>
 
 <h2 id="setup">2. 準備連線</h2>
 <div class="callout err"><p class="callout-title">公開 broker 上的訊息，其他人也看得到</p>
-<p>範例使用 EMQX 提供的公開測試 broker，不需要帳號。<strong>不要傳送</strong>姓名、學號、密碼、位置或其他敏感資料，也不要用它控制真正的門鎖、電器或其他可能造成危險的設備。<code>wss</code> 會加密你和 broker 之間的連線，但其他人仍然可以訂閱你的 topic。小組代號只能減少訊息混在一起的機會，<strong>不能當成密碼</strong>。</p></div>
+<p>範例使用 EMQX 提供的公開測試 broker，不需要帳號。<strong>不要傳送</strong>姓名、學號、密碼、位置或其他敏感資料，也不要用它控制真正的門鎖、電器或其他可能造成危險的設備。<code><span class="t-var">wss</span></code> 會加密你和 broker 之間的連線，但其他人仍然可以訂閱你的 topic。小組代號只能減少訊息混在一起的機會，<strong>不能當成密碼</strong>。</p></div>
 <ol>
-  <li>解壓縮專案，用 VS Code 打開 <code>flutter-mqtt-client</code> 資料夾。</li>
-  <li>打開 <code>lib/config.dart</code>，把 <code>change-me</code> 改成小組代號，例如 <code>blue-cat-4827</code>。<strong>不要使用姓名或學號</strong>。同組的人要使用相同代號。</li>
+  <li>解壓縮專案，用 VS Code 打開 <code><span class="t-str">flutter-mqtt-client</span></code> 資料夾。</li>
+  <li>打開 <code><span class="t-str">lib/config.dart</span></code>，把 <code><span class="t-str">change-me</span></code> 改成小組代號，例如 <code><span class="t-str">blue-cat-4827</span></code>。<strong>不要使用姓名或學號</strong>。同組的人要使用相同代號。</li>
   <li>在終端機執行：</li>
 </ol>
-<pre class="term">flutter pub get
-flutter run -d chrome -t lib/s04_connect.dart</pre>
+<pre class="term" data-lang="shell"><span class="t-fn">flutter</span> <span class="t-var">pub</span> <span class="t-var">get</span>
+<span class="t-fn">flutter</span> <span class="t-var">run</span> <span class="t-key">-d</span> <span class="t-var">chrome</span> <span class="t-key">-t</span> <span class="t-var">lib/s04_connect.dart</span></pre>
 <figure class="code"><figcaption><span class="file">config.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-com">// 公開測試用的 broker。任何人都可能看到訊息，不要傳送個人資料或密碼。</span>
-<span class="t-key">const</span> brokerUrl = <span class="t-str">&#x27;wss://broker.emqx.io/mqtt&#x27;</span>;
-<span class="t-key">const</span> brokerPort = <span class="t-num">8084</span>;
+<span class="t-key">const</span> <span class="t-var">brokerUrl</span> = <span class="t-str">&#x27;wss://broker.emqx.io/mqtt&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">brokerPort</span> = <span class="t-num">8084</span>;
 
 <span class="t-com">// 改成自己小組的代號，只用英文、數字和減號，例如 &#x27;blue-cat-4827&#x27;。</span>
-<span class="t-key">const</span> groupCode = <span class="t-str">&#x27;change-me&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">groupCode</span> = <span class="t-str">&#x27;change-me&#x27;</span>;
 
-<span class="t-key">const</span> baseTopic = <span class="t-str">&#x27;flutter-lab/<span class="t-int">$groupCode</span>&#x27;</span>;
-<span class="t-key">const</span> chatTopic = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/chat&#x27;</span>;
-<span class="t-key">const</span> sensorTopic = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/sensor&#x27;</span>;
-<span class="t-key">const</span> fanCommandTopic = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/fan/set&#x27;</span>;
-<span class="t-key">const</span> fanStateTopic = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/fan/state&#x27;</span>;</code></pre></figure>
-<p>之後修改 <code>config.dart</code>，要停止程式再重新執行，並確認 APP 和模擬裝置使用相同的設定。</p>
+<span class="t-key">const</span> <span class="t-var">baseTopic</span> = <span class="t-str">&#x27;flutter-lab/<span class="t-int">$groupCode</span>&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">chatTopic</span> = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/chat&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">sensorTopic</span> = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/sensor&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">fanCommandTopic</span> = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/fan/set&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">fanStateTopic</span> = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/fan/state&#x27;</span>;</code></pre></figure>
+<p>之後修改 <code><span class="t-str">config.dart</span></code>，要停止程式再重新執行，並確認 APP 和模擬裝置使用相同的設定。</p>
 <h3>為什麼網址是 wss？</h3>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>連線方式</th><th>EMQX 的連接埠</th><th>瀏覽器能使用嗎？</th></tr>
@@ -345,37 +355,45 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <h3>準備另一個 MQTT 工具</h3>
 <p>除錯時，最好用另一個工具確認訊息有沒有送到 broker。你可以打開 <a href="https://mqttx.app/web-client" target="_blank" rel="noopener">MQTTX Web</a>，建立連線時使用下面的設定：</p>
 <ul>
-  <li>通訊協定：<code>wss</code></li>
-  <li>主機：<code>broker.emqx.io</code></li>
-  <li>連接埠：<code>8084</code></li>
-  <li>路徑：<code>/mqtt</code></li>
+  <li>通訊協定：<code><span class="t-var">wss</span></code></li>
+  <li>主機：<code><span class="t-str">broker.emqx.io</span></code></li>
+  <li>連接埠：<code><span class="t-num">8084</span></code></li>
+  <li>路徑：<code><span class="t-str">/mqtt</span></code></li>
 </ul>
-<p>連線後，訂閱 <code>flutter-lab/你的小組代號/#</code>，就能看到小組的所有訊息。送出測試訊息時，請選擇純文字格式。</p>
+<p>連線後，訂閱 <code><span class="t-str">flutter-lab/你的小組代號/#</span></code>，就能看到小組的所有訊息。送出測試訊息時，請選擇純文字格式。</p>
 
 <h2 id="design">3. 把連線和畫面分開</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="design" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="連線邏輯和畫面分開">
+<figure class="deck" data-slide="design" data-initial-index="1" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="MQTT 訊息經過 Broker">
+  <img src="figures/flutter-unit05-infographics/concept.png" alt="MQTT 訊息經過 Broker" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="連線邏輯和畫面分開">
   <img src="figures/flutter-unit05-infographics/design.png" alt="連線邏輯和畫面分開" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="訂閱後才會接到訊息">
+  <img src="figures/flutter-unit05-infographics/receive.png" alt="訂閱後才會接到訊息" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="一則 JSON 帶多個欄位">
+  <img src="figures/flutter-unit05-infographics/json.png" alt="一則 JSON 帶多個欄位" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="送出指令，等裝置回報">
+  <img src="figures/flutter-unit05-infographics/dashboard.png" alt="送出指令，等裝置回報" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">2 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div><div data-note="1"><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div><div data-note="2" hidden><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div><div data-note="3" hidden><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div><div data-note="4" hidden><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <p>如果把 MQTT 程式都寫在畫面裡，每個頁面都要重複處理連線，也很難測試。這個專案把工作分開：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>檔案</th><th>負責的事</th></tr>
-<tr><td><code>config.dart</code></td><td>broker、小組代號和 topic</td></tr>
-<tr><td><code>mqtt_link.dart</code></td><td>連線、訂閱、發布、接收和斷線</td></tr>
-<tr><td><code>client_browser.dart</code></td><td>建立瀏覽器使用的 client</td></tr>
-<tr><td><code>client_server.dart</code></td><td>建立手機、桌面程式和模擬裝置使用的 client</td></tr>
-<tr><td><code>sensor_reading.dart</code></td><td>轉換和檢查感測資料</td></tr>
-<tr><td><code>main.dart</code></td><td>教室控制面板的畫面和狀態</td></tr>
+<tr><td><code><span class="t-str">config.dart</span></code></td><td>broker、小組代號和 topic</td></tr>
+<tr><td><code><span class="t-str">mqtt_link.dart</span></code></td><td>連線、訂閱、發布、接收和斷線</td></tr>
+<tr><td><code><span class="t-str">client_browser.dart</span></code></td><td>建立瀏覽器使用的 client</td></tr>
+<tr><td><code><span class="t-str">client_server.dart</span></code></td><td>建立手機、桌面程式和模擬裝置使用的 client</td></tr>
+<tr><td><code><span class="t-str">sensor_reading.dart</span></code></td><td>轉換和檢查感測資料</td></tr>
+<tr><td><code><span class="t-str">main.dart</span></code></td><td>教室控制面板的畫面和狀態</td></tr>
 </table></div>
 <div class="flow"><span>畫面</span><b>→</b><span>MqttLink（約定有哪些功能）</span><b>→</b><span>MqttClientLink（真正連線）或 FakeLink（測試）</span></div>
-<p><code>MqttLink</code> 只規定有哪些功能，沒有寫怎麼完成。畫面只使用 <code>MqttLink</code>，所以測試時可以換成不需要網路的 <code>FakeLink</code>。這就是用介面降低程式之間的相依性。</p>
+<p><code><span class="t-type">MqttLink</span></code> 只規定有哪些功能，沒有寫怎麼完成。畫面只使用 <code><span class="t-type">MqttLink</span></code>，所以測試時可以換成不需要網路的 <code><span class="t-type">FakeLink</span></code>。這就是用介面降低程式之間的相依性。</p>
 <figure class="code"><figcaption><span class="file">mqtt_link.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:async&#x27;</span>;
 <span class="t-key">import</span> <span class="t-str">&#x27;dart:math&#x27;</span>;
 
 <span class="t-key">import</span> <span class="t-str">&#x27;package:mqtt_client/mqtt_client.dart&#x27;</span>;
 
-<span class="t-key">import</span> <span class="t-str">&#x27;client_server.dart&#x27;</span> <span class="t-key">if</span> (dart.library.js_interop) <span class="t-str">&#x27;client_browser.dart&#x27;</span>;
+<span class="t-key">import</span> <span class="t-str">&#x27;client_server.dart&#x27;</span> <span class="t-key">if</span> (<span class="t-var">dart</span>.<span class="t-var">library</span>.<span class="t-var">js_interop</span>) <span class="t-str">&#x27;client_browser.dart&#x27;</span>;
 <span class="t-key">import</span> <span class="t-str">&#x27;config.dart&#x27;</span>;
 
 <span class="t-key">enum</span> <span class="t-type">LinkStatus</span> {
@@ -383,169 +401,169 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
   <span class="t-fn">connecting</span>(<span class="t-str">&#x27;連線中&#x27;</span>),
   <span class="t-fn">connected</span>(<span class="t-str">&#x27;已連線&#x27;</span>);
 
-  <span class="t-key">const</span> <span class="t-type">LinkStatus</span>(<span class="t-key">this</span>.label);
+  <span class="t-key">const</span> <span class="t-type">LinkStatus</span>(<span class="t-key">this</span>.<span class="t-var">label</span>);
 
-  <span class="t-key">final</span> <span class="t-type">String</span> label;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">label</span>;
 }
 
 <span class="t-key">class</span> <span class="t-type">TextMessage</span> {
-  <span class="t-key">const</span> <span class="t-type">TextMessage</span>(<span class="t-key">this</span>.topic, <span class="t-key">this</span>.text);
+  <span class="t-key">const</span> <span class="t-type">TextMessage</span>(<span class="t-key">this</span>.<span class="t-var">topic</span>, <span class="t-key">this</span>.<span class="t-var">text</span>);
 
-  <span class="t-key">final</span> <span class="t-type">String</span> topic;
-  <span class="t-key">final</span> <span class="t-type">String</span> text;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">topic</span>;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">text</span>;
 }
 
 <span class="t-com">// 畫面只需要知道這些功能，不需要知道 MQTT 套件的細節</span>
-<span class="t-key">abstract</span> interface <span class="t-key">class</span> <span class="t-type">MqttLink</span> {
-  <span class="t-type">Stream</span>&lt;<span class="t-type">LinkStatus</span>&gt; get statusChanges;
-  <span class="t-type">Stream</span>&lt;<span class="t-type">TextMessage</span>&gt; get messages;
+<span class="t-key">abstract</span> <span class="t-var">interface</span> <span class="t-key">class</span> <span class="t-type">MqttLink</span> {
+  <span class="t-type">Stream</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">get</span> <span class="t-var">statusChanges</span>;
+  <span class="t-type">Stream</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">get</span> <span class="t-var">messages</span>;
 
   <span class="t-type">Future</span>&lt;<span class="t-type">bool</span>&gt; <span class="t-fn">connect</span>();
-  <span class="t-key">void</span> <span class="t-fn">subscribe</span>(<span class="t-type">String</span> topic);
-  <span class="t-type">bool</span> <span class="t-fn">publish</span>(<span class="t-type">String</span> topic, <span class="t-type">String</span> text);
+  <span class="t-key">void</span> <span class="t-fn">subscribe</span>(<span class="t-type">String</span> <span class="t-var">topic</span>);
+  <span class="t-type">bool</span> <span class="t-fn">publish</span>(<span class="t-type">String</span> <span class="t-var">topic</span>, <span class="t-type">String</span> <span class="t-var">text</span>);
   <span class="t-key">void</span> <span class="t-fn">disconnect</span>();
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">close</span>();
 }
 
-<span class="t-key">class</span> <span class="t-type">MqttClientLink</span> implements <span class="t-type">MqttLink</span> {
-  <span class="t-type">MqttClientLink</span>({<span class="t-key">this</span>.url = brokerUrl, <span class="t-key">this</span>.port = brokerPort});
+<span class="t-key">class</span> <span class="t-type">MqttClientLink</span> <span class="t-key">implements</span> <span class="t-type">MqttLink</span> {
+  <span class="t-type">MqttClientLink</span>({<span class="t-key">this</span>.<span class="t-var">url</span> = <span class="t-var">brokerUrl</span>, <span class="t-key">this</span>.<span class="t-var">port</span> = <span class="t-var">brokerPort</span>});
 
-  <span class="t-key">final</span> <span class="t-type">String</span> url;
-  <span class="t-key">final</span> <span class="t-type">int</span> port;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">url</span>;
+  <span class="t-key">final</span> <span class="t-type">int</span> <span class="t-var">port</span>;
 
-  <span class="t-key">final</span> _status = <span class="t-type">StreamController</span>&lt;<span class="t-type">LinkStatus</span>&gt;.<span class="t-fn">broadcast</span>();
-  <span class="t-key">final</span> _messages = <span class="t-type">StreamController</span>&lt;<span class="t-type">TextMessage</span>&gt;.<span class="t-fn">broadcast</span>();
-  <span class="t-type">MqttClient</span>? _client;
+  <span class="t-key">final</span> <span class="t-var">_status</span> = <span class="t-type">StreamController</span>&lt;<span class="t-type">LinkStatus</span>&gt;.<span class="t-fn">broadcast</span>();
+  <span class="t-key">final</span> <span class="t-var">_messages</span> = <span class="t-type">StreamController</span>&lt;<span class="t-type">TextMessage</span>&gt;.<span class="t-fn">broadcast</span>();
+  <span class="t-type">MqttClient</span>? <span class="t-var">_client</span>;
 
-  @override
-  <span class="t-type">Stream</span>&lt;<span class="t-type">LinkStatus</span>&gt; get statusChanges =&gt; _status.stream;
+  <span class="t-key">@override</span>
+  <span class="t-type">Stream</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">get</span> <span class="t-var">statusChanges</span> =&gt; <span class="t-var">_status</span>.<span class="t-var">stream</span>;
 
-  @override
-  <span class="t-type">Stream</span>&lt;<span class="t-type">TextMessage</span>&gt; get messages =&gt; _messages.stream;
+  <span class="t-key">@override</span>
+  <span class="t-type">Stream</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">get</span> <span class="t-var">messages</span> =&gt; <span class="t-var">_messages</span>.<span class="t-var">stream</span>;
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-type">Future</span>&lt;<span class="t-type">bool</span>&gt; <span class="t-fn">connect</span>() <span class="t-key">async</span> {
-    <span class="t-key">if</span> (_client != <span class="t-key">null</span>) <span class="t-key">return</span> <span class="t-key">false</span>; <span class="t-com">// 已經連線，或正在連線</span>
+    <span class="t-key">if</span> (<span class="t-var">_client</span> != <span class="t-key">null</span>) <span class="t-key">return</span> <span class="t-key">false</span>; <span class="t-com">// 已經連線，或正在連線</span>
 
     <span class="t-com">// 每次連線都建立新的 client，並使用不同的 client ID</span>
-    <span class="t-key">final</span> clientId = <span class="t-str">&#x27;flutter-<span class="t-int">${Random().nextInt(1 &lt;&lt; 30)}</span>&#x27;</span>;
-    <span class="t-key">final</span> client = <span class="t-fn">createMqttClient</span>(url, clientId, port);
-    _client = client;
-    client
+    <span class="t-key">final</span> <span class="t-var">clientId</span> = <span class="t-str">&#x27;flutter-<span class="t-int">${Random().nextInt(1 &lt;&lt; 30)}</span>&#x27;</span>;
+    <span class="t-key">final</span> <span class="t-var">client</span> = <span class="t-fn">createMqttClient</span>(<span class="t-var">url</span>, <span class="t-var">clientId</span>, <span class="t-var">port</span>);
+    <span class="t-var">_client</span> = <span class="t-var">client</span>;
+    <span class="t-var">client</span>
       ..<span class="t-fn">setProtocolV311</span>()
-      ..websocketProtocols = <span class="t-type">MqttClientConstants</span>.protocolsSingleDefault
-      ..keepAlivePeriod = <span class="t-num">20</span>
-      ..disconnectOnNoResponsePeriod = <span class="t-num">10</span>
-      ..onDisconnected = () =&gt; <span class="t-fn">_handleDisconnected</span>(client);
-    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.connecting);
+      ..<span class="t-var">websocketProtocols</span> = <span class="t-type">MqttClientConstants</span>.<span class="t-var">protocolsSingleDefault</span>
+      ..<span class="t-var">keepAlivePeriod</span> = <span class="t-num">20</span>
+      ..<span class="t-var">disconnectOnNoResponsePeriod</span> = <span class="t-num">10</span>
+      ..<span class="t-var">onDisconnected</span> = () =&gt; <span class="t-fn">_handleDisconnected</span>(<span class="t-var">client</span>);
+    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">connecting</span>);
 
     <span class="t-key">try</span> {
-      <span class="t-key">await</span> client.<span class="t-fn">connect</span>();
-    } on <span class="t-type">Exception</span> {
+      <span class="t-key">await</span> <span class="t-var">client</span>.<span class="t-fn">connect</span>();
+    } <span class="t-var">on</span> <span class="t-type">Exception</span> {
       <span class="t-com">// 連線失敗時，由下面的狀態檢查統一處理</span>
     }
 
-    <span class="t-key">if</span> (!<span class="t-fn">identical</span>(_client, client)) {
-      client.<span class="t-fn">disconnect</span>(); <span class="t-com">// 等待期間，使用者已經取消連線</span>
+    <span class="t-key">if</span> (!<span class="t-fn">identical</span>(<span class="t-var">_client</span>, <span class="t-var">client</span>)) {
+      <span class="t-var">client</span>.<span class="t-fn">disconnect</span>(); <span class="t-com">// 等待期間，使用者已經取消連線</span>
       <span class="t-key">return</span> <span class="t-key">false</span>;
     }
-    <span class="t-key">if</span> (client.connectionStatus?.state != <span class="t-type">MqttConnectionState</span>.connected) {
-      _client = <span class="t-key">null</span>;
-      client.<span class="t-fn">disconnect</span>();
-      <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.disconnected);
+    <span class="t-key">if</span> (<span class="t-var">client</span>.<span class="t-var">connectionStatus</span>?.<span class="t-var">state</span> != <span class="t-type">MqttConnectionState</span>.<span class="t-var">connected</span>) {
+      <span class="t-var">_client</span> = <span class="t-key">null</span>;
+      <span class="t-var">client</span>.<span class="t-fn">disconnect</span>();
+      <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>);
       <span class="t-key">return</span> <span class="t-key">false</span>;
     }
 
-    client.updates!.<span class="t-fn">listen</span>(_handleMessages);
-    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.connected);
+    <span class="t-var">client</span>.<span class="t-var">updates</span>!.<span class="t-fn">listen</span>(<span class="t-var">_handleMessages</span>);
+    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">connected</span>);
     <span class="t-key">return</span> <span class="t-key">true</span>;
   }
 
-  <span class="t-key">void</span> <span class="t-fn">_handleMessages</span>(<span class="t-type">List</span>&lt;<span class="t-type">MqttReceivedMessage</span>&lt;<span class="t-type">MqttMessage</span>&gt;&gt; events) {
-    <span class="t-key">for</span> (<span class="t-key">final</span> event <span class="t-key">in</span> events) {
-      <span class="t-key">final</span> message = event.payload <span class="t-key">as</span> <span class="t-type">MqttPublishMessage</span>;
-      <span class="t-key">final</span> text = <span class="t-type">MqttPublishPayload</span>.<span class="t-fn">bytesToStringAsString</span>(
-        message.payload.message,
+  <span class="t-key">void</span> <span class="t-fn">_handleMessages</span>(<span class="t-type">List</span>&lt;<span class="t-type">MqttReceivedMessage</span>&lt;<span class="t-type">MqttMessage</span>&gt;&gt; <span class="t-var">events</span>) {
+    <span class="t-key">for</span> (<span class="t-key">final</span> <span class="t-var">event</span> <span class="t-key">in</span> <span class="t-var">events</span>) {
+      <span class="t-key">final</span> <span class="t-var">message</span> = <span class="t-var">event</span>.<span class="t-var">payload</span> <span class="t-key">as</span> <span class="t-type">MqttPublishMessage</span>;
+      <span class="t-key">final</span> <span class="t-var">text</span> = <span class="t-type">MqttPublishPayload</span>.<span class="t-fn">bytesToStringAsString</span>(
+        <span class="t-var">message</span>.<span class="t-var">payload</span>.<span class="t-var">message</span>,
       );
-      <span class="t-key">if</span> (!_messages.isClosed) _messages.<span class="t-fn">add</span>(<span class="t-type">TextMessage</span>(event.topic, text));
+      <span class="t-key">if</span> (!<span class="t-var">_messages</span>.<span class="t-var">isClosed</span>) <span class="t-var">_messages</span>.<span class="t-fn">add</span>(<span class="t-type">TextMessage</span>(<span class="t-var">event</span>.<span class="t-var">topic</span>, <span class="t-var">text</span>));
     }
   }
 
-  @override
-  <span class="t-key">void</span> <span class="t-fn">subscribe</span>(<span class="t-type">String</span> topic) {
-    _client?.<span class="t-fn">subscribe</span>(topic, <span class="t-type">MqttQos</span>.atLeastOnce);
+  <span class="t-key">@override</span>
+  <span class="t-key">void</span> <span class="t-fn">subscribe</span>(<span class="t-type">String</span> <span class="t-var">topic</span>) {
+    <span class="t-var">_client</span>?.<span class="t-fn">subscribe</span>(<span class="t-var">topic</span>, <span class="t-type">MqttQos</span>.<span class="t-var">atLeastOnce</span>);
   }
 
-  @override
-  <span class="t-type">bool</span> <span class="t-fn">publish</span>(<span class="t-type">String</span> topic, <span class="t-type">String</span> text) {
-    <span class="t-key">final</span> client = _client;
-    <span class="t-key">if</span> (client?.connectionStatus?.state != <span class="t-type">MqttConnectionState</span>.connected) {
+  <span class="t-key">@override</span>
+  <span class="t-type">bool</span> <span class="t-fn">publish</span>(<span class="t-type">String</span> <span class="t-var">topic</span>, <span class="t-type">String</span> <span class="t-var">text</span>) {
+    <span class="t-key">final</span> <span class="t-var">client</span> = <span class="t-var">_client</span>;
+    <span class="t-key">if</span> (<span class="t-var">client</span>?.<span class="t-var">connectionStatus</span>?.<span class="t-var">state</span> != <span class="t-type">MqttConnectionState</span>.<span class="t-var">connected</span>) {
       <span class="t-key">return</span> <span class="t-key">false</span>;
     }
     <span class="t-com">// 中文要用 addUTF8String，不能用 addString</span>
-    <span class="t-key">final</span> builder = <span class="t-type">MqttClientPayloadBuilder</span>()..<span class="t-fn">addUTF8String</span>(text);
-    client!.<span class="t-fn">publishMessage</span>(topic, <span class="t-type">MqttQos</span>.atLeastOnce, builder.payload!);
+    <span class="t-key">final</span> <span class="t-var">builder</span> = <span class="t-type">MqttClientPayloadBuilder</span>()..<span class="t-fn">addUTF8String</span>(<span class="t-var">text</span>);
+    <span class="t-var">client</span>!.<span class="t-fn">publishMessage</span>(<span class="t-var">topic</span>, <span class="t-type">MqttQos</span>.<span class="t-var">atLeastOnce</span>, <span class="t-var">builder</span>.<span class="t-var">payload</span>!);
     <span class="t-key">return</span> <span class="t-key">true</span>; <span class="t-com">// 已交給 client 送出，不代表裝置已經收到</span>
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">disconnect</span>() {
-    <span class="t-key">final</span> client = _client;
-    <span class="t-key">if</span> (client == <span class="t-key">null</span>) <span class="t-key">return</span>;
-    _client = <span class="t-key">null</span>;
-    client.<span class="t-fn">disconnect</span>();
-    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.disconnected);
+    <span class="t-key">final</span> <span class="t-var">client</span> = <span class="t-var">_client</span>;
+    <span class="t-key">if</span> (<span class="t-var">client</span> == <span class="t-key">null</span>) <span class="t-key">return</span>;
+    <span class="t-var">_client</span> = <span class="t-key">null</span>;
+    <span class="t-var">client</span>.<span class="t-fn">disconnect</span>();
+    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>);
   }
 
-  <span class="t-key">void</span> <span class="t-fn">_handleDisconnected</span>(<span class="t-type">MqttClient</span> client) {
-    <span class="t-key">if</span> (!<span class="t-fn">identical</span>(_client, client)) <span class="t-key">return</span>; <span class="t-com">// 忽略舊連線的通知</span>
-    _client = <span class="t-key">null</span>;
-    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.disconnected);
+  <span class="t-key">void</span> <span class="t-fn">_handleDisconnected</span>(<span class="t-type">MqttClient</span> <span class="t-var">client</span>) {
+    <span class="t-key">if</span> (!<span class="t-fn">identical</span>(<span class="t-var">_client</span>, <span class="t-var">client</span>)) <span class="t-key">return</span>; <span class="t-com">// 忽略舊連線的通知</span>
+    <span class="t-var">_client</span> = <span class="t-key">null</span>;
+    <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>);
   }
 
-  <span class="t-key">void</span> <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span> status) {
-    <span class="t-key">if</span> (!_status.isClosed) _status.<span class="t-fn">add</span>(status);
+  <span class="t-key">void</span> <span class="t-fn">_setStatus</span>(<span class="t-type">LinkStatus</span> <span class="t-var">status</span>) {
+    <span class="t-key">if</span> (!<span class="t-var">_status</span>.<span class="t-var">isClosed</span>) <span class="t-var">_status</span>.<span class="t-fn">add</span>(<span class="t-var">status</span>);
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">close</span>() <span class="t-key">async</span> {
     <span class="t-fn">disconnect</span>();
-    <span class="t-key">await</span> _status.<span class="t-fn">close</span>();
-    <span class="t-key">await</span> _messages.<span class="t-fn">close</span>();
+    <span class="t-key">await</span> <span class="t-var">_status</span>.<span class="t-fn">close</span>();
+    <span class="t-key">await</span> <span class="t-var">_messages</span>.<span class="t-fn">close</span>();
   }
 }</code></pre></figure>
 <p>先找出下面幾個重點，不必一次記住全部程式：</p>
 <ul>
-  <li><strong>兩個 Stream</strong>：<code>statusChanges</code> 傳送連線狀態，<code>messages</code> 傳送收到的訊息。<code>broadcast()</code> 允許多個地方監聽，但不會保留之前的事件，所以要先監聽再連線。</li>
+  <li><strong>兩個 Stream</strong>：<code><span class="t-var">statusChanges</span></code> 傳送連線狀態，<code><span class="t-var">messages</span></code> 傳送收到的訊息。<code><span class="t-fn">broadcast</span>()</code> 允許多個地方監聽，但不會保留之前的事件，所以要先監聽再連線。</li>
   <li><strong>不同的 client ID</strong>：如果新的連線使用相同的 ID，broker 會中斷舊連線。因此每次連線都會產生隨機 ID。</li>
-  <li><strong>每次都建立新的 client</strong>：<code>identical(_client, client)</code> 會確認通知是否來自目前的 client，避免舊連線的通知影響新連線。</li>
+  <li><strong>每次都建立新的 client</strong>：<code><span class="t-fn">identical</span>(<span class="t-var">_client</span>, <span class="t-var">client</span>)</code> 會確認通知是否來自目前的 client，避免舊連線的通知影響新連線。</li>
   <li><strong>keep alive</strong>：APP 定期確認連線。如果送出確認後 10 秒沒有收到回應，就會當成斷線。因此網路突然中斷時，畫面可能要過一段時間才會更新。</li>
 </ul>
 <details><summary>看兩個平台的程式</summary>
-<p>瀏覽器和其他平台需要不同的類別。<strong>條件式匯入</strong>會根據執行平台選擇檔案：能使用 <code>dart.library.js_interop</code> 時，就匯入瀏覽器版本。</p>
+<p>瀏覽器和其他平台需要不同的類別。<strong>條件式匯入</strong>會根據執行平台選擇檔案：能使用 <code><span class="t-var">dart</span>.<span class="t-var">library</span>.<span class="t-var">js_interop</span></code> 時，就匯入瀏覽器版本。</p>
 <figure class="code"><figcaption><span class="file">client_browser.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:mqtt_client/mqtt_browser_client.dart&#x27;</span>;
 <span class="t-key">import</span> <span class="t-str">&#x27;package:mqtt_client/mqtt_client.dart&#x27;</span>;
 
 <span class="t-com">// 在瀏覽器中執行時使用這個版本</span>
-<span class="t-type">MqttClient</span> <span class="t-fn">createMqttClient</span>(<span class="t-type">String</span> url, <span class="t-type">String</span> clientId, <span class="t-type">int</span> port) {
+<span class="t-type">MqttClient</span> <span class="t-fn">createMqttClient</span>(<span class="t-type">String</span> <span class="t-var">url</span>, <span class="t-type">String</span> <span class="t-var">clientId</span>, <span class="t-type">int</span> <span class="t-var">port</span>) {
   <span class="t-key">return</span> <span class="t-type">MqttBrowserClient</span>.<span class="t-fn">withPort</span>(
-    url,
-    clientId,
-    port,
-    maxConnectionAttempts: <span class="t-num">1</span>,
+    <span class="t-var">url</span>,
+    <span class="t-var">clientId</span>,
+    <span class="t-var">port</span>,
+    <span class="t-var">maxConnectionAttempts</span>: <span class="t-num">1</span>,
   );
 }</code></pre></figure>
 <figure class="code"><figcaption><span class="file">client_server.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:mqtt_client/mqtt_client.dart&#x27;</span>;
 <span class="t-key">import</span> <span class="t-str">&#x27;package:mqtt_client/mqtt_server_client.dart&#x27;</span>;
 
 <span class="t-com">// Android、iOS、桌面程式與 dart run 使用這個版本</span>
-<span class="t-type">MqttClient</span> <span class="t-fn">createMqttClient</span>(<span class="t-type">String</span> url, <span class="t-type">String</span> clientId, <span class="t-type">int</span> port) {
+<span class="t-type">MqttClient</span> <span class="t-fn">createMqttClient</span>(<span class="t-type">String</span> <span class="t-var">url</span>, <span class="t-type">String</span> <span class="t-var">clientId</span>, <span class="t-type">int</span> <span class="t-var">port</span>) {
   <span class="t-key">return</span> <span class="t-type">MqttServerClient</span>.<span class="t-fn">withPort</span>(
-    url,
-    clientId,
-    port,
-    maxConnectionAttempts: <span class="t-num">1</span>,
-  )..useWebSocket = <span class="t-key">true</span>;
+    <span class="t-var">url</span>,
+    <span class="t-var">clientId</span>,
+    <span class="t-var">port</span>,
+    <span class="t-var">maxConnectionAttempts</span>: <span class="t-num">1</span>,
+  )..<span class="t-var">useWebSocket</span> = <span class="t-key">true</span>;
 }</code></pre></figure>
 </details>
 
@@ -566,56 +584,56 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;mqtt_link.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(home: <span class="t-type">ConnectPage</span>(link: <span class="t-type">MqttClientLink</span>())));
+  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">ConnectPage</span>(<span class="t-var">link</span>: <span class="t-type">MqttClientLink</span>())));
 }
 
 <span class="t-key">class</span> <span class="t-type">ConnectPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">ConnectPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">ConnectPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">ConnectPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_ConnectPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">ConnectPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_ConnectPageState</span>();
 }
 
-<span class="t-key">class</span> _ConnectPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ConnectPage</span>&gt; {
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; _statusSub;
-  <span class="t-type">LinkStatus</span> _status = <span class="t-type">LinkStatus</span>.disconnected;
+<span class="t-key">class</span> <span class="t-type">_ConnectPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ConnectPage</span>&gt; {
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">_statusSub</span>;
+  <span class="t-type">LinkStatus</span> <span class="t-var">_status</span> = <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>;
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">initState</span>() {
     <span class="t-key">super</span>.<span class="t-fn">initState</span>();
-    _statusSub = widget.link.statusChanges.<span class="t-fn">listen</span>((status) {
+    <span class="t-var">_statusSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">statusChanges</span>.<span class="t-fn">listen</span>((<span class="t-var">status</span>) {
       <span class="t-fn">setState</span>(() {
-        _status = status;
+        <span class="t-var">_status</span> = <span class="t-var">status</span>;
       });
     });
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">dispose</span>() {
-    _statusSub.<span class="t-fn">cancel</span>(); <span class="t-com">// 先停止監聽，再關閉連線</span>
-    widget.link.<span class="t-fn">close</span>();
+    <span class="t-var">_statusSub</span>.<span class="t-fn">cancel</span>(); <span class="t-com">// 先停止監聽，再關閉連線</span>
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">super</span>.<span class="t-fn">dispose</span>();
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;連線到 broker&#x27;</span>)),
-      body: <span class="t-type">Center</span>(
-        child: <span class="t-type">Column</span>(
-          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-          children: [
-            <span class="t-type">Text</span>(_status.label, style: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(fontSize: <span class="t-num">28</span>)),
-            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;連線到 broker&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-type">Center</span>(
+        <span class="t-var">child</span>: <span class="t-type">Column</span>(
+          <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+          <span class="t-var">children</span>: [
+            <span class="t-type">Text</span>(<span class="t-var">_status</span>.<span class="t-var">label</span>, <span class="t-var">style</span>: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(<span class="t-var">fontSize</span>: <span class="t-num">28</span>)),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">16</span>),
             <span class="t-type">ElevatedButton</span>(
-              onPressed: <span class="t-key">switch</span> (_status) {
-                <span class="t-type">LinkStatus</span>.disconnected =&gt; widget.link.connect,
-                <span class="t-type">LinkStatus</span>.connecting =&gt; <span class="t-key">null</span>,
-                <span class="t-type">LinkStatus</span>.connected =&gt; widget.link.disconnect,
+              <span class="t-var">onPressed</span>: <span class="t-key">switch</span> (<span class="t-var">_status</span>) {
+                <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span> =&gt; <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">connect</span>,
+                <span class="t-type">LinkStatus</span>.<span class="t-var">connecting</span> =&gt; <span class="t-key">null</span>,
+                <span class="t-type">LinkStatus</span>.<span class="t-var">connected</span> =&gt; <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">disconnect</span>,
               },
-              child: <span class="t-type">Text</span>(_status == <span class="t-type">LinkStatus</span>.connected ? <span class="t-str">&#x27;中斷連線&#x27;</span> : <span class="t-str">&#x27;連線&#x27;</span>),
+              <span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">connected</span> ? <span class="t-str">&#x27;中斷連線&#x27;</span> : <span class="t-str">&#x27;連線&#x27;</span>),
             ),
           ],
         ),
@@ -628,22 +646,30 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <figure class="shot"><img src="figures/flutter-mqtt-client/s04-2.png" alt="APP 畫面：已連線時，可以中斷連線" width="720" height="960" loading="lazy"><figcaption>已連線時，可以中斷連線</figcaption></figure>
 </div>
 <ul>
-  <li><code>initState()</code> 在 <code>State</code> 建立後執行一次，適合開始監聽。不要在 <code>build()</code> 裡監聽，否則每次重建都會增加一個監聽。</li>
-  <li><code>dispose()</code> 會先取消監聽，再關閉連線。否則頁面移除後，可能仍會呼叫 <code>setState</code>。</li>
-  <li><code>switch</code> 會根據狀態決定按鈕的作用。連線中時回傳 <code>null</code>，按鈕就會停用。</li>
+  <li><code><span class="t-fn">initState</span>()</code> 在 <code><span class="t-type">State</span></code> 建立後執行一次，適合開始監聽。不要在 <code><span class="t-fn">build</span>()</code> 裡監聽，否則每次重建都會增加一個監聽。</li>
+  <li><code><span class="t-fn">dispose</span>()</code> 會先取消監聽，再關閉連線。否則頁面移除後，可能仍會呼叫 <code><span class="t-var">setState</span></code>。</li>
+  <li><code><span class="t-key">switch</span></code> 會根據狀態決定按鈕的作用。連線中時回傳 <code><span class="t-key">null</span></code>，按鈕就會停用。</li>
 </ul>
 <h3>延伸練習</h3>
-<p>把 <code>brokerPort</code> 暫時改成 <code>1</code>，停止程式後重新執行。按下「連線」，記錄畫面狀態怎麼改變、大約等了多久，以及能不能再次連線。完成後把連接埠改回 <code>8084</code>。</p>
+<p>把 <code><span class="t-var">brokerPort</span></code> 暫時改成 <code><span class="t-num">1</span></code>，停止程式後重新執行。按下「連線」，記錄畫面狀態怎麼改變、大約等了多久，以及能不能再次連線。完成後把連接埠改回 <code><span class="t-num">8084</span></code>。</p>
 <details><summary>看說明</summary>
 <p>畫面會從「連線中」變回「未連線」，而且可以再試一次。等待時間會因平台和網路而不同，有時會立刻失敗，有時要等幾秒。</p></details>
 
 <h2 id="receive">5. 步驟二：接收訊息</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="receive" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="訂閱後才會接到訊息">
+<figure class="deck" data-slide="receive" data-initial-index="2" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="MQTT 訊息經過 Broker">
+  <img src="figures/flutter-unit05-infographics/concept.png" alt="MQTT 訊息經過 Broker" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="連線邏輯和畫面分開">
+  <img src="figures/flutter-unit05-infographics/design.png" alt="連線邏輯和畫面分開" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="訂閱後才會接到訊息">
   <img src="figures/flutter-unit05-infographics/receive.png" alt="訂閱後才會接到訊息" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="一則 JSON 帶多個欄位">
+  <img src="figures/flutter-unit05-infographics/json.png" alt="一則 JSON 帶多個欄位" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="送出指令，等裝置回報">
+  <img src="figures/flutter-unit05-infographics/dashboard.png" alt="送出指令，等裝置回報" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">3 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div><div data-note="1" hidden><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div><div data-note="2"><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div><div data-note="3" hidden><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div><div data-note="4" hidden><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
-<p><strong>目標</strong>：訂閱小組的 <code>chat</code> topic，並把最新訊息顯示在最上面。</p>
+<p><strong>目標</strong>：訂閱小組的 <code><span class="t-var">chat</span></code> topic，並把最新訊息顯示在最上面。</p>
 <div class="flow"><span>連線成功</span><b>→</b><span>訂閱 chatTopic</span><b>→</b><span>messages 收到訊息</span><b>→</b><span>setState 更新清單</span></div>
 <h3>基本範例</h3>
 <figure class="code"><figcaption><span class="file">s05_receive.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:async&#x27;</span>;
@@ -654,71 +680,71 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;mqtt_link.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(home: <span class="t-type">ReceivePage</span>(link: <span class="t-type">MqttClientLink</span>())));
+  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">ReceivePage</span>(<span class="t-var">link</span>: <span class="t-type">MqttClientLink</span>())));
 }
 
 <span class="t-key">class</span> <span class="t-type">ReceivePage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">ReceivePage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">ReceivePage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">ReceivePage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_ReceivePageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">ReceivePage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_ReceivePageState</span>();
 }
 
-<span class="t-key">class</span> _ReceivePageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ReceivePage</span>&gt; {
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; _statusSub;
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; _messageSub;
-  <span class="t-type">LinkStatus</span> _status = <span class="t-type">LinkStatus</span>.disconnected;
-  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">TextMessage</span>&gt; _messages = [];
+<span class="t-key">class</span> <span class="t-type">_ReceivePageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ReceivePage</span>&gt; {
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">_statusSub</span>;
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">_messageSub</span>;
+  <span class="t-type">LinkStatus</span> <span class="t-var">_status</span> = <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>;
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">_messages</span> = [];
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">initState</span>() {
     <span class="t-key">super</span>.<span class="t-fn">initState</span>();
-    _statusSub = widget.link.statusChanges.<span class="t-fn">listen</span>((status) {
-      <span class="t-fn">setState</span>(() =&gt; _status = status);
+    <span class="t-var">_statusSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">statusChanges</span>.<span class="t-fn">listen</span>((<span class="t-var">status</span>) {
+      <span class="t-fn">setState</span>(() =&gt; <span class="t-var">_status</span> = <span class="t-var">status</span>);
     });
-    _messageSub = widget.link.messages.<span class="t-fn">listen</span>((message) {
+    <span class="t-var">_messageSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">messages</span>.<span class="t-fn">listen</span>((<span class="t-var">message</span>) {
       <span class="t-fn">setState</span>(() {
-        _messages.<span class="t-fn">insert</span>(<span class="t-num">0</span>, message); <span class="t-com">// 最新的放在最上面</span>
-        <span class="t-key">if</span> (_messages.length &gt; <span class="t-num">50</span>) _messages.<span class="t-fn">removeLast</span>();
+        <span class="t-var">_messages</span>.<span class="t-fn">insert</span>(<span class="t-num">0</span>, <span class="t-var">message</span>); <span class="t-com">// 最新的放在最上面</span>
+        <span class="t-key">if</span> (<span class="t-var">_messages</span>.<span class="t-var">length</span> &gt; <span class="t-num">50</span>) <span class="t-var">_messages</span>.<span class="t-fn">removeLast</span>();
       });
     });
     <span class="t-fn">_start</span>();
   }
 
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_start</span>() <span class="t-key">async</span> {
-    <span class="t-key">if</span> (<span class="t-key">await</span> widget.link.<span class="t-fn">connect</span>()) {
-      widget.link.<span class="t-fn">subscribe</span>(chatTopic); <span class="t-com">// 連線成功後才能訂閱</span>
+    <span class="t-key">if</span> (<span class="t-key">await</span> <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">connect</span>()) {
+      <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">subscribe</span>(<span class="t-var">chatTopic</span>); <span class="t-com">// 連線成功後才能訂閱</span>
     }
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">dispose</span>() {
-    _statusSub.<span class="t-fn">cancel</span>();
-    _messageSub.<span class="t-fn">cancel</span>();
-    widget.link.<span class="t-fn">close</span>();
+    <span class="t-var">_statusSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">_messageSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">super</span>.<span class="t-fn">dispose</span>();
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(<span class="t-str">&#x27;接收訊息（<span class="t-int">${_status.label}</span>）&#x27;</span>)),
-      body: _messages.isEmpty
-          ? <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;還沒有收到訊息&#x27;</span>))
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;接收訊息（<span class="t-int">${_status.label}</span>）&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-var">_messages</span>.<span class="t-var">isEmpty</span>
+          ? <span class="t-key">const</span> <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;還沒有收到訊息&#x27;</span>))
           : <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
-              itemCount: _messages.length,
-              itemBuilder: (context, index) =&gt; <span class="t-type">ListTile</span>(
-                title: <span class="t-type">Text</span>(_messages[index].text),
-                subtitle: <span class="t-type">Text</span>(_messages[index].topic),
+              <span class="t-var">itemCount</span>: <span class="t-var">_messages</span>.<span class="t-var">length</span>,
+              <span class="t-var">itemBuilder</span>: (<span class="t-var">context</span>, <span class="t-var">index</span>) =&gt; <span class="t-type">ListTile</span>(
+                <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">_messages</span>[<span class="t-var">index</span>].<span class="t-var">text</span>),
+                <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(<span class="t-var">_messages</span>[<span class="t-var">index</span>].<span class="t-var">topic</span>),
               ),
             ),
-      floatingActionButton: _status == <span class="t-type">LinkStatus</span>.disconnected
+      <span class="t-var">floatingActionButton</span>: <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>
           ? <span class="t-type">FloatingActionButton</span>(
-              tooltip: <span class="t-str">&#x27;重新連線&#x27;</span>,
-              onPressed: _start,
-              child: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.refresh),
+              <span class="t-var">tooltip</span>: <span class="t-str">&#x27;重新連線&#x27;</span>,
+              <span class="t-var">onPressed</span>: <span class="t-var">_start</span>,
+              <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">refresh</span>),
             )
           : <span class="t-key">null</span>,
     );
@@ -728,19 +754,19 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <figure class="shot"><img src="figures/flutter-mqtt-client/s05.png" alt="APP 畫面：最新訊息在最上面，下方是它的 topic" width="720" height="960" loading="lazy"><figcaption>最新訊息在最上面，下方是它的 topic</figcaption></figure>
 </div>
 <ol>
-  <li>執行 <code>flutter run -d chrome -t lib/s05_receive.dart</code>，等到標題顯示「已連線」。</li>
-  <li>在 MQTTX Web 發布訊息到 <code>flutter-lab/你的小組代號/chat</code>。</li>
+  <li>執行 <code><span class="t-fn">flutter</span> <span class="t-var">run</span> <span class="t-key">-d</span> <span class="t-var">chrome</span> <span class="t-key">-t</span> <span class="t-var">lib/s05_receive.dart</span></code>，等到標題顯示「已連線」。</li>
+  <li>在 MQTTX Web 發布訊息到 <code><span class="t-str">flutter-lab/你的小組代號/chat</span></code>。</li>
   <li>確認 APP 顯示訊息和 topic。</li>
 </ol>
 <ul>
-  <li><strong>連線成功後才能訂閱</strong>，所以要先等待 <code>connect()</code> 回傳 <code>true</code>。</li>
+  <li><strong>連線成功後才能訂閱</strong>，所以要先等待 <code><span class="t-fn">connect</span>()</code> 回傳 <code><span class="t-key">true</span></code>。</li>
   <li>這個範例每次都建立新的 client 和新的工作階段，所以重新連線後要<strong>重新訂閱</strong>。</li>
   <li>清單最多保留 50 則訊息，避免 APP 執行越久、使用的記憶體越多。</li>
 </ul>
 <h3>延伸練習</h3>
-<p>先訂閱 <code>'$baseTopic/#'</code>，再從 MQTTX 分別發布到 <code>chat</code> 和 <code>p306/test</code>。接著改成訂閱 <code>'$baseTopic/+'</code>，再試一次。先猜猜看兩次各會收到哪些訊息。</p>
+<p>先訂閱 <code><span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/#&#x27;</span></code>，再從 MQTTX 分別發布到 <code><span class="t-var">chat</span></code> 和 <code><span class="t-str">p306/test</span></code>。接著改成訂閱 <code><span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/+&#x27;</span></code>，再試一次。先猜猜看兩次各會收到哪些訊息。</p>
 <details><summary>看說明</summary>
-<p><code>#</code> 會收到兩則。<code>+</code> 只會收到 <code>chat</code>，因為 <code>p306/test</code> 有兩層。</p></details>
+<p><code><span class="t-key">#</span></code> 會收到兩則。<code><span class="t-key">+</span></code> 只會收到 <code><span class="t-var">chat</span></code>，因為 <code><span class="t-str">p306/test</span></code> 有兩層。</p></details>
 
 <h2 id="send">6. 步驟三：送出訊息</h2>
 <p><strong>目標</strong>：輸入文字並送給同組的人。空白訊息不送出，沒有連線時要停用按鈕。</p>
@@ -753,103 +779,103 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;mqtt_link.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(home: <span class="t-type">ChatPage</span>(link: <span class="t-type">MqttClientLink</span>())));
+  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">ChatPage</span>(<span class="t-var">link</span>: <span class="t-type">MqttClientLink</span>())));
 }
 
 <span class="t-key">class</span> <span class="t-type">ChatPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">ChatPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">ChatPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">ChatPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_ChatPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">ChatPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_ChatPageState</span>();
 }
 
-<span class="t-key">class</span> _ChatPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ChatPage</span>&gt; {
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; _statusSub;
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; _messageSub;
-  <span class="t-key">final</span> _controller = <span class="t-type">TextEditingController</span>();
-  <span class="t-type">LinkStatus</span> _status = <span class="t-type">LinkStatus</span>.disconnected;
-  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">String</span>&gt; _messages = [];
+<span class="t-key">class</span> <span class="t-type">_ChatPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">ChatPage</span>&gt; {
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">_statusSub</span>;
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">_messageSub</span>;
+  <span class="t-key">final</span> <span class="t-var">_controller</span> = <span class="t-type">TextEditingController</span>();
+  <span class="t-type">LinkStatus</span> <span class="t-var">_status</span> = <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>;
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">String</span>&gt; <span class="t-var">_messages</span> = [];
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">initState</span>() {
     <span class="t-key">super</span>.<span class="t-fn">initState</span>();
-    _statusSub = widget.link.statusChanges.<span class="t-fn">listen</span>((status) {
-      <span class="t-fn">setState</span>(() =&gt; _status = status);
+    <span class="t-var">_statusSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">statusChanges</span>.<span class="t-fn">listen</span>((<span class="t-var">status</span>) {
+      <span class="t-fn">setState</span>(() =&gt; <span class="t-var">_status</span> = <span class="t-var">status</span>);
     });
-    _messageSub = widget.link.messages.<span class="t-fn">listen</span>((message) {
+    <span class="t-var">_messageSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">messages</span>.<span class="t-fn">listen</span>((<span class="t-var">message</span>) {
       <span class="t-fn">setState</span>(() {
-        _messages.<span class="t-fn">insert</span>(<span class="t-num">0</span>, message.text);
-        <span class="t-key">if</span> (_messages.length &gt; <span class="t-num">50</span>) _messages.<span class="t-fn">removeLast</span>();
+        <span class="t-var">_messages</span>.<span class="t-fn">insert</span>(<span class="t-num">0</span>, <span class="t-var">message</span>.<span class="t-var">text</span>);
+        <span class="t-key">if</span> (<span class="t-var">_messages</span>.<span class="t-var">length</span> &gt; <span class="t-num">50</span>) <span class="t-var">_messages</span>.<span class="t-fn">removeLast</span>();
       });
     });
     <span class="t-fn">_start</span>();
   }
 
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_start</span>() <span class="t-key">async</span> {
-    <span class="t-key">if</span> (<span class="t-key">await</span> widget.link.<span class="t-fn">connect</span>()) {
-      widget.link.<span class="t-fn">subscribe</span>(chatTopic);
+    <span class="t-key">if</span> (<span class="t-key">await</span> <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">connect</span>()) {
+      <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">subscribe</span>(<span class="t-var">chatTopic</span>);
     }
   }
 
   <span class="t-key">void</span> <span class="t-fn">_send</span>() {
-    <span class="t-key">final</span> text = _controller.text.<span class="t-fn">trim</span>();
-    <span class="t-key">if</span> (text.isEmpty) <span class="t-key">return</span>;
-    <span class="t-key">if</span> (widget.link.<span class="t-fn">publish</span>(chatTopic, text)) {
-      _controller.<span class="t-fn">clear</span>(); <span class="t-com">// 交給 client 後才清空輸入框</span>
+    <span class="t-key">final</span> <span class="t-var">text</span> = <span class="t-var">_controller</span>.<span class="t-var">text</span>.<span class="t-fn">trim</span>();
+    <span class="t-key">if</span> (<span class="t-var">text</span>.<span class="t-var">isEmpty</span>) <span class="t-key">return</span>;
+    <span class="t-key">if</span> (<span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">publish</span>(<span class="t-var">chatTopic</span>, <span class="t-var">text</span>)) {
+      <span class="t-var">_controller</span>.<span class="t-fn">clear</span>(); <span class="t-com">// 交給 client 後才清空輸入框</span>
     }
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">dispose</span>() {
-    _statusSub.<span class="t-fn">cancel</span>();
-    _messageSub.<span class="t-fn">cancel</span>();
-    _controller.<span class="t-fn">dispose</span>();
-    widget.link.<span class="t-fn">close</span>();
+    <span class="t-var">_statusSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">_messageSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">_controller</span>.<span class="t-fn">dispose</span>();
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">super</span>.<span class="t-fn">dispose</span>();
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
-    <span class="t-key">final</span> isConnected = _status == <span class="t-type">LinkStatus</span>.connected;
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
+    <span class="t-key">final</span> <span class="t-var">isConnected</span> = <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">connected</span>;
 
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(
-        title: <span class="t-type">Text</span>(<span class="t-str">&#x27;小組訊息（<span class="t-int">${_status.label}</span>）&#x27;</span>),
-        actions: [
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(
+        <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;小組訊息（<span class="t-int">${_status.label}</span>）&#x27;</span>),
+        <span class="t-var">actions</span>: [
           <span class="t-type">IconButton</span>(
-            tooltip: <span class="t-str">&#x27;重新連線&#x27;</span>,
-            onPressed: _status == <span class="t-type">LinkStatus</span>.disconnected ? _start : <span class="t-key">null</span>,
-            icon: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.refresh),
+            <span class="t-var">tooltip</span>: <span class="t-str">&#x27;重新連線&#x27;</span>,
+            <span class="t-var">onPressed</span>: <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span> ? <span class="t-var">_start</span> : <span class="t-key">null</span>,
+            <span class="t-var">icon</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">refresh</span>),
           ),
         ],
       ),
-      body: <span class="t-type">Column</span>(
-        children: [
+      <span class="t-var">body</span>: <span class="t-type">Column</span>(
+        <span class="t-var">children</span>: [
           <span class="t-type">Padding</span>(
-            padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
-            child: <span class="t-type">Row</span>(
-              children: [
+            <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
+            <span class="t-var">child</span>: <span class="t-type">Row</span>(
+              <span class="t-var">children</span>: [
                 <span class="t-type">Expanded</span>(
-                  child: <span class="t-type">TextField</span>(
-                    controller: _controller,
-                    decoration: <span class="t-key">const</span> <span class="t-type">InputDecoration</span>(labelText: <span class="t-str">&#x27;輸入訊息&#x27;</span>),
+                  <span class="t-var">child</span>: <span class="t-type">TextField</span>(
+                    <span class="t-var">controller</span>: <span class="t-var">_controller</span>,
+                    <span class="t-var">decoration</span>: <span class="t-key">const</span> <span class="t-type">InputDecoration</span>(<span class="t-var">labelText</span>: <span class="t-str">&#x27;輸入訊息&#x27;</span>),
                   ),
                 ),
-                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(width: <span class="t-num">8</span>),
+                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">8</span>),
                 <span class="t-type">ElevatedButton</span>(
-                  onPressed: isConnected ? _send : <span class="t-key">null</span>,
-                  child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;送出&#x27;</span>),
+                  <span class="t-var">onPressed</span>: <span class="t-var">isConnected</span> ? <span class="t-var">_send</span> : <span class="t-key">null</span>,
+                  <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;送出&#x27;</span>),
                 ),
               ],
             ),
           ),
           <span class="t-type">Expanded</span>(
-            child: <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
-              itemCount: _messages.length,
-              itemBuilder: (context, index) =&gt;
-                  <span class="t-type">ListTile</span>(title: <span class="t-type">Text</span>(_messages[index])),
+            <span class="t-var">child</span>: <span class="t-type">ListView</span>.<span class="t-fn">builder</span>(
+              <span class="t-var">itemCount</span>: <span class="t-var">_messages</span>.<span class="t-var">length</span>,
+              <span class="t-var">itemBuilder</span>: (<span class="t-var">context</span>, <span class="t-var">index</span>) =&gt;
+                  <span class="t-type">ListTile</span>(<span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">_messages</span>[<span class="t-var">index</span>])),
             ),
           ),
         ],
@@ -860,96 +886,112 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-mqtt-client/s06.png" alt="APP 畫面：自己也訂閱了這個 topic，所以會收到自己送出的訊息" width="720" height="960" loading="lazy"><figcaption>自己也訂閱了這個 topic，所以會收到自己送出的訊息</figcaption></figure>
 </div>
-<p><code>_send()</code> <strong>不會直接把訊息加入清單</strong>。訊息從 broker 傳回來後，才會由 <code>messages</code> 的監聽程式加入。如果兩邊都加入，自己送出的訊息就會顯示兩次。</p>
+<p><code><span class="t-fn">_send</span>()</code> <strong>不會直接把訊息加入清單</strong>。訊息從 broker 傳回來後，才會由 <code><span class="t-var">messages</span></code> 的監聽程式加入。如果兩邊都加入，自己送出的訊息就會顯示兩次。</p>
 <div class="callout err"><p class="callout-title">中文訊息要用 addUTF8String</p>
-<p>這個專案收到訊息時，會用 UTF-8 解碼，所以送出時也要使用 UTF-8。套件的 <code>addString()</code> 不是用 UTF-8 編碼中文。實際測試 <code>mqtt_client</code> 10.14.0 的結果如下：</p>
+<p>這個專案收到訊息時，會用 UTF-8 解碼，所以送出時也要使用 UTF-8。套件的 <code><span class="t-fn">addString</span>()</code> 不是用 UTF-8 編碼中文。實際測試 <code><span class="t-var">mqtt_client</span></code> 10.14.0 的結果如下：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>送出的程式</th><th>APP 收到的文字</th></tr>
-<tr><td><code>addString('ON')</code></td><td>ON</td></tr>
-<tr><td><code>addString('開風扇')</code></td><td>（空白）</td></tr>
-<tr><td><code>addUTF8String('你好，MQTT 😀')</code></td><td>你好，MQTT 😀</td></tr>
+<tr><td><code><span class="t-fn">addString</span>(<span class="t-str">&#x27;ON&#x27;</span>)</code></td><td>ON</td></tr>
+<tr><td><code><span class="t-fn">addString</span>(<span class="t-str">&#x27;開風扇&#x27;</span>)</code></td><td>（空白）</td></tr>
+<tr><td><code><span class="t-fn">addUTF8String</span>(<span class="t-str">&#x27;你好，MQTT 😀&#x27;</span>)</code></td><td>你好，MQTT 😀</td></tr>
 </table></div>
 <p>只用英文測試不會發現這個問題，<strong>所以也要用中文測試</strong>。</p></div>
 <h3>延伸練習</h3>
-<p>和同組的人在兩台電腦上執行，互傳中文和表情符號。再請其中一人把 <code>groupCode</code> 改成不同的大小寫，重新執行後，看看還能不能收到訊息。</p>
+<p>和同組的人在兩台電腦上執行，互傳中文和表情符號。再請其中一人把 <code><span class="t-var">groupCode</span></code> 改成不同的大小寫，重新執行後，看看還能不能收到訊息。</p>
 <details><summary>看說明</summary>
-<p>不能。Topic 區分大小寫，所以 <code>blue-cat</code> 和 <code>Blue-cat</code> 是不同的 topic，而且不會出現錯誤訊息。</p></details>
+<p>不能。Topic 區分大小寫，所以 <code><span class="t-str">blue-cat</span></code> 和 <code><span class="t-str">Blue-cat</span></code> 是不同的 topic，而且不會出現錯誤訊息。</p></details>
 
 <h2 id="json">7. 用 JSON 傳送多項資料</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="json" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="一則 JSON 帶多個欄位">
+<figure class="deck" data-slide="json" data-initial-index="3" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="MQTT 訊息經過 Broker">
+  <img src="figures/flutter-unit05-infographics/concept.png" alt="MQTT 訊息經過 Broker" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="連線邏輯和畫面分開">
+  <img src="figures/flutter-unit05-infographics/design.png" alt="連線邏輯和畫面分開" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="訂閱後才會接到訊息">
+  <img src="figures/flutter-unit05-infographics/receive.png" alt="訂閱後才會接到訊息" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="一則 JSON 帶多個欄位">
   <img src="figures/flutter-unit05-infographics/json.png" alt="一則 JSON 帶多個欄位" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="送出指令，等裝置回報">
+  <img src="figures/flutter-unit05-infographics/dashboard.png" alt="送出指令，等裝置回報" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">4 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div><div data-note="1" hidden><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div><div data-note="2" hidden><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div><div data-note="3"><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div><div data-note="4" hidden><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <p>感測器一次要傳送溫度和濕度，所以使用 JSON。<strong>不能假設收到的資料一定正確</strong>。公開 topic 上的其他人可能傳來任何內容，裝置程式也可能出錯。</p>
 <div class="flow"><span>收到文字</span><b>→</b><span>是 JSON 嗎？</span><b>→</b><span>欄位和型別正確嗎？</span><b>→</b><span>建立 SensorReading</span></div>
 <figure class="code"><figcaption><span class="file">sensor_reading.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:convert&#x27;</span>;
 
 <span class="t-key">class</span> <span class="t-type">SensorReading</span> {
-  <span class="t-key">const</span> <span class="t-type">SensorReading</span>({<span class="t-key">required</span> <span class="t-key">this</span>.celsius, <span class="t-key">required</span> <span class="t-key">this</span>.humidity});
+  <span class="t-key">const</span> <span class="t-type">SensorReading</span>({<span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">celsius</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">humidity</span>});
 
-  <span class="t-key">final</span> <span class="t-type">double</span> celsius;
-  <span class="t-key">final</span> <span class="t-type">int</span> humidity;
+  <span class="t-key">final</span> <span class="t-type">double</span> <span class="t-var">celsius</span>;
+  <span class="t-key">final</span> <span class="t-type">int</span> <span class="t-var">humidity</span>;
 
   <span class="t-com">// 格式不正確時回傳 null，不讓一則壞掉的訊息影響整個 APP</span>
-  static <span class="t-type">SensorReading</span>? <span class="t-fn">tryParse</span>(<span class="t-type">String</span> text) {
+  <span class="t-key">static</span> <span class="t-type">SensorReading</span>? <span class="t-fn">tryParse</span>(<span class="t-type">String</span> <span class="t-var">text</span>) {
     <span class="t-key">try</span> {
-      <span class="t-key">final</span> data = <span class="t-fn">jsonDecode</span>(text);
-      <span class="t-key">if</span> (data <span class="t-key">case</span> {
-        <span class="t-str">&#x27;celsius&#x27;</span>: <span class="t-key">final</span> <span class="t-type">num</span> celsius,
-        <span class="t-str">&#x27;humidity&#x27;</span>: <span class="t-key">final</span> <span class="t-type">num</span> humidity,
+      <span class="t-key">final</span> <span class="t-var">data</span> = <span class="t-fn">jsonDecode</span>(<span class="t-var">text</span>);
+      <span class="t-key">if</span> (<span class="t-var">data</span> <span class="t-key">case</span> {
+        <span class="t-str">&#x27;celsius&#x27;</span>: <span class="t-key">final</span> <span class="t-type">num</span> <span class="t-var">celsius</span>,
+        <span class="t-str">&#x27;humidity&#x27;</span>: <span class="t-key">final</span> <span class="t-type">num</span> <span class="t-var">humidity</span>,
       }) {
         <span class="t-key">return</span> <span class="t-type">SensorReading</span>(
-          celsius: celsius.<span class="t-fn">toDouble</span>(),
-          humidity: humidity.<span class="t-fn">round</span>(),
+          <span class="t-var">celsius</span>: <span class="t-var">celsius</span>.<span class="t-fn">toDouble</span>(),
+          <span class="t-var">humidity</span>: <span class="t-var">humidity</span>.<span class="t-fn">round</span>(),
         );
       }
-    } on <span class="t-type">FormatException</span> {
+    } <span class="t-var">on</span> <span class="t-type">FormatException</span> {
       <span class="t-key">return</span> <span class="t-key">null</span>; <span class="t-com">// 不是 JSON</span>
     }
     <span class="t-key">return</span> <span class="t-key">null</span>; <span class="t-com">// 是 JSON，但缺少欄位或型別不對</span>
   }
 
   <span class="t-type">String</span> <span class="t-fn">toJsonText</span>() {
-    <span class="t-key">return</span> <span class="t-fn">jsonEncode</span>({<span class="t-str">&#x27;celsius&#x27;</span>: celsius, <span class="t-str">&#x27;humidity&#x27;</span>: humidity});
+    <span class="t-key">return</span> <span class="t-fn">jsonEncode</span>({<span class="t-str">&#x27;celsius&#x27;</span>: <span class="t-var">celsius</span>, <span class="t-str">&#x27;humidity&#x27;</span>: <span class="t-var">humidity</span>});
   }
 }</code></pre></figure>
 <div class="table-wrap"><table class="nowrap1">
-<tr><th>收到的文字</th><th><code>tryParse</code> 的結果</th></tr>
-<tr><td><code>{"celsius":28,"humidity":65}</code></td><td>28.0 °C、65 %</td></tr>
-<tr><td><code>{"celsius":28}</code></td><td><code>null</code>：缺少濕度</td></tr>
-<tr><td><code>{"celsius":"熱","humidity":65}</code></td><td><code>null</code>：溫度的型別不正確</td></tr>
-<tr><td><code>hello</code></td><td><code>null</code>：不是 JSON</td></tr>
+<tr><th>收到的文字</th><th><code><span class="t-var">tryParse</span></code> 的結果</th></tr>
+<tr><td><code>{<span class="t-var">&quot;celsius&quot;</span>:<span class="t-num">28</span>,<span class="t-var">&quot;humidity&quot;</span>:<span class="t-num">65</span>}</code></td><td>28.0 °C、65 %</td></tr>
+<tr><td><code>{<span class="t-var">&quot;celsius&quot;</span>:<span class="t-num">28</span>}</code></td><td><code><span class="t-key">null</span></code>：缺少濕度</td></tr>
+<tr><td><code>{<span class="t-var">&quot;celsius&quot;</span>:<span class="t-str">&quot;熱&quot;</span>,<span class="t-var">&quot;humidity&quot;</span>:<span class="t-num">65</span>}</code></td><td><code><span class="t-key">null</span></code>：溫度的型別不正確</td></tr>
+<tr><td><code><span class="t-var">hello</span></code></td><td><code><span class="t-key">null</span></code>：不是 JSON</td></tr>
 </table></div>
 <ul>
-  <li><code>if (data case {...})</code> 是 Dart 的<strong>模式比對</strong>，可以一次檢查欄位和型別，並取出需要的值。</li>
-  <li>JSON 的 <code>28</code> 可能是 <code>int</code>，<code>28.5</code> 則是 <code>double</code>。先用 <code>num</code> 接收，就能處理兩種數字。</li>
+  <li><code><span class="t-key">if</span> (<span class="t-var">data</span> <span class="t-key">case</span> {...})</code> 是 Dart 的<strong>模式比對</strong>，可以一次檢查欄位和型別，並取出需要的值。</li>
+  <li>JSON 的 <code><span class="t-num">28</span></code> 可能是 <code><span class="t-type">int</span></code>，<code><span class="t-num">28.5</span></code> 則是 <code><span class="t-type">double</span></code>。先用 <code><span class="t-type">num</span></code> 接收，就能處理兩種數字。</li>
 </ul>
 <p><strong>想一想</strong>：這個方法會檢查型別，但還沒有檢查範圍，所以 500 °C 也會通過。你會怎麼限制合理的溫度和濕度？</p>
 
 <h2 id="dashboard">8. 綜合實作：教室控制面板</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="dashboard" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="送出指令，等裝置回報">
+<figure class="deck" data-slide="dashboard" data-initial-index="4" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="MQTT 訊息經過 Broker">
+  <img src="figures/flutter-unit05-infographics/concept.png" alt="MQTT 訊息經過 Broker" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="連線邏輯和畫面分開">
+  <img src="figures/flutter-unit05-infographics/design.png" alt="連線邏輯和畫面分開" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="訂閱後才會接到訊息">
+  <img src="figures/flutter-unit05-infographics/receive.png" alt="訂閱後才會接到訊息" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="一則 JSON 帶多個欄位">
+  <img src="figures/flutter-unit05-infographics/json.png" alt="一則 JSON 帶多個欄位" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="送出指令，等裝置回報">
   <img src="figures/flutter-unit05-infographics/dashboard.png" alt="送出指令，等裝置回報" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">5 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>發布端把內容送到指定的 topic，由 Broker 轉給相符的訂閱端。例如感測裝置發布溫溼度，已訂閱該 topic 的 APP 接到資料。</p><p>Topic 是訊息主題，payload 是訊息內容。P306 的感測器可發布到 flutter-lab/小組代號/p306/sensor，Broker 再依訂閱主題分送。</p></div><div data-note="1" hidden><p>讓畫面透過 MqttLink 傳送與接收訊息，連線細節由實作處理。測試畫面時，可用假連線餵入一筆裝置回報，檢查畫面是否更新。</p><p>正式執行用 MqttClientLink 連線，畫面測試換成 FakeLink。用假連線送入風扇回報，驗證狀態文字與按鈕是否正確更新。</p></div><div data-note="2" hidden><p>連上 Broker 後，訂閱小組的 chat topic，再從訊息串流更新畫面。可用 MQTTX 發一則測試文字，確認 APP 在清單最上方顯示文字和 topic。</p><p>收不到時先比對 MQTTX 和 APP 的完整 topic，包含小組代號與大小寫。若 Broker 確實收到，接著檢查 APP 是否成功訂閱。</p></div><div data-note="3" hidden><p>收到 JSON 後先解析，再檢查欄位的型別與範圍。celsius 為 28、humidity 為 65 時可顯示 28 °C 和 65%。若 celsius 是「熱」，就捨棄這筆資料。</p><p>解析錯誤時要提示格式有誤，並保留上一筆有效的感測資料。可先送有效的溫溼度，再送 hello，確認畫面沒有採用錯誤內容。</p></div><div data-note="4"><p>「開風扇」送到指令 topic，畫面先等待裝置從狀態 topic 回報。收到 ON 才顯示開啟。若 5 秒內未收到確認，就顯示逾時並保留上一個已知狀態。</p><p>例如畫面目前顯示 OFF，按下開啟後先顯示等待。用 QoS 1 時可能收到重複的 ON，風扇仍應保持開啟。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <p>現在把三個步驟和 JSON 組合起來。APP 會顯示 broker、感測資料和風扇狀態，也能送出指令。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>Topic 結尾</th><th>方向</th><th>Payload</th></tr>
-<tr><td><code>sensor</code></td><td>裝置 → APP</td><td>溫度和濕度的 JSON</td></tr>
-<tr><td><code>fan/set</code></td><td>APP → 裝置</td><td><code>ON</code> 或 <code>OFF</code></td></tr>
-<tr><td><code>fan/state</code></td><td>裝置 → APP</td><td><code>ON</code> 或 <code>OFF</code></td></tr>
+<tr><td><code><span class="t-var">sensor</span></code></td><td>裝置 → APP</td><td>溫度和濕度的 JSON</td></tr>
+<tr><td><code><span class="t-str">fan/set</span></code></td><td>APP → 裝置</td><td><code><span class="t-str">ON</span></code> 或 <code><span class="t-str">OFF</span></code></td></tr>
+<tr><td><code><span class="t-str">fan/state</span></code></td><td>裝置 → APP</td><td><code><span class="t-str">ON</span></code> 或 <code><span class="t-str">OFF</span></code></td></tr>
 </table></div>
 
 <h3>送出指令，不代表已經完成</h3>
-<p><code>publish()</code> 回傳 <code>true</code>，只代表訊息已交給 MQTT client。裝置可能沒有開機，也可能沒有收到訊息。因此，APP 要<strong>等裝置從 <code>fan/state</code> 回報後，才更新風扇狀態</strong>。</p>
+<p><code><span class="t-fn">publish</span>()</code> 回傳 <code><span class="t-key">true</span></code>，只代表訊息已交給 MQTT client。裝置可能沒有開機，也可能沒有收到訊息。因此，APP 要<strong>等裝置從 <code><span class="t-str">fan/state</span></code> 回報後，才更新風扇狀態</strong>。</p>
 <div class="table-wrap"><table class="nowrap1">
-<tr><th>發生的事</th><th><code>_pending</code></th><th><code>_fanState</code></th><th>畫面</th></tr>
-<tr><td>裝置回報 OFF</td><td><code>null</code></td><td><code>OFF</code></td><td>已關閉</td></tr>
-<tr><td>按「開風扇」</td><td><code>ON</code></td><td><code>OFF</code></td><td>仍顯示已關閉，並停用按鈕</td></tr>
-<tr><td>裝置回報 ON</td><td><code>null</code></td><td><code>ON</code></td><td>運轉中，指令已完成</td></tr>
-<tr><td>5 秒內沒有回報</td><td><code>null</code></td><td><code>OFF</code></td><td>提醒檢查裝置，並恢復按鈕</td></tr>
-<tr><td>連線中斷</td><td><code>null</code></td><td><code>null</code></td><td>清除舊資料，並停用按鈕</td></tr>
+<tr><th>發生的事</th><th><code><span class="t-var">_pending</span></code></th><th><code><span class="t-var">_fanState</span></code></th><th>畫面</th></tr>
+<tr><td>裝置回報 OFF</td><td><code><span class="t-key">null</span></code></td><td><code><span class="t-str">OFF</span></code></td><td>已關閉</td></tr>
+<tr><td>按「開風扇」</td><td><code><span class="t-str">ON</span></code></td><td><code><span class="t-str">OFF</span></code></td><td>仍顯示已關閉，並停用按鈕</td></tr>
+<tr><td>裝置回報 ON</td><td><code><span class="t-key">null</span></code></td><td><code><span class="t-str">ON</span></code></td><td>運轉中，指令已完成</td></tr>
+<tr><td>5 秒內沒有回報</td><td><code><span class="t-key">null</span></code></td><td><code><span class="t-str">OFF</span></code></td><td>提醒檢查裝置，並恢復按鈕</td></tr>
+<tr><td>連線中斷</td><td><code><span class="t-key">null</span></code></td><td><code><span class="t-key">null</span></code></td><td>清除舊資料，並停用按鈕</td></tr>
 </table></div>
 <p>表格中「5 秒內沒有回報」是接在按下「開風扇」之後的另一種結果。</p>
 <h3>完整程式</h3>
@@ -962,154 +1004,154 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;sensor_reading.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-type">MqttDashboardApp</span>(link: <span class="t-type">MqttClientLink</span>()));
+  <span class="t-fn">runApp</span>(<span class="t-type">MqttDashboardApp</span>(<span class="t-var">link</span>: <span class="t-type">MqttClientLink</span>()));
 }
 
 <span class="t-key">class</span> <span class="t-type">MqttDashboardApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MqttDashboardApp</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">MqttDashboardApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      title: <span class="t-str">&#x27;MQTT 教室控制面板&#x27;</span>,
-      theme: <span class="t-type">ThemeData</span>(
-        colorScheme: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(seedColor: <span class="t-type">Colors</span>.teal),
+      <span class="t-var">title</span>: <span class="t-str">&#x27;MQTT 教室控制面板&#x27;</span>,
+      <span class="t-var">theme</span>: <span class="t-type">ThemeData</span>(
+        <span class="t-var">colorScheme</span>: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(<span class="t-var">seedColor</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>),
       ),
-      home: <span class="t-type">MqttDashboardPage</span>(link: link),
+      <span class="t-var">home</span>: <span class="t-type">MqttDashboardPage</span>(<span class="t-var">link</span>: <span class="t-var">link</span>),
     );
   }
 }
 
 <span class="t-key">class</span> <span class="t-type">MqttDashboardPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MqttDashboardPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">MqttDashboardPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">MqttDashboardPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_MqttDashboardPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">MqttDashboardPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_MqttDashboardPageState</span>();
 }
 
-<span class="t-key">class</span> _MqttDashboardPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">MqttDashboardPage</span>&gt; {
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; _statusSub;
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; _messageSub;
-  <span class="t-type">Timer</span>? _replyTimer;
+<span class="t-key">class</span> <span class="t-type">_MqttDashboardPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">MqttDashboardPage</span>&gt; {
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">_statusSub</span>;
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">_messageSub</span>;
+  <span class="t-type">Timer</span>? <span class="t-var">_replyTimer</span>;
 
-  <span class="t-type">LinkStatus</span> _status = <span class="t-type">LinkStatus</span>.disconnected;
-  <span class="t-type">SensorReading</span>? _reading;
-  <span class="t-type">String</span>? _fanState; <span class="t-com">// 裝置回報的狀態：ON、OFF，或還不知道（null）</span>
-  <span class="t-type">String</span>? _pending; <span class="t-com">// 已送出、等待裝置回報的指令</span>
-  <span class="t-type">String</span> _notice = <span class="t-str">&#x27;&#x27;</span>;
+  <span class="t-type">LinkStatus</span> <span class="t-var">_status</span> = <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>;
+  <span class="t-type">SensorReading</span>? <span class="t-var">_reading</span>;
+  <span class="t-type">String</span>? <span class="t-var">_fanState</span>; <span class="t-com">// 裝置回報的狀態：ON、OFF，或還不知道（null）</span>
+  <span class="t-type">String</span>? <span class="t-var">_pending</span>; <span class="t-com">// 已送出、等待裝置回報的指令</span>
+  <span class="t-type">String</span> <span class="t-var">_notice</span> = <span class="t-str">&#x27;&#x27;</span>;
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">initState</span>() {
     <span class="t-key">super</span>.<span class="t-fn">initState</span>();
-    _statusSub = widget.link.statusChanges.<span class="t-fn">listen</span>(_onStatus);
-    _messageSub = widget.link.messages.<span class="t-fn">listen</span>(_onMessage);
+    <span class="t-var">_statusSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">statusChanges</span>.<span class="t-fn">listen</span>(<span class="t-var">_onStatus</span>);
+    <span class="t-var">_messageSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">messages</span>.<span class="t-fn">listen</span>(<span class="t-var">_onMessage</span>);
     <span class="t-fn">_start</span>();
   }
 
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_start</span>() <span class="t-key">async</span> {
-    <span class="t-key">if</span> (!<span class="t-key">await</span> widget.link.<span class="t-fn">connect</span>()) <span class="t-key">return</span>;
-    widget.link.<span class="t-fn">subscribe</span>(sensorTopic);
-    widget.link.<span class="t-fn">subscribe</span>(fanStateTopic);
+    <span class="t-key">if</span> (!<span class="t-key">await</span> <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">connect</span>()) <span class="t-key">return</span>;
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">subscribe</span>(<span class="t-var">sensorTopic</span>);
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">subscribe</span>(<span class="t-var">fanStateTopic</span>);
   }
 
-  <span class="t-key">void</span> <span class="t-fn">_onStatus</span>(<span class="t-type">LinkStatus</span> status) {
+  <span class="t-key">void</span> <span class="t-fn">_onStatus</span>(<span class="t-type">LinkStatus</span> <span class="t-var">status</span>) {
     <span class="t-fn">setState</span>(() {
-      _status = status;
-      <span class="t-key">if</span> (status == <span class="t-type">LinkStatus</span>.disconnected) {
-        _replyTimer?.<span class="t-fn">cancel</span>();
-        _reading = <span class="t-key">null</span>; <span class="t-com">// 斷線後，舊資料不能當成目前狀態</span>
-        _fanState = <span class="t-key">null</span>;
-        _pending = <span class="t-key">null</span>;
-        _notice = <span class="t-str">&#x27;&#x27;</span>;
+      <span class="t-var">_status</span> = <span class="t-var">status</span>;
+      <span class="t-key">if</span> (<span class="t-var">status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>) {
+        <span class="t-var">_replyTimer</span>?.<span class="t-fn">cancel</span>();
+        <span class="t-var">_reading</span> = <span class="t-key">null</span>; <span class="t-com">// 斷線後，舊資料不能當成目前狀態</span>
+        <span class="t-var">_fanState</span> = <span class="t-key">null</span>;
+        <span class="t-var">_pending</span> = <span class="t-key">null</span>;
+        <span class="t-var">_notice</span> = <span class="t-str">&#x27;&#x27;</span>;
       }
     });
   }
 
-  <span class="t-key">void</span> <span class="t-fn">_onMessage</span>(<span class="t-type">TextMessage</span> message) {
-    <span class="t-key">if</span> (message.topic == sensorTopic) {
-      <span class="t-key">final</span> reading = <span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(message.text);
+  <span class="t-key">void</span> <span class="t-fn">_onMessage</span>(<span class="t-type">TextMessage</span> <span class="t-var">message</span>) {
+    <span class="t-key">if</span> (<span class="t-var">message</span>.<span class="t-var">topic</span> == <span class="t-var">sensorTopic</span>) {
+      <span class="t-key">final</span> <span class="t-var">reading</span> = <span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-var">message</span>.<span class="t-var">text</span>);
       <span class="t-fn">setState</span>(() {
-        <span class="t-key">if</span> (reading == <span class="t-key">null</span>) {
-          _notice = <span class="t-str">&#x27;收到格式不正確的感測資料&#x27;</span>;
+        <span class="t-key">if</span> (<span class="t-var">reading</span> == <span class="t-key">null</span>) {
+          <span class="t-var">_notice</span> = <span class="t-str">&#x27;收到格式不正確的感測資料&#x27;</span>;
         } <span class="t-key">else</span> {
-          _reading = reading;
+          <span class="t-var">_reading</span> = <span class="t-var">reading</span>;
         }
       });
-    } <span class="t-key">else</span> <span class="t-key">if</span> (message.topic == fanStateTopic &amp;&amp;
-        (message.text == <span class="t-str">&#x27;ON&#x27;</span> || message.text == <span class="t-str">&#x27;OFF&#x27;</span>)) {
+    } <span class="t-key">else</span> <span class="t-key">if</span> (<span class="t-var">message</span>.<span class="t-var">topic</span> == <span class="t-var">fanStateTopic</span> &amp;&amp;
+        (<span class="t-var">message</span>.<span class="t-var">text</span> == <span class="t-str">&#x27;ON&#x27;</span> || <span class="t-var">message</span>.<span class="t-var">text</span> == <span class="t-str">&#x27;OFF&#x27;</span>)) {
       <span class="t-fn">setState</span>(() {
-        _fanState = message.text;
-        <span class="t-key">if</span> (_pending == message.text) {
-          _replyTimer?.<span class="t-fn">cancel</span>();
-          _pending = <span class="t-key">null</span>;
-          _notice = <span class="t-str">&#x27;裝置已完成指令&#x27;</span>;
+        <span class="t-var">_fanState</span> = <span class="t-var">message</span>.<span class="t-var">text</span>;
+        <span class="t-key">if</span> (<span class="t-var">_pending</span> == <span class="t-var">message</span>.<span class="t-var">text</span>) {
+          <span class="t-var">_replyTimer</span>?.<span class="t-fn">cancel</span>();
+          <span class="t-var">_pending</span> = <span class="t-key">null</span>;
+          <span class="t-var">_notice</span> = <span class="t-str">&#x27;裝置已完成指令&#x27;</span>;
         }
       });
     }
   }
 
-  <span class="t-key">void</span> <span class="t-fn">_sendFanCommand</span>(<span class="t-type">String</span> command) {
-    <span class="t-key">if</span> (!widget.link.<span class="t-fn">publish</span>(fanCommandTopic, command)) <span class="t-key">return</span>;
-    _replyTimer?.<span class="t-fn">cancel</span>();
-    _replyTimer = <span class="t-type">Timer</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(seconds: <span class="t-num">5</span>), () {
+  <span class="t-key">void</span> <span class="t-fn">_sendFanCommand</span>(<span class="t-type">String</span> <span class="t-var">command</span>) {
+    <span class="t-key">if</span> (!<span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">publish</span>(<span class="t-var">fanCommandTopic</span>, <span class="t-var">command</span>)) <span class="t-key">return</span>;
+    <span class="t-var">_replyTimer</span>?.<span class="t-fn">cancel</span>();
+    <span class="t-var">_replyTimer</span> = <span class="t-type">Timer</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(<span class="t-var">seconds</span>: <span class="t-num">5</span>), () {
       <span class="t-fn">setState</span>(() {
-        _pending = <span class="t-key">null</span>;
-        _notice = <span class="t-str">&#x27;裝置沒有回應，請檢查裝置&#x27;</span>;
+        <span class="t-var">_pending</span> = <span class="t-key">null</span>;
+        <span class="t-var">_notice</span> = <span class="t-str">&#x27;裝置沒有回應，請檢查裝置&#x27;</span>;
       });
     });
     <span class="t-fn">setState</span>(() {
-      _pending = command; <span class="t-com">// 只記錄等待中的指令，不先修改 _fanState</span>
-      _notice = <span class="t-str">&#x27;指令已送出，等待裝置回報&#x27;</span>;
+      <span class="t-var">_pending</span> = <span class="t-var">command</span>; <span class="t-com">// 只記錄等待中的指令，不先修改 _fanState</span>
+      <span class="t-var">_notice</span> = <span class="t-str">&#x27;指令已送出，等待裝置回報&#x27;</span>;
     });
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">dispose</span>() {
-    _replyTimer?.<span class="t-fn">cancel</span>();
-    _statusSub.<span class="t-fn">cancel</span>();
-    _messageSub.<span class="t-fn">cancel</span>();
-    widget.link.<span class="t-fn">close</span>();
+    <span class="t-var">_replyTimer</span>?.<span class="t-fn">cancel</span>();
+    <span class="t-var">_statusSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">_messageSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">super</span>.<span class="t-fn">dispose</span>();
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
-    <span class="t-key">final</span> reading = _reading;
-    <span class="t-key">final</span> canSend = _status == <span class="t-type">LinkStatus</span>.connected &amp;&amp; _pending == <span class="t-key">null</span>;
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
+    <span class="t-key">final</span> <span class="t-var">reading</span> = <span class="t-var">_reading</span>;
+    <span class="t-key">final</span> <span class="t-var">canSend</span> = <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">connected</span> &amp;&amp; <span class="t-var">_pending</span> == <span class="t-key">null</span>;
 
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(
-        title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 控制面板&#x27;</span>),
-        actions: [
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(
+        <span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 控制面板&#x27;</span>),
+        <span class="t-var">actions</span>: [
           <span class="t-type">IconButton</span>(
-            tooltip: <span class="t-str">&#x27;重新連線&#x27;</span>,
-            onPressed: _status == <span class="t-type">LinkStatus</span>.disconnected ? _start : <span class="t-key">null</span>,
-            icon: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.refresh),
+            <span class="t-var">tooltip</span>: <span class="t-str">&#x27;重新連線&#x27;</span>,
+            <span class="t-var">onPressed</span>: <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span> ? <span class="t-var">_start</span> : <span class="t-key">null</span>,
+            <span class="t-var">icon</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">refresh</span>),
           ),
         ],
       ),
-      body: <span class="t-type">ListView</span>(
-        padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
-        children: [
+      <span class="t-var">body</span>: <span class="t-type">ListView</span>(
+        <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
+        <span class="t-var">children</span>: [
           <span class="t-type">Card</span>(
-            child: <span class="t-type">ListTile</span>(
-              leading: <span class="t-type">Icon</span>(
-                _status == <span class="t-type">LinkStatus</span>.connected ? <span class="t-type">Icons</span>.wifi : <span class="t-type">Icons</span>.wifi_off,
+            <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+              <span class="t-var">leading</span>: <span class="t-type">Icon</span>(
+                <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">connected</span> ? <span class="t-type">Icons</span>.<span class="t-var">wifi</span> : <span class="t-type">Icons</span>.<span class="t-var">wifi_off</span>,
               ),
-              title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;Broker&#x27;</span>),
-              trailing: <span class="t-type">Text</span>(_status.label),
+              <span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;Broker&#x27;</span>),
+              <span class="t-var">trailing</span>: <span class="t-type">Text</span>(<span class="t-var">_status</span>.<span class="t-var">label</span>),
             ),
           ),
           <span class="t-type">Card</span>(
-            child: <span class="t-type">ListTile</span>(
-              leading: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.thermostat),
-              title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;感測資料&#x27;</span>),
-              subtitle: <span class="t-type">Text</span>(
-                reading == <span class="t-key">null</span>
+            <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+              <span class="t-var">leading</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">thermostat</span>),
+              <span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;感測資料&#x27;</span>),
+              <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(
+                <span class="t-var">reading</span> == <span class="t-key">null</span>
                     ? <span class="t-str">&#x27;等待資料&#x27;</span>
                     : <span class="t-str">&#x27;<span class="t-int">${reading.celsius.toStringAsFixed(1)}</span> °C，&#x27;</span>
                           <span class="t-str">&#x27;濕度 <span class="t-int">${reading.humidity}</span> %&#x27;</span>,
@@ -1117,33 +1159,33 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
             ),
           ),
           <span class="t-type">Card</span>(
-            child: <span class="t-type">ListTile</span>(
-              leading: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.wind_power),
-              title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;風扇&#x27;</span>),
-              subtitle: <span class="t-type">Text</span>(<span class="t-key">switch</span> (_fanState) {
+            <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+              <span class="t-var">leading</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">wind_power</span>),
+              <span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;風扇&#x27;</span>),
+              <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(<span class="t-key">switch</span> (<span class="t-var">_fanState</span>) {
                 <span class="t-str">&#x27;ON&#x27;</span> =&gt; <span class="t-str">&#x27;運轉中&#x27;</span>,
                 <span class="t-str">&#x27;OFF&#x27;</span> =&gt; <span class="t-str">&#x27;已關閉&#x27;</span>,
-                _ =&gt; <span class="t-str">&#x27;等待裝置回報&#x27;</span>,
+                <span class="t-var">_</span> =&gt; <span class="t-str">&#x27;等待裝置回報&#x27;</span>,
               }),
             ),
           ),
-          <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+          <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">16</span>),
           <span class="t-type">Row</span>(
-            mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.center,
-            children: [
+            <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">center</span>,
+            <span class="t-var">children</span>: [
               <span class="t-type">ElevatedButton</span>(
-                onPressed: canSend ? () =&gt; <span class="t-fn">_sendFanCommand</span>(<span class="t-str">&#x27;ON&#x27;</span>) : <span class="t-key">null</span>,
-                child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>),
+                <span class="t-var">onPressed</span>: <span class="t-var">canSend</span> ? () =&gt; <span class="t-fn">_sendFanCommand</span>(<span class="t-str">&#x27;ON&#x27;</span>) : <span class="t-key">null</span>,
+                <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>),
               ),
-              <span class="t-key">const</span> <span class="t-type">SizedBox</span>(width: <span class="t-num">16</span>),
+              <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">16</span>),
               <span class="t-type">ElevatedButton</span>(
-                onPressed: canSend ? () =&gt; <span class="t-fn">_sendFanCommand</span>(<span class="t-str">&#x27;OFF&#x27;</span>) : <span class="t-key">null</span>,
-                child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>),
+                <span class="t-var">onPressed</span>: <span class="t-var">canSend</span> ? () =&gt; <span class="t-fn">_sendFanCommand</span>(<span class="t-str">&#x27;OFF&#x27;</span>) : <span class="t-key">null</span>,
+                <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>),
               ),
             ],
           ),
-          <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
-          <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(_notice)),
+          <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">16</span>),
+          <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-var">_notice</span>)),
         ],
       ),
     );
@@ -1155,9 +1197,9 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 <figure class="shot"><img src="figures/flutter-mqtt-client/main-3.png" alt="APP 畫面：③ 裝置回報後，才顯示運轉中" width="720" height="960" loading="lazy"><figcaption>③ 裝置回報後，才顯示運轉中</figcaption></figure>
 </div>
 <ul>
-  <li>這裡的 <code>Timer</code> 會等 5 秒。收到正確的回報、斷線或頁面移除時，都要取消它。</li>
+  <li>這裡的 <code><span class="t-type">Timer</span></code> 會等 5 秒。收到正確的回報、斷線或頁面移除時，都要取消它。</li>
   <li>「已連線」只表示 <strong>APP 已連線到 broker</strong>，不代表裝置也在線上。裝置停止後，最後一次的感測資料仍會留在畫面上。挑戰題會處理這個問題。</li>
-  <li>這個簡單的設計沒有指令編號，所以不能確定回報對應哪一次指令。例如，風扇原本就已開啟時，一般的 <code>ON</code> 回報也會被當成指令已完成。</li>
+  <li>這個簡單的設計沒有指令編號，所以不能確定回報對應哪一次指令。例如，風扇原本就已開啟時，一般的 <code><span class="t-str">ON</span></code> 回報也會被當成指令已完成。</li>
 </ul>
 
 <h3>沒有硬體也能測試：模擬裝置</h3>
@@ -1171,109 +1213,109 @@ flutter run -d chrome -t lib/s04_connect.dart</pre>
 
 <span class="t-com">// 模擬 P306 的感測器與風扇。執行：dart run tool/fake_device.dart</span>
 <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">main</span>() <span class="t-key">async</span> {
-  <span class="t-key">final</span> link = <span class="t-type">MqttClientLink</span>();
-  <span class="t-key">var</span> fanOn = <span class="t-key">false</span>;
-  <span class="t-key">var</span> celsius = <span class="t-num">28.0</span>;
-  <span class="t-type">Timer</span>? timer;
+  <span class="t-key">final</span> <span class="t-var">link</span> = <span class="t-type">MqttClientLink</span>();
+  <span class="t-key">var</span> <span class="t-var">fanOn</span> = <span class="t-key">false</span>;
+  <span class="t-key">var</span> <span class="t-var">celsius</span> = <span class="t-num">28.0</span>;
+  <span class="t-type">Timer</span>? <span class="t-var">timer</span>;
 
-  <span class="t-key">void</span> <span class="t-fn">reportFan</span>() =&gt; link.<span class="t-fn">publish</span>(fanStateTopic, fanOn ? <span class="t-str">&#x27;ON&#x27;</span> : <span class="t-str">&#x27;OFF&#x27;</span>);
+  <span class="t-key">void</span> <span class="t-fn">reportFan</span>() =&gt; <span class="t-var">link</span>.<span class="t-fn">publish</span>(<span class="t-var">fanStateTopic</span>, <span class="t-var">fanOn</span> ? <span class="t-str">&#x27;ON&#x27;</span> : <span class="t-str">&#x27;OFF&#x27;</span>);
 
   <span class="t-key">void</span> <span class="t-fn">reportAll</span>() {
-    celsius += fanOn ? -<span class="t-num">0.2</span> : <span class="t-num">0.2</span>; <span class="t-com">// 開風扇會降溫，關風扇會升溫</span>
-    celsius = celsius.<span class="t-fn">clamp</span>(<span class="t-num">24.0</span>, <span class="t-num">32.0</span>);
-    <span class="t-key">final</span> reading = <span class="t-type">SensorReading</span>(celsius: celsius, humidity: <span class="t-num">65</span>);
-    link.<span class="t-fn">publish</span>(sensorTopic, reading.<span class="t-fn">toJsonText</span>());
+    <span class="t-var">celsius</span> += <span class="t-var">fanOn</span> ? -<span class="t-num">0.2</span> : <span class="t-num">0.2</span>; <span class="t-com">// 開風扇會降溫，關風扇會升溫</span>
+    <span class="t-var">celsius</span> = <span class="t-var">celsius</span>.<span class="t-fn">clamp</span>(<span class="t-num">24.0</span>, <span class="t-num">32.0</span>);
+    <span class="t-key">final</span> <span class="t-var">reading</span> = <span class="t-type">SensorReading</span>(<span class="t-var">celsius</span>: <span class="t-var">celsius</span>, <span class="t-var">humidity</span>: <span class="t-num">65</span>);
+    <span class="t-var">link</span>.<span class="t-fn">publish</span>(<span class="t-var">sensorTopic</span>, <span class="t-var">reading</span>.<span class="t-fn">toJsonText</span>());
     <span class="t-fn">reportFan</span>();
   }
 
-  link.statusChanges.<span class="t-fn">listen</span>((status) {
-    stdout.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;狀態：<span class="t-int">${status.label}</span>&#x27;</span>);
-    <span class="t-key">if</span> (status == <span class="t-type">LinkStatus</span>.disconnected) timer?.<span class="t-fn">cancel</span>();
+  <span class="t-var">link</span>.<span class="t-var">statusChanges</span>.<span class="t-fn">listen</span>((<span class="t-var">status</span>) {
+    <span class="t-var">stdout</span>.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;狀態：<span class="t-int">${status.label}</span>&#x27;</span>);
+    <span class="t-key">if</span> (<span class="t-var">status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>) <span class="t-var">timer</span>?.<span class="t-fn">cancel</span>();
   });
-  link.messages.<span class="t-fn">listen</span>((message) {
-    stdout.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;收到：<span class="t-int">${message.topic}</span> <span class="t-int">${message.text}</span>&#x27;</span>);
-    <span class="t-key">if</span> (message.text != <span class="t-str">&#x27;ON&#x27;</span> &amp;&amp; message.text != <span class="t-str">&#x27;OFF&#x27;</span>) <span class="t-key">return</span>;
-    fanOn = message.text == <span class="t-str">&#x27;ON&#x27;</span>;
+  <span class="t-var">link</span>.<span class="t-var">messages</span>.<span class="t-fn">listen</span>((<span class="t-var">message</span>) {
+    <span class="t-var">stdout</span>.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;收到：<span class="t-int">${message.topic}</span> <span class="t-int">${message.text}</span>&#x27;</span>);
+    <span class="t-key">if</span> (<span class="t-var">message</span>.<span class="t-var">text</span> != <span class="t-str">&#x27;ON&#x27;</span> &amp;&amp; <span class="t-var">message</span>.<span class="t-var">text</span> != <span class="t-str">&#x27;OFF&#x27;</span>) <span class="t-key">return</span>;
+    <span class="t-var">fanOn</span> = <span class="t-var">message</span>.<span class="t-var">text</span> == <span class="t-str">&#x27;ON&#x27;</span>;
     <span class="t-fn">reportFan</span>(); <span class="t-com">// 執行完指令後，回報真正的狀態</span>
   });
 
-  <span class="t-key">if</span> (!<span class="t-key">await</span> link.<span class="t-fn">connect</span>()) {
-    stdout.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;連線失敗，請檢查網路與 config.dart&#x27;</span>);
-    <span class="t-key">await</span> link.<span class="t-fn">close</span>();
+  <span class="t-key">if</span> (!<span class="t-key">await</span> <span class="t-var">link</span>.<span class="t-fn">connect</span>()) {
+    <span class="t-var">stdout</span>.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;連線失敗，請檢查網路與 config.dart&#x27;</span>);
+    <span class="t-key">await</span> <span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">return</span>;
   }
-  link.<span class="t-fn">subscribe</span>(fanCommandTopic);
+  <span class="t-var">link</span>.<span class="t-fn">subscribe</span>(<span class="t-var">fanCommandTopic</span>);
   <span class="t-fn">reportAll</span>();
-  timer = <span class="t-type">Timer</span>.<span class="t-fn">periodic</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(seconds: <span class="t-num">3</span>), (_) =&gt; <span class="t-fn">reportAll</span>());
-  stdout.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;模擬裝置執行中，按 Ctrl+C 結束&#x27;</span>);
+  <span class="t-var">timer</span> = <span class="t-type">Timer</span>.<span class="t-fn">periodic</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(<span class="t-var">seconds</span>: <span class="t-num">3</span>), (<span class="t-var">_</span>) =&gt; <span class="t-fn">reportAll</span>());
+  <span class="t-var">stdout</span>.<span class="t-fn">writeln</span>(<span class="t-str">&#x27;模擬裝置執行中，按 Ctrl+C 結束&#x27;</span>);
 }</code></pre></figure>
 <p>打開兩個終端機，都進入專案資料夾，再分別執行：</p>
-<pre class="term"><span class="t-com"># 終端機 1：模擬裝置</span>
-dart run tool/fake_device.dart
+<pre class="term" data-lang="shell"><span class="t-com"># 終端機 1：模擬裝置</span>
+<span class="t-fn">dart</span> <span class="t-var">run</span> <span class="t-var">tool/fake_device.dart</span>
 
 <span class="t-com"># 終端機 2：教室控制面板</span>
-flutter run -d chrome</pre>
+<span class="t-fn">flutter</span> <span class="t-var">run</span> <span class="t-key">-d</span> <span class="t-var">chrome</span></pre>
 <p>按照順序測試，並記錄每一步看到的畫面：</p>
 <ol>
-  <li>等 APP 收到資料，再按「開風扇」。確認終端機 1 收到 <code>ON</code>，APP 顯示「運轉中」，溫度也開始下降。</li>
+  <li>等 APP 收到資料，再按「開風扇」。確認終端機 1 收到 <code><span class="t-str">ON</span></code>，APP 顯示「運轉中」，溫度也開始下降。</li>
   <li>在終端機 1 按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止模擬裝置，再按「關風扇」。等待 5 秒，確認 APP 顯示「裝置沒有回應」。</li>
   <li>重新執行模擬裝置。<strong>不要重新啟動 APP</strong>，確認它會再次收到資料。</li>
-  <li>從 MQTTX 發布 <code>hello</code> 到 <code>sensor</code> topic。確認 APP 顯示格式不正確，但仍保留上一筆正確資料。</li>
+  <li>從 MQTTX 發布 <code><span class="t-var">hello</span></code> 到 <code><span class="t-var">sensor</span></code> topic。確認 APP 顯示格式不正確，但仍保留上一筆正確資料。</li>
 </ol>
 <div class="callout warn"><p class="callout-title">改用真正的裝置前</p>
 <p>請使用有帳號、權限管理和加密連線的私人 broker。<strong>不要把密碼直接寫在 APP 裡</strong>，因為別人可能從 APP 中找出密碼。裝置本身也要有安全限制，不能完全依賴 APP。</p></div>
 <div class="callout tip"><p class="callout-title">要在手機上執行？</p>
-<p>範例專案只包含網頁平台。若在自己的 Flutter 專案加入 Android 平台，請依照 <a href="https://pub.dev/packages/mqtt_client" target="_blank" rel="noopener">mqtt_client 的說明</a>，在 <code>AndroidManifest.xml</code> 加入 <code>INTERNET</code> 和 <code>ACCESS_NETWORK_STATE</code> 權限。iOS 也要依照該頁的說明設定。</p></div>
+<p>範例專案只包含網頁平台。若在自己的 Flutter 專案加入 Android 平台，請依照 <a href="https://pub.dev/packages/mqtt_client" target="_blank" rel="noopener">mqtt_client 的說明</a>，在 <code><span class="t-str">AndroidManifest.xml</span></code> 加入 <code><span class="t-str">INTERNET</span></code> 和 <code><span class="t-str">ACCESS_NETWORK_STATE</span></code> 權限。iOS 也要依照該頁的說明設定。</p></div>
 
 <h2 id="test">9. 不用網路也能測試</h2>
-<p>真實的 broker 可能變慢或中斷，也很難剛好傳來需要測試的訊息。<code>FakeLink</code> 可以由測試控制什麼時候收到訊息，並記錄 APP 訂閱和送出的內容。</p>
+<p>真實的 broker 可能變慢或中斷，也很難剛好傳來需要測試的訊息。<code><span class="t-type">FakeLink</span></code> 可以由測試控制什麼時候收到訊息，並記錄 APP 訂閱和送出的內容。</p>
 <figure class="code"><figcaption><span class="file">fake_link.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:async&#x27;</span>;
 
 <span class="t-key">import</span> <span class="t-str">&#x27;package:flutter_mqtt_client/mqtt_link.dart&#x27;</span>;
 
 <span class="t-com">// 測試用的假連線：不使用網路，並記錄訂閱與送出的訊息</span>
-<span class="t-key">class</span> <span class="t-type">FakeLink</span> implements <span class="t-type">MqttLink</span> {
+<span class="t-key">class</span> <span class="t-type">FakeLink</span> <span class="t-key">implements</span> <span class="t-type">MqttLink</span> {
   <span class="t-com">// sync: true 讓測試送出的事件立刻傳給畫面</span>
-  <span class="t-key">final</span> _status = <span class="t-type">StreamController</span>&lt;<span class="t-type">LinkStatus</span>&gt;.<span class="t-fn">broadcast</span>(sync: <span class="t-key">true</span>);
-  <span class="t-key">final</span> _messages = <span class="t-type">StreamController</span>&lt;<span class="t-type">TextMessage</span>&gt;.<span class="t-fn">broadcast</span>(sync: <span class="t-key">true</span>);
-  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">String</span>&gt; subscribed = [];
-  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">TextMessage</span>&gt; published = [];
+  <span class="t-key">final</span> <span class="t-var">_status</span> = <span class="t-type">StreamController</span>&lt;<span class="t-type">LinkStatus</span>&gt;.<span class="t-fn">broadcast</span>(<span class="t-var">sync</span>: <span class="t-key">true</span>);
+  <span class="t-key">final</span> <span class="t-var">_messages</span> = <span class="t-type">StreamController</span>&lt;<span class="t-type">TextMessage</span>&gt;.<span class="t-fn">broadcast</span>(<span class="t-var">sync</span>: <span class="t-key">true</span>);
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">String</span>&gt; <span class="t-var">subscribed</span> = [];
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">published</span> = [];
 
-  @override
-  <span class="t-type">Stream</span>&lt;<span class="t-type">LinkStatus</span>&gt; get statusChanges =&gt; _status.stream;
+  <span class="t-key">@override</span>
+  <span class="t-type">Stream</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">get</span> <span class="t-var">statusChanges</span> =&gt; <span class="t-var">_status</span>.<span class="t-var">stream</span>;
 
-  @override
-  <span class="t-type">Stream</span>&lt;<span class="t-type">TextMessage</span>&gt; get messages =&gt; _messages.stream;
+  <span class="t-key">@override</span>
+  <span class="t-type">Stream</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">get</span> <span class="t-var">messages</span> =&gt; <span class="t-var">_messages</span>.<span class="t-var">stream</span>;
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-type">Future</span>&lt;<span class="t-type">bool</span>&gt; <span class="t-fn">connect</span>() <span class="t-key">async</span> {
-    <span class="t-key">await</span> <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt;.<span class="t-fn">delayed</span>(<span class="t-type">Duration</span>.zero);
-    <span class="t-key">if</span> (_status.isClosed) <span class="t-key">return</span> <span class="t-key">false</span>;
-    _status.<span class="t-fn">add</span>(<span class="t-type">LinkStatus</span>.connected);
+    <span class="t-key">await</span> <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt;.<span class="t-fn">delayed</span>(<span class="t-type">Duration</span>.<span class="t-var">zero</span>);
+    <span class="t-key">if</span> (<span class="t-var">_status</span>.<span class="t-var">isClosed</span>) <span class="t-key">return</span> <span class="t-key">false</span>;
+    <span class="t-var">_status</span>.<span class="t-fn">add</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">connected</span>);
     <span class="t-key">return</span> <span class="t-key">true</span>;
   }
 
-  @override
-  <span class="t-key">void</span> <span class="t-fn">subscribe</span>(<span class="t-type">String</span> topic) =&gt; subscribed.<span class="t-fn">add</span>(topic);
+  <span class="t-key">@override</span>
+  <span class="t-key">void</span> <span class="t-fn">subscribe</span>(<span class="t-type">String</span> <span class="t-var">topic</span>) =&gt; <span class="t-var">subscribed</span>.<span class="t-fn">add</span>(<span class="t-var">topic</span>);
 
-  @override
-  <span class="t-type">bool</span> <span class="t-fn">publish</span>(<span class="t-type">String</span> topic, <span class="t-type">String</span> text) {
-    published.<span class="t-fn">add</span>(<span class="t-type">TextMessage</span>(topic, text));
+  <span class="t-key">@override</span>
+  <span class="t-type">bool</span> <span class="t-fn">publish</span>(<span class="t-type">String</span> <span class="t-var">topic</span>, <span class="t-type">String</span> <span class="t-var">text</span>) {
+    <span class="t-var">published</span>.<span class="t-fn">add</span>(<span class="t-type">TextMessage</span>(<span class="t-var">topic</span>, <span class="t-var">text</span>));
     <span class="t-key">return</span> <span class="t-key">true</span>;
   }
 
-  @override
-  <span class="t-key">void</span> <span class="t-fn">disconnect</span>() =&gt; _status.<span class="t-fn">add</span>(<span class="t-type">LinkStatus</span>.disconnected);
+  <span class="t-key">@override</span>
+  <span class="t-key">void</span> <span class="t-fn">disconnect</span>() =&gt; <span class="t-var">_status</span>.<span class="t-fn">add</span>(<span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>);
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">close</span>() <span class="t-key">async</span> {
-    <span class="t-key">await</span> _status.<span class="t-fn">close</span>();
-    <span class="t-key">await</span> _messages.<span class="t-fn">close</span>();
+    <span class="t-key">await</span> <span class="t-var">_status</span>.<span class="t-fn">close</span>();
+    <span class="t-key">await</span> <span class="t-var">_messages</span>.<span class="t-fn">close</span>();
   }
 
   <span class="t-com">// 模擬 broker 傳來一則訊息</span>
-  <span class="t-key">void</span> <span class="t-fn">receive</span>(<span class="t-type">String</span> topic, <span class="t-type">String</span> text) {
-    _messages.<span class="t-fn">add</span>(<span class="t-type">TextMessage</span>(topic, text));
+  <span class="t-key">void</span> <span class="t-fn">receive</span>(<span class="t-type">String</span> <span class="t-var">topic</span>, <span class="t-type">String</span> <span class="t-var">text</span>) {
+    <span class="t-var">_messages</span>.<span class="t-fn">add</span>(<span class="t-type">TextMessage</span>(<span class="t-var">topic</span>, <span class="t-var">text</span>));
   }
 }</code></pre></figure>
 <figure class="code"><figcaption><span class="file">dashboard_test.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
@@ -1285,93 +1327,93 @@ flutter run -d chrome</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;fake_link.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-type">Future</span>&lt;<span class="t-type">FakeLink</span>&gt; <span class="t-fn">openApp</span>(<span class="t-type">WidgetTester</span> tester) <span class="t-key">async</span> {
-    <span class="t-key">final</span> link = <span class="t-type">FakeLink</span>();
-    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-type">MqttDashboardApp</span>(link: link));
-    <span class="t-key">await</span> tester.<span class="t-fn">pumpAndSettle</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(milliseconds: <span class="t-num">10</span>));
-    <span class="t-key">return</span> link;
+  <span class="t-type">Future</span>&lt;<span class="t-type">FakeLink</span>&gt; <span class="t-fn">openApp</span>(<span class="t-type">WidgetTester</span> <span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">final</span> <span class="t-var">link</span> = <span class="t-type">FakeLink</span>();
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pumpWidget</span>(<span class="t-type">MqttDashboardApp</span>(<span class="t-var">link</span>: <span class="t-var">link</span>));
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pumpAndSettle</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(<span class="t-var">milliseconds</span>: <span class="t-num">10</span>));
+    <span class="t-key">return</span> <span class="t-var">link</span>;
   }
 
   <span class="t-fn">test</span>(<span class="t-str">&#x27;解析感測資料：正確、缺少欄位、型別錯誤、不是 JSON&#x27;</span>, () {
-    <span class="t-key">final</span> reading = <span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;{&quot;celsius&quot;:28,&quot;humidity&quot;:65}&#x27;</span>);
-    <span class="t-fn">expect</span>(reading?.celsius, <span class="t-num">28.0</span>);
-    <span class="t-fn">expect</span>(reading?.humidity, <span class="t-num">65</span>);
-    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;{&quot;celsius&quot;:28}&#x27;</span>), isNull);
-    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;{&quot;celsius&quot;:&quot;熱&quot;,&quot;humidity&quot;:65}&#x27;</span>), isNull);
-    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;[1, 2]&#x27;</span>), isNull);
-    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;hello&#x27;</span>), isNull);
+    <span class="t-key">final</span> <span class="t-var">reading</span> = <span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;{&quot;celsius&quot;:28,&quot;humidity&quot;:65}&#x27;</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">reading</span>?.<span class="t-var">celsius</span>, <span class="t-num">28.0</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">reading</span>?.<span class="t-var">humidity</span>, <span class="t-num">65</span>);
+    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;{&quot;celsius&quot;:28}&#x27;</span>), <span class="t-var">isNull</span>);
+    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;{&quot;celsius&quot;:&quot;熱&quot;,&quot;humidity&quot;:65}&#x27;</span>), <span class="t-var">isNull</span>);
+    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;[1, 2]&#x27;</span>), <span class="t-var">isNull</span>);
+    <span class="t-fn">expect</span>(<span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-str">&#x27;hello&#x27;</span>), <span class="t-var">isNull</span>);
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;連線後訂閱主題，並顯示感測資料&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">final</span> link = <span class="t-key">await</span> <span class="t-fn">openApp</span>(tester);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;已連線&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(link.subscribed, [sensorTopic, fanStateTopic]);
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;連線後訂閱主題，並顯示感測資料&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">final</span> <span class="t-var">link</span> = <span class="t-key">await</span> <span class="t-fn">openApp</span>(<span class="t-var">tester</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;已連線&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">link</span>.<span class="t-var">subscribed</span>, [<span class="t-var">sensorTopic</span>, <span class="t-var">fanStateTopic</span>]);
 
-    link.<span class="t-fn">receive</span>(sensorTopic, <span class="t-str">&#x27;{&quot;celsius&quot;:28.5,&quot;humidity&quot;:65}&#x27;</span>);
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;28.5 °C，濕度 65 %&#x27;</span>), findsOneWidget);
+    <span class="t-var">link</span>.<span class="t-fn">receive</span>(<span class="t-var">sensorTopic</span>, <span class="t-str">&#x27;{&quot;celsius&quot;:28.5,&quot;humidity&quot;:65}&#x27;</span>);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;28.5 °C，濕度 65 %&#x27;</span>), <span class="t-var">findsOneWidget</span>);
 
-    link.<span class="t-fn">receive</span>(sensorTopic, <span class="t-str">&#x27;壞掉的資料&#x27;</span>);
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;收到格式不正確的感測資料&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;28.5 °C，濕度 65 %&#x27;</span>), findsOneWidget);
+    <span class="t-var">link</span>.<span class="t-fn">receive</span>(<span class="t-var">sensorTopic</span>, <span class="t-str">&#x27;壞掉的資料&#x27;</span>);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;收到格式不正確的感測資料&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;28.5 °C，濕度 65 %&#x27;</span>), <span class="t-var">findsOneWidget</span>);
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;送出指令後，等裝置回報才改變風扇狀態&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">final</span> link = <span class="t-key">await</span> <span class="t-fn">openApp</span>(tester);
-    link.<span class="t-fn">receive</span>(fanStateTopic, <span class="t-str">&#x27;OFF&#x27;</span>);
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;送出指令後，等裝置回報才改變風扇狀態&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">final</span> <span class="t-var">link</span> = <span class="t-key">await</span> <span class="t-fn">openApp</span>(<span class="t-var">tester</span>);
+    <span class="t-var">link</span>.<span class="t-fn">receive</span>(<span class="t-var">fanStateTopic</span>, <span class="t-str">&#x27;OFF&#x27;</span>);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
 
-    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>));
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
-    <span class="t-fn">expect</span>(link.published.single.topic, fanCommandTopic);
-    <span class="t-fn">expect</span>(link.published.single.text, <span class="t-str">&#x27;ON&#x27;</span>);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;已關閉&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;指令已送出，等待裝置回報&#x27;</span>), findsOneWidget);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">tap</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>));
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
+    <span class="t-fn">expect</span>(<span class="t-var">link</span>.<span class="t-var">published</span>.<span class="t-var">single</span>.<span class="t-var">topic</span>, <span class="t-var">fanCommandTopic</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">link</span>.<span class="t-var">published</span>.<span class="t-var">single</span>.<span class="t-var">text</span>, <span class="t-str">&#x27;ON&#x27;</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;已關閉&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;指令已送出，等待裝置回報&#x27;</span>), <span class="t-var">findsOneWidget</span>);
 
-    link.<span class="t-fn">receive</span>(fanStateTopic, <span class="t-str">&#x27;ON&#x27;</span>);
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;運轉中&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;裝置已完成指令&#x27;</span>), findsOneWidget);
+    <span class="t-var">link</span>.<span class="t-fn">receive</span>(<span class="t-var">fanStateTopic</span>, <span class="t-str">&#x27;ON&#x27;</span>);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;運轉中&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;裝置已完成指令&#x27;</span>), <span class="t-var">findsOneWidget</span>);
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;5 秒內沒有回報，就顯示提醒&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">await</span> <span class="t-fn">openApp</span>(tester);
-    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>));
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(seconds: <span class="t-num">5</span>));
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;5 秒內沒有回報，就顯示提醒&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">await</span> <span class="t-fn">openApp</span>(<span class="t-var">tester</span>);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">tap</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>));
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(<span class="t-var">seconds</span>: <span class="t-num">5</span>));
 
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;裝置沒有回應，請檢查裝置&#x27;</span>), findsOneWidget);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;裝置沒有回應，請檢查裝置&#x27;</span>), <span class="t-var">findsOneWidget</span>);
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;斷線後清除舊資料，並停用按鈕&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">final</span> link = <span class="t-key">await</span> <span class="t-fn">openApp</span>(tester);
-    link.<span class="t-fn">receive</span>(sensorTopic, <span class="t-str">&#x27;{&quot;celsius&quot;:28.5,&quot;humidity&quot;:65}&#x27;</span>);
-    link.<span class="t-fn">disconnect</span>();
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;斷線後清除舊資料，並停用按鈕&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">final</span> <span class="t-var">link</span> = <span class="t-key">await</span> <span class="t-fn">openApp</span>(<span class="t-var">tester</span>);
+    <span class="t-var">link</span>.<span class="t-fn">receive</span>(<span class="t-var">sensorTopic</span>, <span class="t-str">&#x27;{&quot;celsius&quot;:28.5,&quot;humidity&quot;:65}&#x27;</span>);
+    <span class="t-var">link</span>.<span class="t-fn">disconnect</span>();
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
 
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;未連線&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;等待資料&#x27;</span>), findsOneWidget);
-    <span class="t-key">final</span> button = tester.widget&lt;<span class="t-type">ElevatedButton</span>&gt;(
-      find.<span class="t-fn">widgetWithText</span>(<span class="t-type">ElevatedButton</span>, <span class="t-str">&#x27;開風扇&#x27;</span>),
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;未連線&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;等待資料&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-key">final</span> <span class="t-var">button</span> = <span class="t-var">tester</span>.<span class="t-var">widget</span>&lt;<span class="t-type">ElevatedButton</span>&gt;(
+      <span class="t-var">find</span>.<span class="t-fn">widgetWithText</span>(<span class="t-type">ElevatedButton</span>, <span class="t-str">&#x27;開風扇&#x27;</span>),
     );
-    <span class="t-fn">expect</span>(button.onPressed, isNull);
+    <span class="t-fn">expect</span>(<span class="t-var">button</span>.<span class="t-var">onPressed</span>, <span class="t-var">isNull</span>);
   });
 }</code></pre></figure>
-<pre class="term">$ flutter analyze
+<pre class="term" data-lang="shell"><span class="t-key">$</span> <span class="t-fn">flutter</span> <span class="t-var">analyze</span>
 No issues found!
-$ flutter test
+<span class="t-key">$</span> <span class="t-fn">flutter</span> <span class="t-var">test</span>
 All tests passed!</pre>
-<p><code>tester.pump(const Duration(seconds: 5))</code> 會直接推進測試時間，不需要真的等待 5 秒。</p>
+<p><code><span class="t-var">tester</span>.<span class="t-fn">pump</span>(<span class="t-key">const</span> <span class="t-type">Duration</span>(<span class="t-var">seconds</span>: <span class="t-num">5</span>))</code> 會直接推進測試時間，不需要真的等待 5 秒。</p>
 <div class="callout key"><p class="callout-title">兩種測試都需要</p>
-<p>使用 <code>FakeLink</code> 的測試可以快速檢查<strong>畫面和狀態</strong>，但不會檢查網址、網路、套件或中文編碼。所以還要按照第 8 節的步驟，用真實的 broker 測試一次。</p></div>
+<p>使用 <code><span class="t-type">FakeLink</span></code> 的測試可以快速檢查<strong>畫面和狀態</strong>，但不會檢查網址、網路、套件或中文編碼。所以還要按照第 8 節的步驟，用真實的 broker 測試一次。</p></div>
 <div class="callout try"><p class="callout-title">故意弄壞一次</p>
-<p>在 <code>_sendFanCommand</code> 的 <code>setState</code> 裡加上 <code>_fanState = command;</code>，讓畫面在送出指令後立刻更新。執行測試，看看哪一個會失敗。如果沒有這個測試，使用者可能看到什麼錯誤狀態？完成後記得改回來。</p></div>
+<p>在 <code><span class="t-var">_sendFanCommand</span></code> 的 <code><span class="t-var">setState</span></code> 裡加上 <code><span class="t-var">_fanState</span> = <span class="t-var">command</span>;</code>，讓畫面在送出指令後立刻更新。執行測試，看看哪一個會失敗。如果沒有這個測試，使用者可能看到什麼錯誤狀態？完成後記得改回來。</p></div>
 
 <h2 id="practice">10. 自己動手做</h2>
 <h3>練習 1：監看所有教室（萬用字元）</h3>
 <p>只訂閱一次，就能接收所有教室的感測資料，並在清單中顯示每間教室的最新溫度。</p>
 <ul>
-  <li>用 MQTTX 分別發布資料到 <code>p306/sensor</code> 和 <code>p308/sensor</code>，畫面應該顯示兩間教室。</li>
+  <li>用 MQTTX 分別發布資料到 <code><span class="t-str">p306/sensor</span></code> 和 <code><span class="t-str">p308/sensor</span></code>，畫面應該顯示兩間教室。</li>
   <li>再次發布 P306 的資料時，要更新原來那一列，不能再增加一列。</li>
   <li>格式不正確的資料不能加入清單。</li>
 </ul>
@@ -1385,63 +1427,63 @@ All tests passed!</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;../sensor_reading.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(home: <span class="t-type">AllRoomsPage</span>(link: <span class="t-type">MqttClientLink</span>())));
+  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">AllRoomsPage</span>(<span class="t-var">link</span>: <span class="t-type">MqttClientLink</span>())));
 }
 
 <span class="t-key">class</span> <span class="t-type">AllRoomsPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">AllRoomsPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">AllRoomsPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">AllRoomsPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_AllRoomsPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">AllRoomsPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_AllRoomsPageState</span>();
 }
 
-<span class="t-key">class</span> _AllRoomsPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">AllRoomsPage</span>&gt; {
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; _messageSub;
-  <span class="t-key">final</span> <span class="t-type">Map</span>&lt;<span class="t-type">String</span>, <span class="t-type">SensorReading</span>&gt; _readings = {};
+<span class="t-key">class</span> <span class="t-type">_AllRoomsPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">AllRoomsPage</span>&gt; {
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">TextMessage</span>&gt; <span class="t-var">_messageSub</span>;
+  <span class="t-key">final</span> <span class="t-type">Map</span>&lt;<span class="t-type">String</span>, <span class="t-type">SensorReading</span>&gt; <span class="t-var">_readings</span> = {};
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">initState</span>() {
     <span class="t-key">super</span>.<span class="t-fn">initState</span>();
-    _messageSub = widget.link.messages.<span class="t-fn">listen</span>((message) {
-      <span class="t-key">final</span> reading = <span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(message.text);
-      <span class="t-key">if</span> (reading == <span class="t-key">null</span>) <span class="t-key">return</span>;
+    <span class="t-var">_messageSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">messages</span>.<span class="t-fn">listen</span>((<span class="t-var">message</span>) {
+      <span class="t-key">final</span> <span class="t-var">reading</span> = <span class="t-type">SensorReading</span>.<span class="t-fn">tryParse</span>(<span class="t-var">message</span>.<span class="t-var">text</span>);
+      <span class="t-key">if</span> (<span class="t-var">reading</span> == <span class="t-key">null</span>) <span class="t-key">return</span>;
       <span class="t-com">// flutter-lab/小組代號/教室/sensor：教室是倒數第二段</span>
-      <span class="t-key">final</span> parts = message.topic.<span class="t-fn">split</span>(<span class="t-str">&#x27;/&#x27;</span>);
-      <span class="t-key">final</span> room = parts[parts.length - <span class="t-num">2</span>];
+      <span class="t-key">final</span> <span class="t-var">parts</span> = <span class="t-var">message</span>.<span class="t-var">topic</span>.<span class="t-fn">split</span>(<span class="t-str">&#x27;/&#x27;</span>);
+      <span class="t-key">final</span> <span class="t-var">room</span> = <span class="t-var">parts</span>[<span class="t-var">parts</span>.<span class="t-var">length</span> - <span class="t-num">2</span>];
       <span class="t-fn">setState</span>(() {
-        _readings[room] = reading;
+        <span class="t-var">_readings</span>[<span class="t-var">room</span>] = <span class="t-var">reading</span>;
       });
     });
     <span class="t-fn">_start</span>();
   }
 
   <span class="t-type">Future</span>&lt;<span class="t-key">void</span>&gt; <span class="t-fn">_start</span>() <span class="t-key">async</span> {
-    <span class="t-key">if</span> (<span class="t-key">await</span> widget.link.<span class="t-fn">connect</span>()) {
-      widget.link.<span class="t-fn">subscribe</span>(<span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/+/sensor&#x27;</span>);
+    <span class="t-key">if</span> (<span class="t-key">await</span> <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">connect</span>()) {
+      <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">subscribe</span>(<span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/+/sensor&#x27;</span>);
     }
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">dispose</span>() {
-    _messageSub.<span class="t-fn">cancel</span>();
-    widget.link.<span class="t-fn">close</span>();
+    <span class="t-var">_messageSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">super</span>.<span class="t-fn">dispose</span>();
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;所有教室&#x27;</span>)),
-      body: _readings.isEmpty
-          ? <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;等待資料&#x27;</span>))
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;所有教室&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-var">_readings</span>.<span class="t-var">isEmpty</span>
+          ? <span class="t-key">const</span> <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;等待資料&#x27;</span>))
           : <span class="t-type">ListView</span>(
-              children: [
-                <span class="t-key">for</span> (<span class="t-key">final</span> entry <span class="t-key">in</span> _readings.entries)
+              <span class="t-var">children</span>: [
+                <span class="t-key">for</span> (<span class="t-key">final</span> <span class="t-var">entry</span> <span class="t-key">in</span> <span class="t-var">_readings</span>.<span class="t-var">entries</span>)
                   <span class="t-type">ListTile</span>(
-                    title: <span class="t-type">Text</span>(entry.key),
-                    trailing: <span class="t-type">Text</span>(
+                    <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">entry</span>.<span class="t-var">key</span>),
+                    <span class="t-var">trailing</span>: <span class="t-type">Text</span>(
                       <span class="t-str">&#x27;<span class="t-int">${entry.value.celsius.toStringAsFixed(1)}</span> °C&#x27;</span>,
                     ),
                   ),
@@ -1453,12 +1495,12 @@ All tests passed!</pre>
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-mqtt-client/p1.png" alt="APP 畫面：收到兩間教室的資料" width="720" height="960" loading="lazy"><figcaption>收到兩間教室的資料</figcaption></figure>
 </div>
-<p><code>Map</code> 用教室當鍵，所以同一間教室只會保留最新資料。要確認教室名稱，就從收到的 topic 取出倒數第二段。</p>
+<p><code><span class="t-type">Map</span></code> 用教室當鍵，所以同一間教室只會保留最新資料。要確認教室名稱，就從收到的 topic 取出倒數第二段。</p>
 </details>
 
 <h3>練習 2：電燈亮度（減少訊息數量）</h3>
-<p>用滑桿設定 0 到 100 的亮度，並用 JSON 傳送到 <code>p306/light/set</code>。拖動時只更新畫面，<strong>放開滑桿後才送出一則訊息</strong>。</p>
-<ul><li>用 MQTTX 檢查：拖動一次，只會收到一則訊息，例如 <code>{"brightness":80}</code>。</li></ul>
+<p>用滑桿設定 0 到 100 的亮度，並用 JSON 傳送到 <code><span class="t-str">p306/light/set</span></code>。拖動時只更新畫面，<strong>放開滑桿後才送出一則訊息</strong>。</p>
+<ul><li>用 MQTTX 檢查：拖動一次，只會收到一則訊息，例如 <code>{<span class="t-var">&quot;brightness&quot;</span>:<span class="t-num">80</span>}</code>。</li></ul>
 <details class="solution"><summary>看參考解答</summary>
 <figure class="code"><figcaption><span class="file">p2_brightness.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;dart:async&#x27;</span>;
 <span class="t-key">import</span> <span class="t-str">&#x27;dart:convert&#x27;</span>;
@@ -1469,62 +1511,62 @@ All tests passed!</pre>
 <span class="t-key">import</span> <span class="t-str">&#x27;../mqtt_link.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(home: <span class="t-type">BrightnessPage</span>(link: <span class="t-type">MqttClientLink</span>())));
+  <span class="t-fn">runApp</span>(<span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">BrightnessPage</span>(<span class="t-var">link</span>: <span class="t-type">MqttClientLink</span>())));
 }
 
-<span class="t-key">const</span> lightCommandTopic = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/light/set&#x27;</span>;
+<span class="t-key">const</span> <span class="t-var">lightCommandTopic</span> = <span class="t-str">&#x27;<span class="t-int">$baseTopic</span>/p306/light/set&#x27;</span>;
 
 <span class="t-key">class</span> <span class="t-type">BrightnessPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">BrightnessPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.link});
+  <span class="t-key">const</span> <span class="t-type">BrightnessPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">link</span>});
 
-  <span class="t-key">final</span> <span class="t-type">MqttLink</span> link;
+  <span class="t-key">final</span> <span class="t-type">MqttLink</span> <span class="t-var">link</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">BrightnessPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_BrightnessPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">BrightnessPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_BrightnessPageState</span>();
 }
 
-<span class="t-key">class</span> _BrightnessPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">BrightnessPage</span>&gt; {
-  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; _statusSub;
-  <span class="t-type">LinkStatus</span> _status = <span class="t-type">LinkStatus</span>.disconnected;
-  <span class="t-type">double</span> _brightness = <span class="t-num">50</span>;
+<span class="t-key">class</span> <span class="t-type">_BrightnessPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">BrightnessPage</span>&gt; {
+  <span class="t-key">late</span> <span class="t-key">final</span> <span class="t-type">StreamSubscription</span>&lt;<span class="t-type">LinkStatus</span>&gt; <span class="t-var">_statusSub</span>;
+  <span class="t-type">LinkStatus</span> <span class="t-var">_status</span> = <span class="t-type">LinkStatus</span>.<span class="t-var">disconnected</span>;
+  <span class="t-type">double</span> <span class="t-var">_brightness</span> = <span class="t-num">50</span>;
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">initState</span>() {
     <span class="t-key">super</span>.<span class="t-fn">initState</span>();
-    _statusSub = widget.link.statusChanges.<span class="t-fn">listen</span>((status) {
-      <span class="t-fn">setState</span>(() =&gt; _status = status);
+    <span class="t-var">_statusSub</span> = <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-var">statusChanges</span>.<span class="t-fn">listen</span>((<span class="t-var">status</span>) {
+      <span class="t-fn">setState</span>(() =&gt; <span class="t-var">_status</span> = <span class="t-var">status</span>);
     });
-    widget.link.<span class="t-fn">connect</span>();
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">connect</span>();
   }
 
-  @override
+  <span class="t-key">@override</span>
   <span class="t-key">void</span> <span class="t-fn">dispose</span>() {
-    _statusSub.<span class="t-fn">cancel</span>();
-    widget.link.<span class="t-fn">close</span>();
+    <span class="t-var">_statusSub</span>.<span class="t-fn">cancel</span>();
+    <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">close</span>();
     <span class="t-key">super</span>.<span class="t-fn">dispose</span>();
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
-    <span class="t-key">final</span> isConnected = _status == <span class="t-type">LinkStatus</span>.connected;
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
+    <span class="t-key">final</span> <span class="t-var">isConnected</span> = <span class="t-var">_status</span> == <span class="t-type">LinkStatus</span>.<span class="t-var">connected</span>;
 
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-type">Text</span>(<span class="t-str">&#x27;電燈亮度（<span class="t-int">${_status.label}</span>）&#x27;</span>)),
-      body: <span class="t-type">Column</span>(
-        mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.center,
-        children: [
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;電燈亮度（<span class="t-int">${_status.label}</span>）&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-type">Column</span>(
+        <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">center</span>,
+        <span class="t-var">children</span>: [
           <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">${_brightness.round()}</span> %&#x27;</span>),
           <span class="t-type">Slider</span>(
-            max: <span class="t-num">100</span>,
-            divisions: <span class="t-num">10</span>,
-            value: _brightness,
-            onChanged: isConnected
-                ? (value) =&gt; <span class="t-fn">setState</span>(() =&gt; _brightness = value)
+            <span class="t-var">max</span>: <span class="t-num">100</span>,
+            <span class="t-var">divisions</span>: <span class="t-num">10</span>,
+            <span class="t-var">value</span>: <span class="t-var">_brightness</span>,
+            <span class="t-var">onChanged</span>: <span class="t-var">isConnected</span>
+                ? (<span class="t-var">value</span>) =&gt; <span class="t-fn">setState</span>(() =&gt; <span class="t-var">_brightness</span> = <span class="t-var">value</span>)
                 : <span class="t-key">null</span>,
             <span class="t-com">// 放開滑桿時才送出一則訊息</span>
-            onChangeEnd: (value) =&gt; widget.link.<span class="t-fn">publish</span>(
-              lightCommandTopic,
-              <span class="t-fn">jsonEncode</span>({<span class="t-str">&#x27;brightness&#x27;</span>: value.<span class="t-fn">round</span>()}),
+            <span class="t-var">onChangeEnd</span>: (<span class="t-var">value</span>) =&gt; <span class="t-var">widget</span>.<span class="t-var">link</span>.<span class="t-fn">publish</span>(
+              <span class="t-var">lightCommandTopic</span>,
+              <span class="t-fn">jsonEncode</span>({<span class="t-str">&#x27;brightness&#x27;</span>: <span class="t-var">value</span>.<span class="t-fn">round</span>()}),
             ),
           ),
         ],
@@ -1535,17 +1577,17 @@ All tests passed!</pre>
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-mqtt-client/p2.png" alt="APP 畫面：放開滑桿後，才送出亮度 80" width="720" height="960" loading="lazy"><figcaption>放開滑桿後，才送出亮度 80</figcaption></figure>
 </div>
-<p><code>onChanged</code> 在拖動時更新畫面，<code>onChangeEnd</code> 在放開時送出訊息。這裡的百分比是使用者想要的亮度，不是裝置回報的亮度。如果需要重新連線，請重新執行這個簡化範例。</p>
+<p><code><span class="t-var">onChanged</span></code> 在拖動時更新畫面，<code><span class="t-var">onChangeEnd</span></code> 在放開時送出訊息。這裡的百分比是使用者想要的亮度，不是裝置回報的亮度。如果需要重新連線，請重新執行這個簡化範例。</p>
 </details>
 
 <h3>練習 3：檢查感測資料的範圍</h3>
-<p>修改 <code>SensorReading.tryParse</code>，只接受 -20 到 60 °C，以及 0 到 100 % 的資料，兩端都包含在內。</p>
+<p>修改 <code><span class="t-type">SensorReading</span>.<span class="t-var">tryParse</span></code>，只接受 -20 到 60 °C，以及 0 到 100 % 的資料，兩端都包含在內。</p>
 <ul>
   <li>至少測試 -20、60、60.1 °C，以及 0、100、101 % 濕度。</li>
   <li>先寫測試並確認它會失敗，再修改程式，讓所有測試通過。</li>
 </ul>
 <details class="solution"><summary>看提示</summary>
-<p>在取出數值後、建立 <code>SensorReading</code> 前檢查範圍。溫度或濕度只要有一項超出範圍，就回傳 <code>null</code>。請檢查<strong>四捨五入前</strong>的濕度，否則 100.4 會先變成 100 而通過檢查。</p></details>
+<p>在取出數值後、建立 <code><span class="t-type">SensorReading</span></code> 前檢查範圍。溫度或濕度只要有一項超出範圍，就回傳 <code><span class="t-key">null</span></code>。請檢查<strong>四捨五入前</strong>的濕度，否則 100.4 會先變成 100 而通過檢查。</p></details>
 
 <h3>挑戰：讓控制面板更可靠</h3>
 <ul>
@@ -1564,32 +1606,32 @@ All tests passed!</pre>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>看到的狀況</th><th>可能原因</th><th>怎麼檢查或修正</th></tr>
 <tr><td>一直無法連線</td><td>網址、連接埠或路徑錯誤，或網路封鎖連線</td><td>用相同設定測試 MQTTX，再換另一個網路試試</td></tr>
-<tr><td>已連線但收不到</td><td>Topic、大小寫或小組代號不同，或沒有訂閱</td><td>在 MQTTX 訂閱 <code>flutter-lab/小組代號/#</code>，比對完整的 topic</td></tr>
-<tr><td>英文正常，中文空白</td><td>使用了 <code>addString</code></td><td>改用 <code>addUTF8String</code></td></tr>
+<tr><td>已連線但收不到</td><td>Topic、大小寫或小組代號不同，或沒有訂閱</td><td>在 MQTTX 訂閱 <code><span class="t-str">flutter-lab/小組代號/#</span></code>，比對完整的 topic</td></tr>
+<tr><td>英文正常，中文空白</td><td>使用了 <code><span class="t-var">addString</span></code></td><td>改用 <code><span class="t-var">addUTF8String</span></code></td></tr>
 <tr><td>重新連線後收不到</td><td>使用新的 client，卻沒有重新訂閱</td><td>每次連線成功後都要訂閱</td></tr>
 <tr><td>兩個程式輪流斷線</td><td>兩個程式使用相同的 client ID</td><td>讓每個連線使用不同的 ID</td></tr>
 <tr><td>自己的訊息顯示兩次</td><td>送出時加入一次，收到時又加入一次</td><td>只在收到訊息時加入清單</td></tr>
-<tr><td>頁面關閉後出現錯誤</td><td>沒有在 <code>dispose()</code> 停止監聽或計時器</td><td>取消所有 <code>StreamSubscription</code> 和 <code>Timer</code></td></tr>
-<tr><td>找不到 dart:io</td><td>網頁版匯入了 <code>mqtt_server_client.dart</code></td><td>使用條件式匯入，讓瀏覽器使用 <code>MqttBrowserClient</code></td></tr>
+<tr><td>頁面關閉後出現錯誤</td><td>沒有在 <code><span class="t-fn">dispose</span>()</code> 停止監聽或計時器</td><td>取消所有 <code><span class="t-type">StreamSubscription</span></code> 和 <code><span class="t-type">Timer</span></code></td></tr>
+<tr><td>找不到 dart:io</td><td>網頁版匯入了 <code><span class="t-str">mqtt_server_client.dart</span></code></td><td>使用條件式匯入，讓瀏覽器使用 <code><span class="t-type">MqttBrowserClient</span></code></td></tr>
 </table></div>
 
 <h2 id="check">12. 自我檢查</h2>
 <details><summary>1. APP 發布訊息時，需要知道裝置的 IP 位址嗎？</summary>
 <p>不需要。APP 只要連線到 broker，並發布到約定的 topic。broker 會把訊息送給符合的訂閱者。</p></details>
-<details><summary>2. <code>lab/+/sensor</code> 會收到 <code>lab/a/b/sensor</code> 嗎？</summary>
-<p>不會。<code>+</code> 只代表一層，但中間的 <code>a/b</code> 有兩層。</p></details>
-<details><summary>3. QoS 1 的訊息可能重複，為什麼 <code>ON</code> 和 <code>OFF</code> 比較適合？</summary>
-<p>收到兩次相同的 <code>ON</code> 或 <code>OFF</code>，結果不會改變。收到兩次「切換」，則會回到原來的狀態。</p></details>
-<details><summary>4. <code>publish()</code> 回傳 <code>true</code>，為什麼還不能顯示「風扇運轉中」？</summary>
-<p>這只代表訊息已交給 client，不代表 broker 或裝置已收到，也不代表裝置已完成指令。要等裝置從 <code>fan/state</code> 回報。</p></details>
+<details><summary>2. <code><span class="t-str">lab/+/sensor</span></code> 會收到 <code><span class="t-str">lab/a/b/sensor</span></code> 嗎？</summary>
+<p>不會。<code><span class="t-key">+</span></code> 只代表一層，但中間的 <code><span class="t-str">a/b</span></code> 有兩層。</p></details>
+<details><summary>3. QoS 1 的訊息可能重複，為什麼 <code><span class="t-str">ON</span></code> 和 <code><span class="t-str">OFF</span></code> 比較適合？</summary>
+<p>收到兩次相同的 <code><span class="t-str">ON</span></code> 或 <code><span class="t-str">OFF</span></code>，結果不會改變。收到兩次「切換」，則會回到原來的狀態。</p></details>
+<details><summary>4. <code><span class="t-fn">publish</span>()</code> 回傳 <code><span class="t-key">true</span></code>，為什麼還不能顯示「風扇運轉中」？</summary>
+<p>這只代表訊息已交給 client，不代表 broker 或裝置已收到，也不代表裝置已完成指令。要等裝置從 <code><span class="t-str">fan/state</span></code> 回報。</p></details>
 <details><summary>5. 測試都通過了，為什麼還要連接真實的 broker？</summary>
-<p><code>FakeLink</code> 不會使用網路或 <code>mqtt_client</code> 套件，所以無法發現網址、連線和中文編碼等問題。</p></details>
+<p><code><span class="t-type">FakeLink</span></code> 不會使用網路或 <code><span class="t-var">mqtt_client</span></code> 套件，所以無法發現網址、連線和中文編碼等問題。</p></details>
 
 <h2 id="more">13. 重點整理與延伸閱讀</h2>
 <ul>
   <li>APP 和裝置透過 broker 與 topic 交換訊息，不需要直接連線。</li>
   <li>順序是監聽 → 連線 → 訂閱。每次使用新的 client 連線後，都要重新訂閱。</li>
-  <li>傳送中文時使用 <code>addUTF8String</code>，解析收到的資料前要先檢查。</li>
+  <li>傳送中文時使用 <code><span class="t-var">addUTF8String</span></code>，解析收到的資料前要先檢查。</li>
   <li>把指令和狀態分開，等裝置回報後再更新畫面。</li>
   <li>公開 broker 只適合測試，不要傳送敏感資料或控制真正的設備。</li>
 </ul>

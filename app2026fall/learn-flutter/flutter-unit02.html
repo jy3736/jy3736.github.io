@@ -11,8 +11,8 @@
   --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
   --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
   --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
-  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#6a737d;--t-str:#0a7a3e;--t-int:#b35900;
-  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#5f6873;--t-str:#0a7a3e;--t-int:#a35100;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;--t-var:#24476b;
   --term-bg:#1e2227;--term-text:#e6e6e6;
   --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
 }
@@ -22,7 +22,7 @@
   --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
   --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
   --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
-  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0;--term-bg:#0f1113;
 }}
 :root[data-theme="dark"]{
   --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
@@ -30,7 +30,7 @@
   --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
   --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
   --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
-  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--term-bg:#0f1113;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0;--term-bg:#0f1113;
 }
 *{box-sizing:border-box}
 :root{--fs:1}
@@ -107,13 +107,15 @@ figure.code figcaption{display:flex;justify-content:space-between;align-items:ce
 button.copy{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:.1rem .7rem;cursor:pointer;font-size:.85rem}
 figure.code pre,.output pre,pre.term{margin:0;padding:.9rem 1rem;overflow-x:auto;font:calc(14.5px * var(--fs))/1.65 var(--mono);color:var(--code-text);tab-size:2}
 .t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-int{color:var(--t-int);font-weight:600}
-.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}
+.t-num{color:var(--t-num)}.t-key{color:var(--t-key);font-weight:600}.t-type{color:var(--t-type)}.t-fn{color:var(--t-fn)}.t-var{color:var(--t-var)}
 .output{margin:.6rem 0 1rem;border-radius:var(--radius);overflow:hidden;background:var(--term-bg)}
 .output-label{font-size:.8rem;color:#9aa4b2;padding:.35rem 1rem 0}
 .output pre{color:var(--term-text)}
 .output.is-error pre{color:#ffb4ae}
 pre.term{background:var(--term-bg);color:var(--term-text);border-radius:var(--radius);margin:1rem 0}
-pre.term .t-com{color:#8b949e}
+/* Terminal blocks are dark in both themes, so they always use the dark token colors. */
+pre.term{--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;--t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0}
+pre.term,.output{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 details{margin:.8rem 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
 details>summary{cursor:pointer;padding:.6rem 1rem;font-weight:600;list-style:none;color:var(--accent)}
 details>summary::-webkit-details-marker{display:none}
@@ -243,12 +245,12 @@ html:has(.deck-expanded){overflow:hidden}
 
 <h3>這個單元你會學到（學會了就打勾，會自動記在這台電腦的瀏覽器裡）</h3>
 <ul class="goals">
-  <li><input type="checkbox" id="g1"><label for="g1">看著畫面畫出 widget tree，並分辨 <code>child</code> 與 <code>children</code></label></li>
-  <li><input type="checkbox" id="g2"><label for="g2">說出 <code>runApp</code>、<code>MaterialApp</code>、<code>Scaffold</code> 各自負責什麼</label></li>
-  <li><input type="checkbox" id="g3"><label for="g3">用 <code>Text</code>、<code>Icon</code>、<code>Container</code> 顯示內容並設定外觀</label></li>
-  <li><input type="checkbox" id="g4"><label for="g4">用 <code>Row</code>、<code>Column</code>、<code>Expanded</code> 排版，並修好文字超出畫面的問題</label></li>
-  <li><input type="checkbox" id="g5"><label for="g5">把重複的畫面寫成自己的 <code>StatelessWidget</code>，用參數傳入資料</label></li>
-  <li><input type="checkbox" id="g6"><label for="g6">用 <code>StatefulWidget</code> 與 <code>setState</code> 完成「事件 → 狀態 → 畫面更新」</label></li>
+  <li><input type="checkbox" id="g1"><label for="g1">看著畫面畫出 widget tree，並分辨 <code><span class="t-var">child</span></code> 與 <code><span class="t-var">children</span></code></label></li>
+  <li><input type="checkbox" id="g2"><label for="g2">說出 <code><span class="t-var">runApp</span></code>、<code><span class="t-type">MaterialApp</span></code>、<code><span class="t-type">Scaffold</span></code> 各自負責什麼</label></li>
+  <li><input type="checkbox" id="g3"><label for="g3">用 <code><span class="t-type">Text</span></code>、<code><span class="t-type">Icon</span></code>、<code><span class="t-type">Container</span></code> 顯示內容並設定外觀</label></li>
+  <li><input type="checkbox" id="g4"><label for="g4">用 <code><span class="t-type">Row</span></code>、<code><span class="t-type">Column</span></code>、<code><span class="t-type">Expanded</span></code> 排版，並修好文字超出畫面的問題</label></li>
+  <li><input type="checkbox" id="g5"><label for="g5">把重複的畫面寫成自己的 <code><span class="t-type">StatelessWidget</span></code>，用參數傳入資料</label></li>
+  <li><input type="checkbox" id="g6"><label for="g6">用 <code><span class="t-type">StatefulWidget</span></code> 與 <code><span class="t-var">setState</span></code> 完成「事件 → 狀態 → 畫面更新」</label></li>
   <li><input type="checkbox" id="g7"><label for="g7">執行 widget test，確認畫面和互動都正確</label></li>
 </ul>
 
@@ -259,7 +261,15 @@ html:has(.deck-expanded){overflow:hidden}
 <!-- infographic-2026-11-29:start -->
 <figure class="deck" data-slide="tree" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="畫面是一棵 Widget Tree">
   <img src="figures/flutter-unit02-infographics/tree.png" alt="畫面是一棵 Widget Tree" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="從 APP 到頁面骨架">
+  <img src="figures/flutter-unit02-infographics/scaffold.png" alt="從 APP 到頁面骨架" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="橫排、直排與剩餘空間">
+  <img src="figures/flutter-unit02-infographics/layout.png" alt="橫排、直排與剩餘空間" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="按鈕怎麼更新畫面">
+  <img src="figures/flutter-unit02-infographics/state.png" alt="按鈕怎麼更新畫面" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="資料往下，事件往上">
+  <img src="figures/flutter-unit02-infographics/dashboard.png" alt="資料往下，事件往上" width="1671" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">1 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div><div data-note="1" hidden><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div><div data-note="2" hidden><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div><div data-note="3" hidden><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div><div data-note="4" hidden><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <p>文字和圖示是 widget，置中、留白、排成一列這些看不見的排版設定，<strong>也是 widget</strong>。把小 widget 放進大 widget 裡，就組成一棵<strong>widget tree</strong>（元件樹）。這種做法叫做<strong>組合</strong>（composition）。</p>
 <svg class="diagram" viewBox="0 0 640 330" width="640" role="img" aria-label="widget tree：MaterialApp 包含 Scaffold，Scaffold 包含 AppBar 與 Center，兩者各包含一個 Text">
@@ -282,9 +292,9 @@ html:has(.deck-expanded){overflow:hidden}
 <p>這就是第 3 節第一個範例的 widget tree。上層是<strong>父 widget</strong>，下層是<strong>子 widget</strong>。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>參數</th><th>可以放幾個</th><th>例子</th></tr>
-<tr><td><code>child</code></td><td>一個 widget</td><td><code>Center(child: Text('你好'))</code></td></tr>
-<tr><td><code>children</code></td><td>一個清單，裡面可以有很多個 widget</td><td><code>Column(children: [Text('A'), Text('B')])</code></td></tr>
-<tr><td>有名稱的位置</td><td>每個位置放指定的 widget</td><td><code>Scaffold(appBar: ..., body: ...)</code></td></tr>
+<tr><td><code><span class="t-var">child</span></code></td><td>一個 widget</td><td><code><span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;你好&#x27;</span>))</code></td></tr>
+<tr><td><code><span class="t-var">children</span></code></td><td>一個清單，裡面可以有很多個 widget</td><td><code><span class="t-type">Column</span>(<span class="t-var">children</span>: [<span class="t-type">Text</span>(<span class="t-str">&#x27;A&#x27;</span>), <span class="t-type">Text</span>(<span class="t-str">&#x27;B&#x27;</span>)])</code></td></tr>
+<tr><td>有名稱的位置</td><td>每個位置放指定的 widget</td><td><code><span class="t-type">Scaffold</span>(<span class="t-var">appBar</span>: ..., <span class="t-var">body</span>: ...)</code></td></tr>
 </table></div>
 <div class="callout key"><p class="callout-title">寫畫面之前，先問四個問題</p>
 <p>① 要顯示什麼<strong>資料</strong>？② 哪些資料會<strong>改變</strong>？③ 使用者會做什麼<strong>動作</strong>？④ 畫面可以拆成哪些 <strong>widget</strong>？後面每一節都會照這個順序思考。</p></div>
@@ -295,28 +305,36 @@ html:has(.deck-expanded){overflow:hidden}
 <tr><td>DartPad</td><td>開啟 <a href="https://dartpad.dev" target="_blank" rel="noopener">dartpad.dev</a>，貼上整個範例後按 Run</td><td>快速試第 3 到 8 節的範例，不用安裝</td></tr>
 <tr><td>自己的電腦</td><td>解壓縮範例專案，用 VS Code 打開資料夾，在終端機執行下面的指令</td><td>完整開發，以及第 9 節的測試</td></tr>
 </table></div>
-<pre class="term">flutter pub get
-flutter run -d chrome                              <span class="t-com"># 執行 lib/main.dart（教室環境看板）</span>
-flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 指定要執行的範例</span></pre>
+<pre class="term" data-lang="shell"><span class="t-fn">flutter</span> <span class="t-var">pub</span> <span class="t-var">get</span>
+<span class="t-fn">flutter</span> <span class="t-var">run</span> <span class="t-key">-d</span> <span class="t-var">chrome</span>                              <span class="t-com"># 執行 lib/main.dart（教室環境看板）</span>
+<span class="t-fn">flutter</span> <span class="t-var">run</span> <span class="t-key">-d</span> <span class="t-var">chrome</span> <span class="t-key">-t</span> <span class="t-var">lib/s03a_scaffold.dart</span>    <span class="t-com"># 用 -t 指定要執行的範例</span></pre>
 <p>程式執行時，改完程式並存檔，再到終端機按 <kbd>r</kbd>，就能用 <strong>hot reload</strong> 更新畫面。hot reload 會保留目前的狀態；想從頭開始，就按 <kbd>R</kbd> 做 hot restart。</p>
 <p>每個範例都照同一個節奏練習：</p>
 <div class="flow"><span>執行</span><b>→</b><span>觀察畫面</span><b>→</b><span>改一個地方</span><b>→</b><span>說明為什麼會變</span></div>
 <div class="callout warn"><p class="callout-title">官方範例的 import 和這裡不一樣？</p>
-<p>新版官方文件介紹了獨立的 <code>material_ui</code> 套件，所以你可能會看到 <code>package:material_ui/material_ui.dart</code>。本單元的範例以 Flutter 3.35 測試，使用 SDK 內建的 <code>package:flutter/material.dart</code>。官方文件的 DartPad 範例也使用這個寫法。<strong>同一個專案先固定用一種</strong>，不要混用。</p></div>
+<p>新版官方文件介紹了獨立的 <code><span class="t-var">material_ui</span></code> 套件，所以你可能會看到 <code><span class="t-str">package:material_ui/material_ui.dart</span></code>。本單元的範例以 Flutter 3.35 測試，使用 SDK 內建的 <code><span class="t-str">package:flutter/material.dart</span></code>。官方文件的 DartPad 範例也使用這個寫法。<strong>同一個專案先固定用一種</strong>，不要混用。</p></div>
 
 <h2 id="scaffold">3. 畫面骨架：MaterialApp 與 Scaffold</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="scaffold" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="從 APP 到頁面骨架">
+<figure class="deck" data-slide="scaffold" data-initial-index="1" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="畫面是一棵 Widget Tree">
+  <img src="figures/flutter-unit02-infographics/tree.png" alt="畫面是一棵 Widget Tree" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="從 APP 到頁面骨架">
   <img src="figures/flutter-unit02-infographics/scaffold.png" alt="從 APP 到頁面骨架" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="橫排、直排與剩餘空間">
+  <img src="figures/flutter-unit02-infographics/layout.png" alt="橫排、直排與剩餘空間" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="按鈕怎麼更新畫面">
+  <img src="figures/flutter-unit02-infographics/state.png" alt="按鈕怎麼更新畫面" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="資料往下，事件往上">
+  <img src="figures/flutter-unit02-infographics/dashboard.png" alt="資料往下，事件往上" width="1671" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">2 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div><div data-note="1"><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div><div data-note="2" hidden><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div><div data-note="3" hidden><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div><div data-note="4" hidden><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
-<p><strong>目標</strong>：打開 APP 後，看到標題列和一行文字。資料固定不變，也還沒有互動，所以用 <code>StatelessWidget</code> 就夠了。</p>
+<p><strong>目標</strong>：打開 APP 後，看到標題列和一行文字。資料固定不變，也還沒有互動，所以用 <code><span class="t-type">StatelessWidget</span></code> 就夠了。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>名稱</th><th>負責的事</th></tr>
-<tr><td><code>runApp()</code></td><td>把你給的 widget 變成整棵樹的根，並顯示在螢幕上</td></tr>
-<tr><td><code>MaterialApp</code></td><td>APP 的外殼，提供 Material 主題等整體設定</td></tr>
-<tr><td><code>Scaffold</code></td><td>一頁畫面的骨架，提供標題列、內容區、浮動按鈕等位置</td></tr>
-<tr><td><code>build()</code></td><td>回傳 widget，描述畫面的樣子；Flutter 需要時會再次呼叫它</td></tr>
+<tr><td><code><span class="t-fn">runApp</span>()</code></td><td>把你給的 widget 變成整棵樹的根，並顯示在螢幕上</td></tr>
+<tr><td><code><span class="t-type">MaterialApp</span></code></td><td>APP 的外殼，提供 Material 主題等整體設定</td></tr>
+<tr><td><code><span class="t-type">Scaffold</span></code></td><td>一頁畫面的骨架，提供標題列、內容區、浮動按鈕等位置</td></tr>
+<tr><td><code><span class="t-fn">build</span>()</code></td><td>回傳 widget，描述畫面的樣子；Flutter 需要時會再次呼叫它</td></tr>
 </table></div>
 
 <h3>基本範例</h3>
@@ -327,14 +345,14 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;我的第一個畫面&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;你好，Flutter！&#x27;</span>)),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;我的第一個畫面&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;你好，Flutter！&#x27;</span>)),
       ),
     );
   }
@@ -343,13 +361,13 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/s03a.png" alt="APP 畫面：標題列在上方，文字在內容區正中央" width="720" height="960" loading="lazy"><figcaption>標題列在上方，文字在內容區正中央</figcaption></figure>
 </div>
 <ul>
-  <li><code>home</code> 是 APP 打開後的第一個畫面。</li>
-  <li><code>super.key</code> 把選填的 <code>key</code> 交給父類別，Flutter 可以用它辨認 widget。現在先照著寫就好。</li>
-  <li><code>const</code> 表示內容在編譯時就已經確定。編輯器建議加上時就加；內容要等執行時才知道，就不能加。</li>
+  <li><code><span class="t-var">home</span></code> 是 APP 打開後的第一個畫面。</li>
+  <li><code><span class="t-key">super</span>.<span class="t-var">key</span></code> 把選填的 <code><span class="t-var">key</span></code> 交給父類別，Flutter 可以用它辨認 widget。現在先照著寫就好。</li>
+  <li><code><span class="t-key">const</span></code> 表示內容在編譯時就已經確定。編輯器建議加上時就加；內容要等執行時才知道，就不能加。</li>
 </ul>
 
 <h3>延伸練習</h3>
-<p>加上 <code>theme</code>，並設定標題列的 <code>backgroundColor</code>。先猜猜看：只有標題列會變色，還是整頁的底色也會變？</p>
+<p>加上 <code><span class="t-var">theme</span></code>，並設定標題列的 <code><span class="t-var">backgroundColor</span></code>。先猜猜看：只有標題列會變色，還是整頁的底色也會變？</p>
 <details><summary>看程式與畫面</summary>
 <figure class="code"><figcaption><span class="file">s03b_theme.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
@@ -358,20 +376,20 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      theme: <span class="t-type">ThemeData</span>(
-        colorScheme: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(seedColor: <span class="t-type">Colors</span>.teal),
+      <span class="t-var">theme</span>: <span class="t-type">ThemeData</span>(
+        <span class="t-var">colorScheme</span>: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(<span class="t-var">seedColor</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>),
       ),
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(
-          title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;換個主題色&#x27;</span>),
-          backgroundColor: <span class="t-type">Colors</span>.teal.shade100,
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(
+          <span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;換個主題色&#x27;</span>),
+          <span class="t-var">backgroundColor</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>.<span class="t-var">shade100</span>,
         ),
-        body: <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;標題列變成藍綠色了&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;標題列變成藍綠色了&#x27;</span>)),
       ),
     );
   }
@@ -379,11 +397,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s03b.png" alt="APP 畫面：標題列是藍綠色，頁面底色也變了" width="720" height="960" loading="lazy"><figcaption>標題列是藍綠色，頁面底色也變了</figcaption></figure>
 </div>
-<p><code>ColorScheme.fromSeed</code> 會用一個種子色產生整組配色，所以頁面底色也跟著改變。<code>backgroundColor</code> 只改標題列。</p>
+<p><code><span class="t-type">ColorScheme</span>.<span class="t-var">fromSeed</span></code> 會用一個種子色產生整組配色，所以頁面底色也跟著改變。<code><span class="t-var">backgroundColor</span></code> 只改標題列。</p>
 </details>
 
 <h3>情境範例：教室環境首頁</h3>
-<p><code>Scaffold</code> 和 <code>AppBar</code> 還有其他位置可以放 widget：<code>leading</code> 在標題前面，<code>actions</code> 在標題後面，<code>floatingActionButton</code> 是浮動按鈕。</p>
+<p><code><span class="t-type">Scaffold</span></code> 和 <code><span class="t-type">AppBar</span></code> 還有其他位置可以放 widget：<code><span class="t-var">leading</span></code> 在標題前面，<code><span class="t-var">actions</span></code> 在標題後面，<code><span class="t-var">floatingActionButton</span></code> 是浮動按鈕。</p>
 <figure class="code"><figcaption><span class="file">s03c_room_home.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
@@ -391,25 +409,25 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">RoomApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">RoomApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">RoomApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      theme: <span class="t-type">ThemeData</span>(
-        colorScheme: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(seedColor: <span class="t-type">Colors</span>.teal),
+      <span class="t-var">theme</span>: <span class="t-type">ThemeData</span>(
+        <span class="t-var">colorScheme</span>: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(<span class="t-var">seedColor</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>),
       ),
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(
-          leading: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.school),
-          title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室環境&#x27;</span>),
-          actions: <span class="t-key">const</span> [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.wifi), <span class="t-type">SizedBox</span>(width: <span class="t-num">16</span>)],
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(
+          <span class="t-var">leading</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">school</span>),
+          <span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室環境&#x27;</span>),
+          <span class="t-var">actions</span>: <span class="t-key">const</span> [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">wifi</span>), <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">16</span>)],
         ),
-        body: <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 教室，感測器已連線&#x27;</span>)),
-        floatingActionButton: <span class="t-key">const</span> <span class="t-type">FloatingActionButton</span>(
-          tooltip: <span class="t-str">&#x27;重新整理&#x27;</span>,
-          onPressed: <span class="t-key">null</span>, <span class="t-com">// 還沒有功能，先停用</span>
-          child: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.refresh),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 教室，感測器已連線&#x27;</span>)),
+        <span class="t-var">floatingActionButton</span>: <span class="t-key">const</span> <span class="t-type">FloatingActionButton</span>(
+          <span class="t-var">tooltip</span>: <span class="t-str">&#x27;重新整理&#x27;</span>,
+          <span class="t-var">onPressed</span>: <span class="t-key">null</span>, <span class="t-com">// 還沒有功能，先停用</span>
+          <span class="t-var">child</span>: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">refresh</span>),
         ),
       ),
     );
@@ -418,13 +436,13 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s03c.png" alt="APP 畫面：標題列兩側有圖示，右下角有浮動按鈕" width="720" height="960" loading="lazy"><figcaption>標題列兩側有圖示，右下角有浮動按鈕</figcaption></figure>
 </div>
-<p>這個浮動按鈕的 <code>onPressed</code> 是 <code>null</code>，所以按了沒有作用。它的外觀和可以按的時候差不多，不能只看顏色判斷按鈕有沒有停用。</p>
+<p>這個浮動按鈕的 <code><span class="t-var">onPressed</span></code> 是 <code><span class="t-key">null</span></code>，所以按了沒有作用。它的外觀和可以按的時候差不多，不能只看顏色判斷按鈕有沒有停用。</p>
 
 <h2 id="box">4. 顯示內容：Text、Icon 與 Container</h2>
-<p><strong>目標</strong>：讓人一眼看到教室的溫度。<code>Text</code> 顯示文字，<code>Icon</code> 顯示圖示，<code>Container</code> 則像一個可以裝飾的盒子，用來設定大小、留白、顏色和邊框。</p>
-<pre class="term">Center
-└── Container    盒子：內距、背景色
-    └── Text     內容：28.5 °C</pre>
+<p><strong>目標</strong>：讓人一眼看到教室的溫度。<code><span class="t-type">Text</span></code> 顯示文字，<code><span class="t-type">Icon</span></code> 顯示圖示，<code><span class="t-type">Container</span></code> 則像一個可以裝飾的盒子，用來設定大小、留白、顏色和邊框。</p>
+<pre class="term" data-lang="tree"><span class="t-type">Center</span>
+<span class="t-com">└──</span> <span class="t-type">Container</span>    盒子：內距、背景色
+    <span class="t-com">└──</span> <span class="t-type">Text</span>     內容：<span class="t-num">28.5</span> °C</pre>
 
 <h3>基本範例</h3>
 <figure class="code"><figcaption><span class="file">s04a_text_icon.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
@@ -434,23 +452,23 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;文字與盒子&#x27;</span>)),
-        body: <span class="t-type">Center</span>(
-          child: <span class="t-type">Container</span>(
-            padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>),
-            color: <span class="t-type">Colors</span>.amber.shade100,
-            child: <span class="t-key">const</span> <span class="t-type">Text</span>(
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;文字與盒子&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">Center</span>(
+          <span class="t-var">child</span>: <span class="t-type">Container</span>(
+            <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>),
+            <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">amber</span>.<span class="t-var">shade100</span>,
+            <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(
               <span class="t-str">&#x27;28.5 °C&#x27;</span>,
-              style: <span class="t-type">TextStyle</span>(
-                fontSize: <span class="t-num">36</span>,
-                fontWeight: <span class="t-type">FontWeight</span>.bold,
-                color: <span class="t-type">Colors</span>.deepOrange,
+              <span class="t-var">style</span>: <span class="t-type">TextStyle</span>(
+                <span class="t-var">fontSize</span>: <span class="t-num">36</span>,
+                <span class="t-var">fontWeight</span>: <span class="t-type">FontWeight</span>.<span class="t-var">bold</span>,
+                <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">deepOrange</span>,
               ),
             ),
           ),
@@ -463,13 +481,13 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/s04a.png" alt="APP 畫面：淡黃色盒子裡有橘色大字" width="720" height="960" loading="lazy"><figcaption>淡黃色盒子裡有橘色大字</figcaption></figure>
 </div>
 <ul>
-  <li><code>style: TextStyle(...)</code> 設定文字的大小、粗細和顏色。</li>
-  <li><code>padding</code> 是<strong>盒子裡面</strong>的留白，<code>margin</code> 是<strong>盒子外面</strong>的留白。</li>
-  <li><code>EdgeInsets.all(24)</code> 表示四邊都留 24。這裡的單位是<strong>邏輯像素</strong>，不一定等於螢幕上的實體像素。</li>
+  <li><code><span class="t-var">style</span>: <span class="t-type">TextStyle</span>(...)</code> 設定文字的大小、粗細和顏色。</li>
+  <li><code><span class="t-var">padding</span></code> 是<strong>盒子裡面</strong>的留白，<code><span class="t-var">margin</span></code> 是<strong>盒子外面</strong>的留白。</li>
+  <li><code><span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>)</code> 表示四邊都留 24。這裡的單位是<strong>邏輯像素</strong>，不一定等於螢幕上的實體像素。</li>
 </ul>
 
 <h3>延伸練習</h3>
-<p>替盒子加上圓角和橘色邊框。提示：使用 <code>BoxDecoration</code>，並把背景色移到裡面。</p>
+<p>替盒子加上圓角和橘色邊框。提示：使用 <code><span class="t-type">BoxDecoration</span></code>，並把背景色移到裡面。</p>
 <details><summary>看程式與畫面</summary>
 <figure class="code"><figcaption><span class="file">s04b_decoration.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
@@ -478,27 +496,27 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;圓角與邊框&#x27;</span>)),
-        body: <span class="t-type">Center</span>(
-          child: <span class="t-type">Container</span>(
-            padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>),
-            decoration: <span class="t-type">BoxDecoration</span>(
-              color: <span class="t-type">Colors</span>.amber.shade100, <span class="t-com">// 顏色移到 decoration 裡</span>
-              borderRadius: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">16</span>),
-              border: <span class="t-type">Border</span>.<span class="t-fn">all</span>(color: <span class="t-type">Colors</span>.deepOrange, width: <span class="t-num">2</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;圓角與邊框&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">Center</span>(
+          <span class="t-var">child</span>: <span class="t-type">Container</span>(
+            <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>),
+            <span class="t-var">decoration</span>: <span class="t-type">BoxDecoration</span>(
+              <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">amber</span>.<span class="t-var">shade100</span>, <span class="t-com">// 顏色移到 decoration 裡</span>
+              <span class="t-var">borderRadius</span>: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">16</span>),
+              <span class="t-var">border</span>: <span class="t-type">Border</span>.<span class="t-fn">all</span>(<span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">deepOrange</span>, <span class="t-var">width</span>: <span class="t-num">2</span>),
             ),
-            child: <span class="t-key">const</span> <span class="t-type">Text</span>(
+            <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(
               <span class="t-str">&#x27;28.5 °C&#x27;</span>,
-              style: <span class="t-type">TextStyle</span>(
-                fontSize: <span class="t-num">36</span>,
-                fontWeight: <span class="t-type">FontWeight</span>.bold,
-                color: <span class="t-type">Colors</span>.deepOrange,
+              <span class="t-var">style</span>: <span class="t-type">TextStyle</span>(
+                <span class="t-var">fontSize</span>: <span class="t-num">36</span>,
+                <span class="t-var">fontWeight</span>: <span class="t-type">FontWeight</span>.<span class="t-var">bold</span>,
+                <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">deepOrange</span>,
               ),
             ),
           ),
@@ -512,10 +530,10 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 </div>
 </details>
 <div class="callout err"><p class="callout-title">color 和 decoration 不能同時設定</p>
-<p><code>Container</code> 同時有 <code>color</code> 和 <code>decoration</code> 時會出錯。要用 <code>decoration</code>，就把顏色寫在 <code>BoxDecoration(color: ...)</code> 裡。</p></div>
+<p><code><span class="t-type">Container</span></code> 同時有 <code><span class="t-var">color</span></code> 和 <code><span class="t-var">decoration</span></code> 時會出錯。要用 <code><span class="t-var">decoration</span></code>，就把顏色寫在 <code><span class="t-type">BoxDecoration</span>(<span class="t-var">color</span>: ...)</code> 裡。</p></div>
 
 <h3>情境範例：用資料決定外觀</h3>
-<p>規則是<strong>28 度以上（包含 28 度）算偏熱</strong>。先用資料算出 <code>isHot</code>，再由它決定顏色和圖示：</p>
+<p>規則是<strong>28 度以上（包含 28 度）算偏熱</strong>。先用資料算出 <code><span class="t-var">isHot</span></code>，再由它決定顏色和圖示：</p>
 <div class="flow"><span>celsius = 28.5</span><b>→</b><span>isHot = true</span><b>→</b><span>紅色盒子與火焰圖示</span></div>
 <figure class="code"><figcaption><span class="file">s04c_status_badge.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
@@ -524,29 +542,29 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
-    <span class="t-key">const</span> celsius = <span class="t-num">28.5</span>;
-    <span class="t-key">const</span> isHot = celsius &gt;= <span class="t-num">28</span>; <span class="t-com">// 資料決定外觀</span>
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
+    <span class="t-key">const</span> <span class="t-var">celsius</span> = <span class="t-num">28.5</span>;
+    <span class="t-key">const</span> <span class="t-var">isHot</span> = <span class="t-var">celsius</span> &gt;= <span class="t-num">28</span>; <span class="t-com">// 資料決定外觀</span>
 
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 狀態&#x27;</span>)),
-        body: <span class="t-type">Center</span>(
-          child: <span class="t-type">Container</span>(
-            width: <span class="t-num">160</span>,
-            height: <span class="t-num">160</span>,
-            alignment: <span class="t-type">Alignment</span>.center,
-            decoration: <span class="t-type">BoxDecoration</span>(
-              color: isHot ? <span class="t-type">Colors</span>.red.shade100 : <span class="t-type">Colors</span>.green.shade100,
-              borderRadius: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">24</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 狀態&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">Center</span>(
+          <span class="t-var">child</span>: <span class="t-type">Container</span>(
+            <span class="t-var">width</span>: <span class="t-num">160</span>,
+            <span class="t-var">height</span>: <span class="t-num">160</span>,
+            <span class="t-var">alignment</span>: <span class="t-type">Alignment</span>.<span class="t-var">center</span>,
+            <span class="t-var">decoration</span>: <span class="t-type">BoxDecoration</span>(
+              <span class="t-var">color</span>: <span class="t-var">isHot</span> ? <span class="t-type">Colors</span>.<span class="t-var">red</span>.<span class="t-var">shade100</span> : <span class="t-type">Colors</span>.<span class="t-var">green</span>.<span class="t-var">shade100</span>,
+              <span class="t-var">borderRadius</span>: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">24</span>),
             ),
-            child: <span class="t-key">const</span> <span class="t-type">Icon</span>(
-              isHot ? <span class="t-type">Icons</span>.local_fire_department : <span class="t-type">Icons</span>.check_circle,
-              size: <span class="t-num">80</span>,
-              color: isHot ? <span class="t-type">Colors</span>.red : <span class="t-type">Colors</span>.green,
+            <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(
+              <span class="t-var">isHot</span> ? <span class="t-type">Icons</span>.<span class="t-var">local_fire_department</span> : <span class="t-type">Icons</span>.<span class="t-var">check_circle</span>,
+              <span class="t-var">size</span>: <span class="t-num">80</span>,
+              <span class="t-var">color</span>: <span class="t-var">isHot</span> ? <span class="t-type">Colors</span>.<span class="t-var">red</span> : <span class="t-type">Colors</span>.<span class="t-var">green</span>,
             ),
           ),
         ),
@@ -557,15 +575,23 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s04c.png" alt="APP 畫面：28.5 度：紅色盒子與火焰圖示" width="720" height="960" loading="lazy"><figcaption>28.5 度：紅色盒子與火焰圖示</figcaption></figure>
 </div>
-<p><strong>改改看</strong>：把 <code>celsius</code> 依序改成 <code>28.0</code> 和 <code>27.9</code>。執行前先猜畫面，再說明是哪一行程式造成的差異。</p>
+<p><strong>改改看</strong>：把 <code><span class="t-var">celsius</span></code> 依序改成 <code><span class="t-num">28.0</span></code> 和 <code><span class="t-num">27.9</span></code>。執行前先猜畫面，再說明是哪一行程式造成的差異。</p>
 
 <h2 id="layout">5. 排列元件：Row、Column 與 Expanded</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="layout" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="橫排、直排與剩餘空間">
+<figure class="deck" data-slide="layout" data-initial-index="2" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="畫面是一棵 Widget Tree">
+  <img src="figures/flutter-unit02-infographics/tree.png" alt="畫面是一棵 Widget Tree" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="從 APP 到頁面骨架">
+  <img src="figures/flutter-unit02-infographics/scaffold.png" alt="從 APP 到頁面骨架" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="橫排、直排與剩餘空間">
   <img src="figures/flutter-unit02-infographics/layout.png" alt="橫排、直排與剩餘空間" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="按鈕怎麼更新畫面">
+  <img src="figures/flutter-unit02-infographics/state.png" alt="按鈕怎麼更新畫面" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="資料往下，事件往上">
+  <img src="figures/flutter-unit02-infographics/dashboard.png" alt="資料往下，事件往上" width="1671" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">3 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div><div data-note="1" hidden><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div><div data-note="2"><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div><div data-note="3" hidden><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div><div data-note="4" hidden><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
-<p><strong>目標</strong>：把圖示、名稱和數值排整齊。<code>Row</code> 由左到右橫排（在中文這類由左到右的介面中），<code>Column</code> 由上到下直排。兩者都用 <code>children</code> 放多個 widget，也可以互相包起來。</p>
+<p><strong>目標</strong>：把圖示、名稱和數值排整齊。<code><span class="t-type">Row</span></code> 由左到右橫排（在中文這類由左到右的介面中），<code><span class="t-type">Column</span></code> 由上到下直排。兩者都用 <code><span class="t-var">children</span></code> 放多個 widget，也可以互相包起來。</p>
 <svg class="diagram" viewBox="0 0 680 300" width="680" role="img" aria-label="Row 的主軸是水平方向，交叉軸是垂直方向；Column 的主軸是垂直方向，交叉軸是水平方向">
   <g fill="currentColor" text-anchor="middle" font-size="17">
     <text x="165" y="24" font-weight="700">Row</text><text x="515" y="24" font-weight="700">Column</text>
@@ -590,22 +616,22 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 </svg>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>設定</th><th>作用</th></tr>
-<tr><td><code>mainAxisAlignment</code></td><td>決定子 widget 在<strong>主軸</strong>（排列方向）上的位置和間隔</td></tr>
-<tr><td><code>crossAxisAlignment</code></td><td>決定子 widget 在<strong>交叉軸</strong>（與排列方向垂直）上怎麼對齊</td></tr>
-<tr><td><code>mainAxisSize</code></td><td>預設會盡量占滿主軸；設成 <code>MainAxisSize.min</code>，就只占內容需要的空間</td></tr>
-<tr><td><code>SizedBox</code></td><td>指定寬或高，常用來在元件之間留空隙</td></tr>
+<tr><td><code><span class="t-var">mainAxisAlignment</span></code></td><td>決定子 widget 在<strong>主軸</strong>（排列方向）上的位置和間隔</td></tr>
+<tr><td><code><span class="t-var">crossAxisAlignment</span></code></td><td>決定子 widget 在<strong>交叉軸</strong>（與排列方向垂直）上怎麼對齊</td></tr>
+<tr><td><code><span class="t-var">mainAxisSize</span></code></td><td>預設會盡量占滿主軸；設成 <code><span class="t-type">MainAxisSize</span>.<span class="t-var">min</span></code>，就只占內容需要的空間</td></tr>
+<tr><td><code><span class="t-type">SizedBox</span></code></td><td>指定寬或高，常用來在元件之間留空隙</td></tr>
 </table></div>
 
 <h3>基本範例</h3>
-<pre class="term">Column
-├── Icon
-├── SizedBox
-├── Text：P306 教室
-├── SizedBox
-└── Row
-    ├── Text：28.5 °C
-    ├── SizedBox
-    └── Text：65 %</pre>
+<pre class="term" data-lang="tree"><span class="t-type">Column</span>
+<span class="t-com">├──</span> <span class="t-type">Icon</span>
+<span class="t-com">├──</span> <span class="t-type">SizedBox</span>
+<span class="t-com">├──</span> <span class="t-type">Text</span>：P306 教室
+<span class="t-com">├──</span> <span class="t-type">SizedBox</span>
+<span class="t-com">└──</span> <span class="t-type">Row</span>
+    <span class="t-com">├──</span> <span class="t-type">Text</span>：<span class="t-num">28.5</span> °C
+    <span class="t-com">├──</span> <span class="t-type">SizedBox</span>
+    <span class="t-com">└──</span> <span class="t-type">Text</span>：<span class="t-num">65</span> %</pre>
 <figure class="code"><figcaption><span class="file">s05a_row_column.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
@@ -613,24 +639,24 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;直排與橫排&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Center</span>(
-          child: <span class="t-type">Column</span>(
-            mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-            children: [
-              <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.thermostat, size: <span class="t-num">48</span>),
-              <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;直排與橫排&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Center</span>(
+          <span class="t-var">child</span>: <span class="t-type">Column</span>(
+            <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+            <span class="t-var">children</span>: [
+              <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">thermostat</span>, <span class="t-var">size</span>: <span class="t-num">48</span>),
+              <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">8</span>),
               <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 教室&#x27;</span>),
-              <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
+              <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">8</span>),
               <span class="t-type">Row</span>(
-                mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-                children: [<span class="t-type">Text</span>(<span class="t-str">&#x27;28.5 °C&#x27;</span>), <span class="t-type">SizedBox</span>(width: <span class="t-num">16</span>), <span class="t-type">Text</span>(<span class="t-str">&#x27;65 %&#x27;</span>)],
+                <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+                <span class="t-var">children</span>: [<span class="t-type">Text</span>(<span class="t-str">&#x27;28.5 °C&#x27;</span>), <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">16</span>), <span class="t-type">Text</span>(<span class="t-str">&#x27;65 %&#x27;</span>)],
               ),
             ],
           ),
@@ -644,7 +670,7 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 </div>
 
 <h3>延伸練習</h3>
-<p>下面四列各有三顆星，只有 <code>mainAxisAlignment</code> 不同，由上到下是 <code>start</code>、<code>center</code>、<code>spaceBetween</code>、<code>spaceEvenly</code>。先在紙上畫出每一列星星的位置，再打開答案。</p>
+<p>下面四列各有三顆星，只有 <code><span class="t-var">mainAxisAlignment</span></code> 不同，由上到下是 <code><span class="t-var">start</span></code>、<code><span class="t-var">center</span></code>、<code><span class="t-var">spaceBetween</span></code>、<code><span class="t-var">spaceEvenly</span></code>。先在紙上畫出每一列星星的位置，再打開答案。</p>
 <details><summary>看程式與畫面</summary>
 <figure class="code"><figcaption><span class="file">s05b_alignment.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
@@ -653,31 +679,31 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;主軸怎麼分配空間&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Column</span>(
-          mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.spaceEvenly,
-          children: [
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;主軸怎麼分配空間&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Column</span>(
+          <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">spaceEvenly</span>,
+          <span class="t-var">children</span>: [
             <span class="t-type">Row</span>(
-              mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.start,
-              children: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star)],
+              <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">start</span>,
+              <span class="t-var">children</span>: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>)],
             ),
             <span class="t-type">Row</span>(
-              mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.center,
-              children: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star)],
+              <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">center</span>,
+              <span class="t-var">children</span>: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>)],
             ),
             <span class="t-type">Row</span>(
-              mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.spaceBetween,
-              children: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star)],
+              <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">spaceBetween</span>,
+              <span class="t-var">children</span>: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>)],
             ),
             <span class="t-type">Row</span>(
-              mainAxisAlignment: <span class="t-type">MainAxisAlignment</span>.spaceEvenly,
-              children: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.star)],
+              <span class="t-var">mainAxisAlignment</span>: <span class="t-type">MainAxisAlignment</span>.<span class="t-var">spaceEvenly</span>,
+              <span class="t-var">children</span>: [<span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>), <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">star</span>)],
             ),
           ],
         ),
@@ -688,11 +714,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s05b.png" alt="APP 畫面：由上到下：start、center、spaceBetween、spaceEvenly" width="720" height="960" loading="lazy"><figcaption>由上到下：start、center、spaceBetween、spaceEvenly</figcaption></figure>
 </div>
-<p><code>spaceBetween</code> 只在星星之間分配空間，所以頭尾會貼齊兩側。<code>spaceEvenly</code> 連頭尾也會留下相同的空間。</p>
+<p><code><span class="t-var">spaceBetween</span></code> 只在星星之間分配空間，所以頭尾會貼齊兩側。<code><span class="t-var">spaceEvenly</span></code> 連頭尾也會留下相同的空間。</p>
 </details>
 
 <h3>先看問題：文字超出畫面</h3>
-<p>把很長的公告直接放進 <code>Row</code>：</p>
+<p>把很長的公告直接放進 <code><span class="t-type">Row</span></code>：</p>
 <figure class="code"><figcaption><span class="file">s05x_overflow.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
@@ -700,16 +726,16 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;文字太長&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Row</span>(
-          children: [
-            <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.campaign, size: <span class="t-num">40</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;文字太長&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Row</span>(
+          <span class="t-var">children</span>: [
+            <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">campaign</span>, <span class="t-var">size</span>: <span class="t-num">40</span>),
             <span class="t-type">Text</span>(<span class="t-str">&#x27;本週三下午進行冷氣維修，上課地點改到 P308，請提早五分鐘到教室。&#x27;</span>),
           ],
         ),
@@ -720,11 +746,11 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s05x.png" alt="APP 畫面：右邊出現黃黑條紋。紅色區塊是測試字型畫出的標籤，實際執行時會顯示超出的像素數" width="720" height="960" loading="lazy"><figcaption>右邊出現黃黑條紋。紅色區塊是測試字型畫出的標籤，實際執行時會顯示超出的像素數</figcaption></figure>
 </div>
-<div class="output is-error"><div class="output-label">錯誤訊息（在寬 360 的畫面上執行）</div><pre>A RenderFlex overflowed by 130 pixels on the right.</pre></div>
-<p><code>RenderFlex</code> 是 <code>Row</code> 和 <code>Column</code> 背後負責排版的物件。這句話的意思是：<strong>內容比可用空間寬，右邊超出了 130 像素</strong>。螢幕寬度或字型不同，數字也會不同。</p>
+<div class="output is-error"><div class="output-label">錯誤訊息（在寬 360 的畫面上執行）</div><pre data-lang="text">A RenderFlex overflowed by 130 pixels on the right.</pre></div>
+<p><code><span class="t-type">RenderFlex</span></code> 是 <code><span class="t-type">Row</span></code> 和 <code><span class="t-type">Column</span></code> 背後負責排版的物件。這句話的意思是：<strong>內容比可用空間寬，右邊超出了 130 像素</strong>。螢幕寬度或字型不同，數字也會不同。</p>
 
 <h3>情境範例：用 Expanded 修好公告</h3>
-<p>用 <code>Expanded</code> 包住文字區塊，它就會使用 <code>Row</code> 剩下的寬度。寬度確定後，長文字就會自動換行。</p>
+<p>用 <code><span class="t-type">Expanded</span></code> 包住文字區塊，它就會使用 <code><span class="t-type">Row</span></code> 剩下的寬度。寬度確定後，長文字就會自動換行。</p>
 <figure class="code"><figcaption><span class="file">s05c_info_row.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
@@ -732,32 +758,32 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室公告&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Padding</span>(
-          padding: <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
-          child: <span class="t-type">Row</span>(
-            crossAxisAlignment: <span class="t-type">CrossAxisAlignment</span>.start,
-            children: [
-              <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.campaign, size: <span class="t-num">40</span>),
-              <span class="t-type">SizedBox</span>(width: <span class="t-num">12</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室公告&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Padding</span>(
+          <span class="t-var">padding</span>: <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
+          <span class="t-var">child</span>: <span class="t-type">Row</span>(
+            <span class="t-var">crossAxisAlignment</span>: <span class="t-type">CrossAxisAlignment</span>.<span class="t-var">start</span>,
+            <span class="t-var">children</span>: [
+              <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">campaign</span>, <span class="t-var">size</span>: <span class="t-num">40</span>),
+              <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">12</span>),
               <span class="t-type">Expanded</span>(
-                child: <span class="t-type">Column</span>(
-                  crossAxisAlignment: <span class="t-type">CrossAxisAlignment</span>.start,
-                  children: [
+                <span class="t-var">child</span>: <span class="t-type">Column</span>(
+                  <span class="t-var">crossAxisAlignment</span>: <span class="t-type">CrossAxisAlignment</span>.<span class="t-var">start</span>,
+                  <span class="t-var">children</span>: [
                     <span class="t-type">Text</span>(
                       <span class="t-str">&#x27;P306 冷氣維修&#x27;</span>,
-                      style: <span class="t-type">TextStyle</span>(
-                        fontSize: <span class="t-num">20</span>,
-                        fontWeight: <span class="t-type">FontWeight</span>.bold,
+                      <span class="t-var">style</span>: <span class="t-type">TextStyle</span>(
+                        <span class="t-var">fontSize</span>: <span class="t-num">20</span>,
+                        <span class="t-var">fontWeight</span>: <span class="t-type">FontWeight</span>.<span class="t-var">bold</span>,
                       ),
                     ),
-                    <span class="t-type">SizedBox</span>(height: <span class="t-num">4</span>),
+                    <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">4</span>),
                     <span class="t-type">Text</span>(<span class="t-str">&#x27;本週三下午進行冷氣維修，上課地點改到 P308，請提早五分鐘到教室。&#x27;</span>),
                   ],
                 ),
@@ -773,15 +799,15 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/s05c.png" alt="APP 畫面：文字在剩下的寬度裡自動換行" width="720" height="960" loading="lazy"><figcaption>文字在剩下的寬度裡自動換行</figcaption></figure>
 </div>
 <div class="callout key"><p class="callout-title">Expanded 要放對地方</p>
-<p><code>Expanded</code> 要用在 <code>Row</code>、<code>Column</code> 或 <code>Flex</code> 裡，通常直接放進它們的 <code>children</code>。不能直接放進 <code>Center</code> 或 <code>Container</code>。有多個 <code>Expanded</code> 時，可以用 <code>flex</code> 設定空間比例，預設是 1。</p></div>
+<p><code><span class="t-type">Expanded</span></code> 要用在 <code><span class="t-type">Row</span></code>、<code><span class="t-type">Column</span></code> 或 <code><span class="t-type">Flex</span></code> 裡，通常直接放進它們的 <code><span class="t-var">children</span></code>。不能直接放進 <code><span class="t-type">Center</span></code> 或 <code><span class="t-type">Container</span></code>。有多個 <code><span class="t-type">Expanded</span></code> 時，可以用 <code><span class="t-var">flex</span></code> 設定空間比例，預設是 1。</p></div>
 
 <h2 id="custom">6. 卡片、清單與自己的 widget</h2>
 <p><strong>目標</strong>：列出多間教室，而且每張卡片的格式都一樣。Material 已經提供合適的積木：</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>widget</th><th>用途</th></tr>
-<tr><td><code>Card</code></td><td>把相關資訊放進有圓角和陰影的卡片</td></tr>
-<tr><td><code>ListTile</code></td><td>排好一列資訊：<code>leading</code>、<code>title</code>、<code>subtitle</code>、<code>trailing</code></td></tr>
-<tr><td><code>ListView</code></td><td>排列清單，內容超出畫面時可以捲動</td></tr>
+<tr><td><code><span class="t-type">Card</span></code></td><td>把相關資訊放進有圓角和陰影的卡片</td></tr>
+<tr><td><code><span class="t-type">ListTile</span></code></td><td>排好一列資訊：<code><span class="t-var">leading</span></code>、<code><span class="t-var">title</span></code>、<code><span class="t-var">subtitle</span></code>、<code><span class="t-var">trailing</span></code></td></tr>
+<tr><td><code><span class="t-type">ListView</span></code></td><td>排列清單，內容超出畫面時可以捲動</td></tr>
 </table></div>
 
 <h3>基本範例</h3>
@@ -792,20 +818,20 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;一張卡片&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Card</span>(
-          margin: <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
-          child: <span class="t-type">ListTile</span>(
-            leading: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.meeting_room),
-            title: <span class="t-type">Text</span>(<span class="t-str">&#x27;P306&#x27;</span>),
-            subtitle: <span class="t-type">Text</span>(<span class="t-str">&#x27;28.5 °C&#x27;</span>),
-            trailing: <span class="t-type">Text</span>(<span class="t-str">&#x27;偏熱&#x27;</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;一張卡片&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Card</span>(
+          <span class="t-var">margin</span>: <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
+          <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+            <span class="t-var">leading</span>: <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">meeting_room</span>),
+            <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;P306&#x27;</span>),
+            <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;28.5 °C&#x27;</span>),
+            <span class="t-var">trailing</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;偏熱&#x27;</span>),
           ),
         ),
       ),
@@ -819,7 +845,7 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <h3>延伸練習：包成 RoomCard</h3>
 <p>如果有十間教室，不需要把同一段程式複製十次。把<strong>不變的版面</strong>寫進自訂 widget，再用建構式參數傳入<strong>會不同的資料</strong>：</p>
 <div class="flow"><span>name: 'P306', celsius: 28.5</span><b>→</b><span>RoomCard 的 build()</span><b>→</b><span>一張卡片</span></div>
-<p>請先試著把上面的卡片改成 <code>RoomCard</code>，接收 <code>name</code> 和 <code>celsius</code>，再顯示兩間教室。</p>
+<p>請先試著把上面的卡片改成 <code><span class="t-type">RoomCard</span></code>，接收 <code><span class="t-var">name</span></code> 和 <code><span class="t-var">celsius</span></code>，再顯示兩間教室。</p>
 <details><summary>看程式與畫面</summary>
 <figure class="code"><figcaption><span class="file">s06b_room_card.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
@@ -828,36 +854,36 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">RoomCard</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">RoomCard</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.name, <span class="t-key">required</span> <span class="t-key">this</span>.celsius});
+  <span class="t-key">const</span> <span class="t-type">RoomCard</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">name</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">celsius</span>});
 
-  <span class="t-key">final</span> <span class="t-type">String</span> name;
-  <span class="t-key">final</span> <span class="t-type">double</span> celsius;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">name</span>;
+  <span class="t-key">final</span> <span class="t-type">double</span> <span class="t-var">celsius</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Card</span>(
-      child: <span class="t-type">ListTile</span>(
-        leading: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.meeting_room),
-        title: <span class="t-type">Text</span>(name),
-        subtitle: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">$celsius</span> °C&#x27;</span>),
-        trailing: <span class="t-type">Text</span>(celsius &gt;= <span class="t-num">28</span> ? <span class="t-str">&#x27;偏熱&#x27;</span> : <span class="t-str">&#x27;舒適&#x27;</span>),
+      <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+        <span class="t-var">leading</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">meeting_room</span>),
+        <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">name</span>),
+        <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">$celsius</span> °C&#x27;</span>),
+        <span class="t-var">trailing</span>: <span class="t-type">Text</span>(<span class="t-var">celsius</span> &gt;= <span class="t-num">28</span> ? <span class="t-str">&#x27;偏熱&#x27;</span> : <span class="t-str">&#x27;舒適&#x27;</span>),
       ),
     );
   }
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;自訂 RoomCard&#x27;</span>)),
-        body: <span class="t-key">const</span> <span class="t-type">Column</span>(
-          children: [
-            <span class="t-type">RoomCard</span>(name: <span class="t-str">&#x27;P306&#x27;</span>, celsius: <span class="t-num">28.5</span>),
-            <span class="t-type">RoomCard</span>(name: <span class="t-str">&#x27;P308&#x27;</span>, celsius: <span class="t-num">25.0</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;自訂 RoomCard&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-key">const</span> <span class="t-type">Column</span>(
+          <span class="t-var">children</span>: [
+            <span class="t-type">RoomCard</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P306&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">28.5</span>),
+            <span class="t-type">RoomCard</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P308&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">25.0</span>),
           ],
         ),
       ),
@@ -868,13 +894,13 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/s06b.png" alt="APP 畫面：同一個 RoomCard，顯示兩筆資料" width="720" height="960" loading="lazy"><figcaption>同一個 RoomCard，顯示兩筆資料</figcaption></figure>
 </div>
 <ul>
-  <li>widget 的欄位要宣告成 <code>final</code>。要顯示不同資料，就由父 widget 傳入新的值。</li>
-  <li><code>required</code> 表示一定要傳入這個參數，漏掉時編輯器會提醒你。</li>
+  <li>widget 的欄位要宣告成 <code><span class="t-key">final</span></code>。要顯示不同資料，就由父 widget 傳入新的值。</li>
+  <li><code><span class="t-key">required</span></code> 表示一定要傳入這個參數，漏掉時編輯器會提醒你。</li>
 </ul>
 </details>
 
 <h3>情境範例：從資料清單產生畫面</h3>
-<p>把教室資料放進 <code>List&lt;Room&gt;</code>，再用 collection <code>for</code> 把每一筆資料變成一張卡片。以後要增加教室，<strong>只要增加資料，不用改版面</strong>。</p>
+<p>把教室資料放進 <code><span class="t-type">List</span>&lt;<span class="t-type">Room</span>&gt;</code>，再用 collection <code><span class="t-key">for</span></code> 把每一筆資料變成一張卡片。以後要增加教室，<strong>只要增加資料，不用改版面</strong>。</p>
 <figure class="code"><figcaption><span class="file">s06c_room_list.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
@@ -882,47 +908,47 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">Room</span> {
-  <span class="t-key">const</span> <span class="t-type">Room</span>({<span class="t-key">required</span> <span class="t-key">this</span>.name, <span class="t-key">required</span> <span class="t-key">this</span>.celsius});
+  <span class="t-key">const</span> <span class="t-type">Room</span>({<span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">name</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">celsius</span>});
 
-  <span class="t-key">final</span> <span class="t-type">String</span> name;
-  <span class="t-key">final</span> <span class="t-type">double</span> celsius;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">name</span>;
+  <span class="t-key">final</span> <span class="t-type">double</span> <span class="t-var">celsius</span>;
 }
 
-<span class="t-key">const</span> rooms = [
-  <span class="t-type">Room</span>(name: <span class="t-str">&#x27;P306&#x27;</span>, celsius: <span class="t-num">28.5</span>),
-  <span class="t-type">Room</span>(name: <span class="t-str">&#x27;P308&#x27;</span>, celsius: <span class="t-num">25.0</span>),
-  <span class="t-type">Room</span>(name: <span class="t-str">&#x27;P310&#x27;</span>, celsius: <span class="t-num">28.0</span>),
+<span class="t-key">const</span> <span class="t-var">rooms</span> = [
+  <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P306&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">28.5</span>),
+  <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P308&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">25.0</span>),
+  <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P310&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">28.0</span>),
 ];
 
 <span class="t-key">class</span> <span class="t-type">RoomCard</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">RoomCard</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.room});
+  <span class="t-key">const</span> <span class="t-type">RoomCard</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">room</span>});
 
-  <span class="t-key">final</span> <span class="t-type">Room</span> room;
+  <span class="t-key">final</span> <span class="t-type">Room</span> <span class="t-var">room</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Card</span>(
-      child: <span class="t-type">ListTile</span>(
-        leading: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.meeting_room),
-        title: <span class="t-type">Text</span>(room.name),
-        subtitle: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">${room.celsius}</span> °C&#x27;</span>),
-        trailing: <span class="t-type">Text</span>(room.celsius &gt;= <span class="t-num">28</span> ? <span class="t-str">&#x27;偏熱&#x27;</span> : <span class="t-str">&#x27;舒適&#x27;</span>),
+      <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+        <span class="t-var">leading</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">meeting_room</span>),
+        <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">room</span>.<span class="t-var">name</span>),
+        <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">${room.celsius}</span> °C&#x27;</span>),
+        <span class="t-var">trailing</span>: <span class="t-type">Text</span>(<span class="t-var">room</span>.<span class="t-var">celsius</span> &gt;= <span class="t-num">28</span> ? <span class="t-str">&#x27;偏熱&#x27;</span> : <span class="t-str">&#x27;舒適&#x27;</span>),
       ),
     );
   }
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室清單&#x27;</span>)),
-        body: <span class="t-type">ListView</span>(
-          padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">8</span>),
-          children: [<span class="t-key">for</span> (<span class="t-key">final</span> room <span class="t-key">in</span> rooms) <span class="t-type">RoomCard</span>(room: room)],
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室清單&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">ListView</span>(
+          <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">8</span>),
+          <span class="t-var">children</span>: [<span class="t-key">for</span> (<span class="t-key">final</span> <span class="t-var">room</span> <span class="t-key">in</span> <span class="t-var">rooms</span>) <span class="t-type">RoomCard</span>(<span class="t-var">room</span>: <span class="t-var">room</span>)],
         ),
       ),
     );
@@ -931,16 +957,24 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s06c.png" alt="APP 畫面：三筆資料產生三張卡片；28.0 度也算偏熱" width="720" height="960" loading="lazy"><figcaption>三筆資料產生三張卡片；28.0 度也算偏熱</figcaption></figure>
 </div>
-<p><strong>改改看</strong>：在 <code>rooms</code> 裡增加到 15 間教室，確認清單可以捲動。再把 <code>ListView</code> 換成 <code>Column</code>（要先拿掉 <code>padding</code>），看看內容太長時會怎麼樣。</p>
+<p><strong>改改看</strong>：在 <code><span class="t-var">rooms</span></code> 裡增加到 15 間教室，確認清單可以捲動。再把 <code><span class="t-type">ListView</span></code> 換成 <code><span class="t-type">Column</span></code>（要先拿掉 <code><span class="t-var">padding</span></code>），看看內容太長時會怎麼樣。</p>
 
 <h2 id="state">7. 讓畫面回應：按鈕與 setState</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="state" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="按鈕怎麼更新畫面">
+<figure class="deck" data-slide="state" data-initial-index="3" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="畫面是一棵 Widget Tree">
+  <img src="figures/flutter-unit02-infographics/tree.png" alt="畫面是一棵 Widget Tree" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="從 APP 到頁面骨架">
+  <img src="figures/flutter-unit02-infographics/scaffold.png" alt="從 APP 到頁面骨架" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="橫排、直排與剩餘空間">
+  <img src="figures/flutter-unit02-infographics/layout.png" alt="橫排、直排與剩餘空間" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="按鈕怎麼更新畫面">
   <img src="figures/flutter-unit02-infographics/state.png" alt="按鈕怎麼更新畫面" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div></figcaption></figure>
+</section></div><div class="deck-slide" hidden><section aria-label="資料往下，事件往上">
+  <img src="figures/flutter-unit02-infographics/dashboard.png" alt="資料往下，事件往上" width="1671" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">4 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div><div data-note="1" hidden><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div><div data-note="2" hidden><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div><div data-note="3"><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div><div data-note="4" hidden><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <h3>基本範例：按鈕與 callback</h3>
-<p><code>onPressed</code> 需要一個函式，Flutter 會在使用者按下按鈕時呼叫它。這種<strong>先交出去、等事件發生才執行</strong>的函式叫做 callback。</p>
+<p><code><span class="t-var">onPressed</span></code> 需要一個函式，Flutter 會在使用者按下按鈕時呼叫它。這種<strong>先交出去、等事件發生才執行</strong>的函式叫做 callback。</p>
 <figure class="code"><figcaption><span class="file">s07a_button.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
@@ -948,27 +982,27 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;按鈕與 callback&#x27;</span>)),
-        body: <span class="t-type">Center</span>(
-          child: <span class="t-type">Column</span>(
-            mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-            children: [
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;按鈕與 callback&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">Center</span>(
+          <span class="t-var">child</span>: <span class="t-type">Column</span>(
+            <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+            <span class="t-var">children</span>: [
               <span class="t-type">ElevatedButton</span>(
-                onPressed: () {
+                <span class="t-var">onPressed</span>: () {
                   <span class="t-fn">debugPrint</span>(<span class="t-str">&#x27;按鈕被按了&#x27;</span>);
                 },
-                child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;按我&#x27;</span>),
+                <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;按我&#x27;</span>),
               ),
-              <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+              <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">16</span>),
               <span class="t-key">const</span> <span class="t-type">ElevatedButton</span>(
-                onPressed: <span class="t-key">null</span>, <span class="t-com">// null 代表停用</span>
-                child: <span class="t-type">Text</span>(<span class="t-str">&#x27;不能按&#x27;</span>),
+                <span class="t-var">onPressed</span>: <span class="t-key">null</span>, <span class="t-com">// null 代表停用</span>
+                <span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;不能按&#x27;</span>),
               ),
             ],
           ),
@@ -980,49 +1014,49 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/s07a.png" alt="APP 畫面：上面的按鈕可以按，下面的已停用" width="720" height="960" loading="lazy"><figcaption>上面的按鈕可以按，下面的已停用</figcaption></figure>
 </div>
-<p>按下「按我」後，主控台（console）會出現 <code>按鈕被按了</code>，但手機畫面不會改變。<strong>印出文字和更新畫面是兩件事</strong>。</p>
+<p>按下「按我」後，主控台（console）會出現 <code><span class="t-str">按鈕被按了</span></code>，但手機畫面不會改變。<strong>印出文字和更新畫面是兩件事</strong>。</p>
 
 <h3>會變的資料放在 State</h3>
-<p><strong>目標</strong>：按 + 按鈕，計算舉手人數。人數會改變，所以使用 <code>StatefulWidget</code>，並把人數放在它的 <code>State</code> 物件裡。</p>
+<p><strong>目標</strong>：按 + 按鈕，計算舉手人數。人數會改變，所以使用 <code><span class="t-type">StatefulWidget</span></code>，並把人數放在它的 <code><span class="t-type">State</span></code> 物件裡。</p>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>類型</th><th>資料放在哪裡</th><th>適合的情況</th></tr>
-<tr><td><code>StatelessWidget</code></td><td>由父 widget 傳入，存在 <code>final</code> 欄位</td><td>自己不需要保管會變的資料，例如 <code>RoomCard</code></td></tr>
-<tr><td><code>StatefulWidget</code></td><td>會變的資料存在 <code>State</code> 物件</td><td>需要記住會變的資料，例如人數或開關狀態</td></tr>
+<tr><td><code><span class="t-type">StatelessWidget</span></code></td><td>由父 widget 傳入，存在 <code><span class="t-key">final</span></code> 欄位</td><td>自己不需要保管會變的資料，例如 <code><span class="t-type">RoomCard</span></code></td></tr>
+<tr><td><code><span class="t-type">StatefulWidget</span></code></td><td>會變的資料存在 <code><span class="t-type">State</span></code> 物件</td><td>需要記住會變的資料，例如人數或開關狀態</td></tr>
 </table></div>
 <div class="flow"><span>事件：按下按鈕</span><b>→</b><span>狀態：在 setState 裡修改</span><b>→</b><span>Flutter 再次呼叫 build()</span><b>→</b><span>畫面顯示新的值</span></div>
 <figure class="code"><figcaption><span class="file">s07b_counter.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">CounterPage</span>()));
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">CounterPage</span>()));
 }
 
 <span class="t-key">class</span> <span class="t-type">CounterPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">CounterPage</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">CounterPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">CounterPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_CounterPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">CounterPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_CounterPageState</span>();
 }
 
-<span class="t-key">class</span> _CounterPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">CounterPage</span>&gt; {
-  <span class="t-type">int</span> _count = <span class="t-num">0</span>;
+<span class="t-key">class</span> <span class="t-type">_CounterPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">CounterPage</span>&gt; {
+  <span class="t-type">int</span> <span class="t-var">_count</span> = <span class="t-num">0</span>;
 
   <span class="t-key">void</span> <span class="t-fn">_increment</span>() {
     <span class="t-fn">setState</span>(() {
-      _count++;
+      <span class="t-var">_count</span>++;
     });
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;舉手計數器&#x27;</span>)),
-      body: <span class="t-type">Center</span>(
-        child: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">$_count</span> 人&#x27;</span>, style: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(fontSize: <span class="t-num">48</span>)),
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;舉手計數器&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-type">Center</span>(
+        <span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">$_count</span> 人&#x27;</span>, <span class="t-var">style</span>: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(<span class="t-var">fontSize</span>: <span class="t-num">48</span>)),
       ),
-      floatingActionButton: <span class="t-type">FloatingActionButton</span>(
-        tooltip: <span class="t-str">&#x27;加 1&#x27;</span>,
-        onPressed: _increment,
-        child: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.add),
+      <span class="t-var">floatingActionButton</span>: <span class="t-type">FloatingActionButton</span>(
+        <span class="t-var">tooltip</span>: <span class="t-str">&#x27;加 1&#x27;</span>,
+        <span class="t-var">onPressed</span>: <span class="t-var">_increment</span>,
+        <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">add</span>),
       ),
     );
   }
@@ -1032,64 +1066,64 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/s07b-3.png" alt="APP 畫面：按三次以後：3 人" width="720" height="960" loading="lazy"><figcaption>按三次以後：3 人</figcaption></figure>
 </div>
 <div class="table-wrap"><table class="nowrap1">
-<tr><th>動作</th><th><code>_count</code> 的變化</th><th>畫面</th></tr>
+<tr><th>動作</th><th><code><span class="t-var">_count</span></code> 的變化</th><th>畫面</th></tr>
 <tr><td>打開 APP</td><td>0</td><td>0 人</td></tr>
 <tr><td>按第 1 次</td><td>0 → 1</td><td>1 人</td></tr>
 <tr><td>按第 2 次</td><td>1 → 2</td><td>2 人</td></tr>
 <tr><td>按第 3 次</td><td>2 → 3</td><td>3 人</td></tr>
 </table></div>
 <ul>
-  <li><code>createState()</code> 建立搭配的 <code>State</code>。重新執行 <code>build()</code> 時，同一個 <code>State</code> 會保留下來，所以能記住人數。</li>
-  <li>名稱前面的 <code>_</code> 表示只有同一個 library 能使用，通常就是同一個檔案。</li>
-  <li><code>onPressed: _increment</code> 是把函式交給按鈕，後面<strong>不能加括號</strong>。</li>
+  <li><code><span class="t-fn">createState</span>()</code> 建立搭配的 <code><span class="t-type">State</span></code>。重新執行 <code><span class="t-fn">build</span>()</code> 時，同一個 <code><span class="t-type">State</span></code> 會保留下來，所以能記住人數。</li>
+  <li>名稱前面的 <code><span class="t-var">_</span></code> 表示只有同一個 library 能使用，通常就是同一個檔案。</li>
+  <li><code><span class="t-var">onPressed</span>: <span class="t-var">_increment</span></code> 是把函式交給按鈕，後面<strong>不能加括號</strong>。</li>
 </ul>
 
 <div class="callout err"><p class="callout-title">少了 setState 會怎樣？</p>
-<p>把 <code>_increment()</code> 裡的程式改成只剩 <code>_count++;</code>。按三次以後，<code>_count</code> 已經是 3，畫面卻還是 <strong>0 人</strong>。程式不會出現錯誤訊息，但 Flutter 不知道要更新畫面。範例專案的 <code>lib/s07x_no_setstate.dart</code> 可以重現這個問題。</p></div>
+<p>把 <code><span class="t-fn">_increment</span>()</code> 裡的程式改成只剩 <code><span class="t-var">_count</span>++;</code>。按三次以後，<code><span class="t-var">_count</span></code> 已經是 3，畫面卻還是 <strong>0 人</strong>。程式不會出現錯誤訊息，但 Flutter 不知道要更新畫面。範例專案的 <code><span class="t-str">lib/s07x_no_setstate.dart</span></code> 可以重現這個問題。</p></div>
 
 <h3>延伸練習：風扇開關</h3>
-<p>把狀態從整數換成 <code>bool _isOn</code>。按下按鈕後，圖示、狀態文字和按鈕文字要一起改變。想想看：這三個地方需要三個變數嗎？</p>
+<p>把狀態從整數換成 <code><span class="t-type">bool</span> <span class="t-var">_isOn</span></code>。按下按鈕後，圖示、狀態文字和按鈕文字要一起改變。想想看：這三個地方需要三個變數嗎？</p>
 <details><summary>看程式與畫面</summary>
 <figure class="code"><figcaption><span class="file">s07c_fan.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">FanPage</span>()));
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">FanPage</span>()));
 }
 
 <span class="t-key">class</span> <span class="t-type">FanPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">FanPage</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">FanPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">FanPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_FanPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">FanPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_FanPageState</span>();
 }
 
-<span class="t-key">class</span> _FanPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">FanPage</span>&gt; {
-  <span class="t-type">bool</span> _isOn = <span class="t-key">false</span>;
+<span class="t-key">class</span> <span class="t-type">_FanPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">FanPage</span>&gt; {
+  <span class="t-type">bool</span> <span class="t-var">_isOn</span> = <span class="t-key">false</span>;
 
   <span class="t-key">void</span> <span class="t-fn">_toggle</span>() {
     <span class="t-fn">setState</span>(() {
-      _isOn = !_isOn;
+      <span class="t-var">_isOn</span> = !<span class="t-var">_isOn</span>;
     });
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 風扇&#x27;</span>)),
-      body: <span class="t-type">Center</span>(
-        child: <span class="t-type">Column</span>(
-          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-          children: [
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 風扇&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-type">Center</span>(
+        <span class="t-var">child</span>: <span class="t-type">Column</span>(
+          <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+          <span class="t-var">children</span>: [
             <span class="t-type">Icon</span>(
-              _isOn ? <span class="t-type">Icons</span>.wind_power : <span class="t-type">Icons</span>.power_settings_new,
-              size: <span class="t-num">96</span>,
-              color: _isOn ? <span class="t-type">Colors</span>.teal : <span class="t-type">Colors</span>.grey,
+              <span class="t-var">_isOn</span> ? <span class="t-type">Icons</span>.<span class="t-var">wind_power</span> : <span class="t-type">Icons</span>.<span class="t-var">power_settings_new</span>,
+              <span class="t-var">size</span>: <span class="t-num">96</span>,
+              <span class="t-var">color</span>: <span class="t-var">_isOn</span> ? <span class="t-type">Colors</span>.<span class="t-var">teal</span> : <span class="t-type">Colors</span>.<span class="t-var">grey</span>,
             ),
-            <span class="t-type">Text</span>(_isOn ? <span class="t-str">&#x27;運轉中&#x27;</span> : <span class="t-str">&#x27;已關閉&#x27;</span>),
-            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+            <span class="t-type">Text</span>(<span class="t-var">_isOn</span> ? <span class="t-str">&#x27;運轉中&#x27;</span> : <span class="t-str">&#x27;已關閉&#x27;</span>),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">16</span>),
             <span class="t-type">ElevatedButton</span>(
-              onPressed: _toggle,
-              child: <span class="t-type">Text</span>(_isOn ? <span class="t-str">&#x27;關閉風扇&#x27;</span> : <span class="t-str">&#x27;開啟風扇&#x27;</span>),
+              <span class="t-var">onPressed</span>: <span class="t-var">_toggle</span>,
+              <span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-var">_isOn</span> ? <span class="t-str">&#x27;關閉風扇&#x27;</span> : <span class="t-str">&#x27;開啟風扇&#x27;</span>),
             ),
           ],
         ),
@@ -1101,35 +1135,43 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/s07c-off.png" alt="APP 畫面：_isOn 是 false" width="720" height="960" loading="lazy"><figcaption>_isOn 是 false</figcaption></figure>
 <figure class="shot"><img src="figures/flutter-ui-widgets/s07c-on.png" alt="APP 畫面：按下後，_isOn 變成 true" width="720" height="960" loading="lazy"><figcaption>按下後，_isOn 變成 true</figcaption></figure>
 </div>
-<p>一個 <code>_isOn</code> 就夠了。三個地方都根據同一個狀態決定內容，不會出現圖示已關閉、文字卻寫著運轉中的情況。</p>
+<p>一個 <code><span class="t-var">_isOn</span></code> 就夠了。三個地方都根據同一個狀態決定內容，不會出現圖示已關閉、文字卻寫著運轉中的情況。</p>
 </details>
 <p>接下來的教室環境看板，就是這一節的情境範例。</p>
 
 <h2 id="dashboard">8. 綜合實作：教室環境看板</h2>
 <!-- infographic-2026-11-29:start -->
-<figure class="deck" data-slide="dashboard" data-initial-index="0" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide"><section aria-label="資料往下，事件往上">
+<figure class="deck" data-slide="dashboard" data-initial-index="4" tabindex="0" aria-label="課堂圖解投影片"><div class="deck-stage"><div class="deck-canvas"><div class="deck-slide" hidden><section aria-label="畫面是一棵 Widget Tree">
+  <img src="figures/flutter-unit02-infographics/tree.png" alt="畫面是一棵 Widget Tree" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="從 APP 到頁面骨架">
+  <img src="figures/flutter-unit02-infographics/scaffold.png" alt="從 APP 到頁面骨架" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="橫排、直排與剩餘空間">
+  <img src="figures/flutter-unit02-infographics/layout.png" alt="橫排、直排與剩餘空間" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide" hidden><section aria-label="按鈕怎麼更新畫面">
+  <img src="figures/flutter-unit02-infographics/state.png" alt="按鈕怎麼更新畫面" width="1672" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
+</section></div><div class="deck-slide"><section aria-label="資料往下，事件往上">
   <img src="figures/flutter-unit02-infographics/dashboard.png" alt="資料往下，事件往上" width="1671" height="941" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
-</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張" disabled>◀</button><span class="deck-count" aria-live="polite">1 / 1</span><button type="button" class="deck-next" aria-label="下一張" disabled>▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0"><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
+</section></div></div></div><div class="deck-bar"><button type="button" class="deck-prev" aria-label="上一張">◀</button><span class="deck-count" aria-live="polite">5 / 5</span><button type="button" class="deck-next" aria-label="下一張">▶</button><button type="button" class="deck-full">全螢幕</button></div><figcaption class="deck-learning" aria-live="polite"><div data-note="0" hidden><p>Flutter 把小元件放進大元件，組合成 Widget Tree。例如 Scaffold 分出 AppBar 和 body，body 內的 Column 再把 Text 和 Icon 直向排列。</p><p>從畫面回推結構時，可以先找外層的版面元件，再列出它的子元件。以教室畫面為例，標題在 AppBar，溫度文字和圖示同在 body。</p></div><div data-note="1" hidden><p>MaterialApp 提供整個 APP 的主題，Scaffold 提供單頁骨架。例如教室頁面把名稱放進 AppBar，把溫度和風扇元件放進 body。</p><p>MaterialApp 的主題可讓各頁使用一致的色彩和文字樣式。要改教室頁標題，修改 AppBar。要加一張溫度卡片，就放在 body 的內容裡。</p></div><div data-note="2" hidden><p>Row 讓子元件橫排，Column 讓子元件直排。若一列公告左側要保留圖示寬度，可把右側文字包在 Expanded 裡，讓文字用剩下的寬度換行。</p><p>Row 的主軸是左右方向，Column 的主軸是上下方向。畫面縮窄時，觀察公告文字能否換行，以及旁邊的圖示是否仍能完整顯示。</p></div><div data-note="3" hidden><p>按鈕的回呼以 setState 更新 State 裡的計數，Flutter 接著重建畫面。若初值為 0，按一次後計數變成 1，重建後的 Text 才顯示 1。</p><p>把可變的計數保存在 State，畫面在 build 讀取它。連按兩次時依序顯示 1、2，可以藉此驗證按鈕回呼有更新狀態。</p></div><div data-note="4"><p>看板把目前的風扇狀態交給子卡片顯示。使用者按開關時，卡片透過回呼通知父層，由父層更新狀態並把新值傳回卡片。</p><p>依序開啟 P306 和 P308，再關掉 P306，總覽的運轉數量應依序為 1、2、1。卡片和總覽都從父層的同一份狀態取得資料。</p></div></figcaption></figure>
 <!-- infographic-2026-11-29:end -->
 <p>把前面的積木組合起來：顯示每間教室的溫度，並能開關各教室的風扇，最上方還會統計開了幾台。這裡的開關只會改變 APP 裡的狀態，還沒有連接真正的風扇。</p>
 <h3>先設計，再寫程式</h3>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>問題</th><th>這個 APP 的答案</th></tr>
-<tr><td>有哪些資料？</td><td>每間教室的名稱和溫度，由 <code>List&lt;Room&gt;</code> 傳入</td></tr>
-<tr><td>什麼會改變？</td><td>哪些教室的風扇開著，用 <code>Set&lt;String&gt; _fansOn</code> 記錄</td></tr>
+<tr><td>有哪些資料？</td><td>每間教室的名稱和溫度，由 <code><span class="t-type">List</span>&lt;<span class="t-type">Room</span>&gt;</code> 傳入</td></tr>
+<tr><td>什麼會改變？</td><td>哪些教室的風扇開著，用 <code><span class="t-type">Set</span>&lt;<span class="t-type">String</span>&gt; <span class="t-var">_fansOn</span></code> 記錄</td></tr>
 <tr><td>有什麼動作？</td><td>按下某間教室的「開風扇」或「關風扇」</td></tr>
-<tr><td>怎麼拆畫面？</td><td><code>SummaryBox</code> 顯示統計，<code>RoomCard</code> 顯示一間教室，<code>DashboardPage</code> 保管狀態</td></tr>
+<tr><td>怎麼拆畫面？</td><td><code><span class="t-type">SummaryBox</span></code> 顯示統計，<code><span class="t-type">RoomCard</span></code> 顯示一間教室，<code><span class="t-type">DashboardPage</span></code> 保管狀態</td></tr>
 </table></div>
-<p>開啟數量可以用 <code>_fansOn.length</code> 算出來，不必另外存一個變數。教室名稱是 <code>Set</code> 用來分辨教室的依據，所以<strong>不能重複</strong>。</p>
-<pre class="term">DashboardApp
-└── MaterialApp
-    └── DashboardPage（StatefulWidget，狀態：_fansOn）
-        └── Scaffold
-            ├── AppBar
-            └── ListView
-                ├── SummaryBox(fanCount)
-                ├── SizedBox
-                └── RoomCard(room, fanOn, onToggle) × 3</pre>
+<p>開啟數量可以用 <code><span class="t-var">_fansOn</span>.<span class="t-var">length</span></code> 算出來，不必另外存一個變數。教室名稱是 <code><span class="t-type">Set</span></code> 用來分辨教室的依據，所以<strong>不能重複</strong>。</p>
+<pre class="term" data-lang="tree"><span class="t-type">DashboardApp</span>
+<span class="t-com">└──</span> <span class="t-type">MaterialApp</span>
+    <span class="t-com">└──</span> <span class="t-type">DashboardPage</span>（<span class="t-type">StatefulWidget</span>，狀態：<span class="t-var">_fansOn</span>）
+        <span class="t-com">└──</span> <span class="t-type">Scaffold</span>
+            <span class="t-com">├──</span> <span class="t-type">AppBar</span>
+            <span class="t-com">└──</span> <span class="t-type">ListView</span>
+                <span class="t-com">├──</span> <span class="t-type">SummaryBox</span>(<span class="t-var">fanCount</span>)
+                <span class="t-com">├──</span> <span class="t-type">SizedBox</span>
+                <span class="t-com">└──</span> <span class="t-type">RoomCard</span>(room, <span class="t-var">fanOn</span>, <span class="t-var">onToggle</span>) × <span class="t-num">3</span></pre>
 
 <h3>資料往下傳，事件往上通知</h3>
 <p>統計區和卡片都要用到風扇狀態，所以把狀態放在它們共同的父層。資料用參數往下傳；卡片上的按鈕被按下時，再用 callback 通知父層。</p>
@@ -1157,60 +1199,60 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="code"><figcaption><span class="file">main.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(rooms: sampleRooms));
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(<span class="t-var">rooms</span>: <span class="t-var">sampleRooms</span>));
 }
 
 <span class="t-com">// 第 1 步：資料</span>
 <span class="t-key">class</span> <span class="t-type">Room</span> {
-  <span class="t-key">const</span> <span class="t-type">Room</span>({<span class="t-key">required</span> <span class="t-key">this</span>.name, <span class="t-key">required</span> <span class="t-key">this</span>.celsius});
+  <span class="t-key">const</span> <span class="t-type">Room</span>({<span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">name</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">celsius</span>});
 
-  <span class="t-key">final</span> <span class="t-type">String</span> name;
-  <span class="t-key">final</span> <span class="t-type">double</span> celsius;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">name</span>;
+  <span class="t-key">final</span> <span class="t-type">double</span> <span class="t-var">celsius</span>;
 
-  <span class="t-type">bool</span> get isHot =&gt; celsius &gt;= <span class="t-num">28</span>;
+  <span class="t-type">bool</span> <span class="t-var">get</span> <span class="t-var">isHot</span> =&gt; <span class="t-var">celsius</span> &gt;= <span class="t-num">28</span>;
 }
 
-<span class="t-key">const</span> sampleRooms = [
-  <span class="t-type">Room</span>(name: <span class="t-str">&#x27;P306&#x27;</span>, celsius: <span class="t-num">28.5</span>),
-  <span class="t-type">Room</span>(name: <span class="t-str">&#x27;P308&#x27;</span>, celsius: <span class="t-num">25.0</span>),
-  <span class="t-type">Room</span>(name: <span class="t-str">&#x27;P310&#x27;</span>, celsius: <span class="t-num">28.0</span>),
+<span class="t-key">const</span> <span class="t-var">sampleRooms</span> = [
+  <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P306&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">28.5</span>),
+  <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P308&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">25.0</span>),
+  <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;P310&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">28.0</span>),
 ];
 
 <span class="t-key">class</span> <span class="t-type">DashboardApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">DashboardApp</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.rooms});
+  <span class="t-key">const</span> <span class="t-type">DashboardApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">rooms</span>});
 
-  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Room</span>&gt; rooms;
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Room</span>&gt; <span class="t-var">rooms</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      title: <span class="t-str">&#x27;教室環境看板&#x27;</span>,
-      theme: <span class="t-type">ThemeData</span>(
-        colorScheme: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(seedColor: <span class="t-type">Colors</span>.teal),
+      <span class="t-var">title</span>: <span class="t-str">&#x27;教室環境看板&#x27;</span>,
+      <span class="t-var">theme</span>: <span class="t-type">ThemeData</span>(
+        <span class="t-var">colorScheme</span>: <span class="t-type">ColorScheme</span>.<span class="t-fn">fromSeed</span>(<span class="t-var">seedColor</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>),
       ),
-      home: <span class="t-type">DashboardPage</span>(rooms: rooms),
+      <span class="t-var">home</span>: <span class="t-type">DashboardPage</span>(<span class="t-var">rooms</span>: <span class="t-var">rooms</span>),
     );
   }
 }
 
 <span class="t-com">// 第 2 步：只負責顯示的元件</span>
 <span class="t-key">class</span> <span class="t-type">SummaryBox</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">SummaryBox</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.fanCount});
+  <span class="t-key">const</span> <span class="t-type">SummaryBox</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">fanCount</span>});
 
-  <span class="t-key">final</span> <span class="t-type">int</span> fanCount;
+  <span class="t-key">final</span> <span class="t-type">int</span> <span class="t-var">fanCount</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Container</span>(
-      padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
-      decoration: <span class="t-type">BoxDecoration</span>(
-        color: <span class="t-type">Colors</span>.teal.shade50,
-        borderRadius: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">12</span>),
+      <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">16</span>),
+      <span class="t-var">decoration</span>: <span class="t-type">BoxDecoration</span>(
+        <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>.<span class="t-var">shade50</span>,
+        <span class="t-var">borderRadius</span>: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">12</span>),
       ),
-      child: <span class="t-type">Row</span>(
-        children: [
-          <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.wind_power, color: <span class="t-type">Colors</span>.teal),
-          <span class="t-key">const</span> <span class="t-type">SizedBox</span>(width: <span class="t-num">12</span>),
+      <span class="t-var">child</span>: <span class="t-type">Row</span>(
+        <span class="t-var">children</span>: [
+          <span class="t-key">const</span> <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">wind_power</span>, <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">teal</span>),
+          <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">12</span>),
           <span class="t-type">Text</span>(<span class="t-str">&#x27;風扇開啟：<span class="t-int">$fanCount</span> 台&#x27;</span>),
         ],
       ),
@@ -1220,29 +1262,29 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 
 <span class="t-key">class</span> <span class="t-type">RoomCard</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
   <span class="t-key">const</span> <span class="t-type">RoomCard</span>({
-    <span class="t-key">super</span>.key,
-    <span class="t-key">required</span> <span class="t-key">this</span>.room,
-    <span class="t-key">required</span> <span class="t-key">this</span>.fanOn,
-    <span class="t-key">required</span> <span class="t-key">this</span>.onToggle,
+    <span class="t-key">super</span>.<span class="t-var">key</span>,
+    <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">room</span>,
+    <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">fanOn</span>,
+    <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">onToggle</span>,
   });
 
-  <span class="t-key">final</span> <span class="t-type">Room</span> room;
-  <span class="t-key">final</span> <span class="t-type">bool</span> fanOn;
-  <span class="t-key">final</span> <span class="t-type">VoidCallback</span> onToggle;
+  <span class="t-key">final</span> <span class="t-type">Room</span> <span class="t-var">room</span>;
+  <span class="t-key">final</span> <span class="t-type">bool</span> <span class="t-var">fanOn</span>;
+  <span class="t-key">final</span> <span class="t-type">VoidCallback</span> <span class="t-var">onToggle</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Card</span>(
-      child: <span class="t-type">ListTile</span>(
-        leading: <span class="t-type">Icon</span>(
-          <span class="t-type">Icons</span>.thermostat,
-          color: room.isHot ? <span class="t-type">Colors</span>.red : <span class="t-type">Colors</span>.green,
+      <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+        <span class="t-var">leading</span>: <span class="t-type">Icon</span>(
+          <span class="t-type">Icons</span>.<span class="t-var">thermostat</span>,
+          <span class="t-var">color</span>: <span class="t-var">room</span>.<span class="t-var">isHot</span> ? <span class="t-type">Colors</span>.<span class="t-var">red</span> : <span class="t-type">Colors</span>.<span class="t-var">green</span>,
         ),
-        title: <span class="t-type">Text</span>(room.name),
-        subtitle: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">${room.celsius}</span> °C，${room.isHot ? &#x27;</span>偏熱<span class="t-str">&#x27; : &#x27;</span>舒適<span class="t-str">&#x27;}&#x27;</span>),
-        trailing: <span class="t-type">ElevatedButton</span>(
-          onPressed: onToggle,
-          child: <span class="t-type">Text</span>(fanOn ? <span class="t-str">&#x27;關風扇&#x27;</span> : <span class="t-str">&#x27;開風扇&#x27;</span>),
+        <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">room</span>.<span class="t-var">name</span>),
+        <span class="t-var">subtitle</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;<span class="t-int">${room.celsius}</span> °C，<span class="t-int">${room.isHot ? &#x27;偏熱&#x27; : &#x27;舒適&#x27;}</span>&#x27;</span>),
+        <span class="t-var">trailing</span>: <span class="t-type">ElevatedButton</span>(
+          <span class="t-var">onPressed</span>: <span class="t-var">onToggle</span>,
+          <span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-var">fanOn</span> ? <span class="t-str">&#x27;關風扇&#x27;</span> : <span class="t-str">&#x27;開風扇&#x27;</span>),
         ),
       ),
     );
@@ -1251,43 +1293,43 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 
 <span class="t-com">// 第 3 步：保管狀態的頁面</span>
 <span class="t-key">class</span> <span class="t-type">DashboardPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">DashboardPage</span>({<span class="t-key">super</span>.key, <span class="t-key">required</span> <span class="t-key">this</span>.rooms});
+  <span class="t-key">const</span> <span class="t-type">DashboardPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>, <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">rooms</span>});
 
-  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Room</span>&gt; rooms;
+  <span class="t-key">final</span> <span class="t-type">List</span>&lt;<span class="t-type">Room</span>&gt; <span class="t-var">rooms</span>;
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">DashboardPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_DashboardPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">DashboardPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_DashboardPageState</span>();
 }
 
-<span class="t-key">class</span> _DashboardPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">DashboardPage</span>&gt; {
-  <span class="t-key">final</span> <span class="t-type">Set</span>&lt;<span class="t-type">String</span>&gt; _fansOn = {}; <span class="t-com">// 風扇開著的教室名稱</span>
+<span class="t-key">class</span> <span class="t-type">_DashboardPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">DashboardPage</span>&gt; {
+  <span class="t-key">final</span> <span class="t-type">Set</span>&lt;<span class="t-type">String</span>&gt; <span class="t-var">_fansOn</span> = {}; <span class="t-com">// 風扇開著的教室名稱</span>
 
-  <span class="t-key">void</span> <span class="t-fn">_toggleFan</span>(<span class="t-type">String</span> name) {
+  <span class="t-key">void</span> <span class="t-fn">_toggleFan</span>(<span class="t-type">String</span> <span class="t-var">name</span>) {
     <span class="t-fn">setState</span>(() {
-      <span class="t-key">if</span> (_fansOn.<span class="t-fn">contains</span>(name)) {
-        _fansOn.<span class="t-fn">remove</span>(name);
+      <span class="t-key">if</span> (<span class="t-var">_fansOn</span>.<span class="t-fn">contains</span>(<span class="t-var">name</span>)) {
+        <span class="t-var">_fansOn</span>.<span class="t-fn">remove</span>(<span class="t-var">name</span>);
       } <span class="t-key">else</span> {
-        _fansOn.<span class="t-fn">add</span>(name);
+        <span class="t-var">_fansOn</span>.<span class="t-fn">add</span>(<span class="t-var">name</span>);
       }
     });
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室環境看板&#x27;</span>)),
-      body: widget.rooms.isEmpty
-          ? <span class="t-key">const</span> <span class="t-type">Center</span>(child: <span class="t-type">Text</span>(<span class="t-str">&#x27;目前沒有教室資料&#x27;</span>))
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;教室環境看板&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-var">widget</span>.<span class="t-var">rooms</span>.<span class="t-var">isEmpty</span>
+          ? <span class="t-key">const</span> <span class="t-type">Center</span>(<span class="t-var">child</span>: <span class="t-type">Text</span>(<span class="t-str">&#x27;目前沒有教室資料&#x27;</span>))
           : <span class="t-type">ListView</span>(
-              padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">12</span>),
-              children: [
-                <span class="t-type">SummaryBox</span>(fanCount: _fansOn.length),
-                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
-                <span class="t-key">for</span> (<span class="t-key">final</span> room <span class="t-key">in</span> widget.rooms)
+              <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">12</span>),
+              <span class="t-var">children</span>: [
+                <span class="t-type">SummaryBox</span>(<span class="t-var">fanCount</span>: <span class="t-var">_fansOn</span>.<span class="t-var">length</span>),
+                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">8</span>),
+                <span class="t-key">for</span> (<span class="t-key">final</span> <span class="t-var">room</span> <span class="t-key">in</span> <span class="t-var">widget</span>.<span class="t-var">rooms</span>)
                   <span class="t-type">RoomCard</span>(
-                    room: room,
-                    fanOn: _fansOn.<span class="t-fn">contains</span>(room.name),
-                    onToggle: () =&gt; <span class="t-fn">_toggleFan</span>(room.name),
+                    <span class="t-var">room</span>: <span class="t-var">room</span>,
+                    <span class="t-var">fanOn</span>: <span class="t-var">_fansOn</span>.<span class="t-fn">contains</span>(<span class="t-var">room</span>.<span class="t-var">name</span>),
+                    <span class="t-var">onToggle</span>: () =&gt; <span class="t-fn">_toggleFan</span>(<span class="t-var">room</span>.<span class="t-var">name</span>),
                   ),
               ],
             ),
@@ -1299,78 +1341,78 @@ flutter run -d chrome -t lib/s03a_scaffold.dart    <span class="t-com"># 用 -t 
 <figure class="shot"><img src="figures/flutter-ui-widgets/main-1.png" alt="APP 畫面：開啟 P306 的風扇後：1 台" width="720" height="960" loading="lazy"><figcaption>開啟 P306 的風扇後：1 台</figcaption></figure>
 </div>
 <ul>
-  <li><code>VoidCallback</code> 是沒有參數、也沒有回傳值的函式型別。</li>
-  <li><code>onToggle: () =&gt; _toggleFan(room.name)</code> 會等按鈕被按下時才執行，並告訴父層是哪一間教室。</li>
-  <li>在 <code>State</code> 裡，用 <code>widget.rooms</code> 讀取 <code>DashboardPage</code> 收到的資料。</li>
-  <li><code>final Set</code> 表示變數不能改指向另一個 <code>Set</code>，但仍然可以新增或移除裡面的資料。</li>
+  <li><code><span class="t-type">VoidCallback</span></code> 是沒有參數、也沒有回傳值的函式型別。</li>
+  <li><code><span class="t-var">onToggle</span>: () =&gt; <span class="t-fn">_toggleFan</span>(<span class="t-var">room</span>.<span class="t-var">name</span>)</code> 會等按鈕被按下時才執行，並告訴父層是哪一間教室。</li>
+  <li>在 <code><span class="t-type">State</span></code> 裡，用 <code><span class="t-var">widget</span>.<span class="t-var">rooms</span></code> 讀取 <code><span class="t-type">DashboardPage</span></code> 收到的資料。</li>
+  <li><code><span class="t-key">final</span> <span class="t-type">Set</span></code> 表示變數不能改指向另一個 <code><span class="t-type">Set</span></code>，但仍然可以新增或移除裡面的資料。</li>
   <li>沒有教室資料時，畫面會顯示「目前沒有教室資料」，不會只留下一片空白。</li>
 </ul>
 
 <h3>追蹤一次操作</h3>
 <div class="table-wrap"><table class="nowrap1">
-<tr><th>動作</th><th><code>_fansOn</code></th><th>重建後的畫面</th></tr>
-<tr><td>打開 APP</td><td><code>{}</code></td><td>0 台，三個按鈕都是「開風扇」</td></tr>
-<tr><td>按 P306 的按鈕</td><td><code>{P306}</code></td><td>1 台，P306 的按鈕變成「關風扇」</td></tr>
-<tr><td>按 P308 的按鈕</td><td><code>{P306, P308}</code></td><td>2 台，P306 和 P308 都是「關風扇」</td></tr>
-<tr><td>再按 P306 的按鈕</td><td><code>{P308}</code></td><td>1 台，P306 的按鈕變回「開風扇」</td></tr>
+<tr><th>動作</th><th><code><span class="t-var">_fansOn</span></code></th><th>重建後的畫面</th></tr>
+<tr><td>打開 APP</td><td><code><span class="t-key">{}</span></code></td><td>0 台，三個按鈕都是「開風扇」</td></tr>
+<tr><td>按 P306 的按鈕</td><td><code><span class="t-str">{P306}</span></code></td><td>1 台，P306 的按鈕變成「關風扇」</td></tr>
+<tr><td>按 P308 的按鈕</td><td><code><span class="t-str">{P306, P308}</span></code></td><td>2 台，P306 和 P308 都是「關風扇」</td></tr>
+<tr><td>再按 P306 的按鈕</td><td><code><span class="t-str">{P308}</span></code></td><td>1 台，P306 的按鈕變回「開風扇」</td></tr>
 </table></div>
 
 <h2 id="test">9. 用 widget test 檢查畫面</h2>
-<p>每次改完程式都手動檢查，很容易漏掉某個情況。<strong>Widget test</strong> 可以在測試環境中建立畫面、模擬點按，再檢查結果。測試檔放在專案的 <code>test/</code> 資料夾裡。</p>
+<p>每次改完程式都手動檢查，很容易漏掉某個情況。<strong>Widget test</strong> 可以在測試環境中建立畫面、模擬點按，再檢查結果。測試檔放在專案的 <code><span class="t-str">test/</span></code> 資料夾裡。</p>
 <div class="flow"><span>pumpWidget：建立畫面</span><b>→</b><span>tap：模擬點按</span><b>→</b><span>pump：更新畫面</span><b>→</b><span>expect：檢查結果</span></div>
 <figure class="code"><figcaption><span class="file">dashboard_test.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter_test/flutter_test.dart&#x27;</span>;
 <span class="t-key">import</span> <span class="t-str">&#x27;package:flutter_ui_widgets/main.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;一開始所有風扇都是關的&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(rooms: sampleRooms));
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;一開始所有風扇都是關的&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(<span class="t-var">rooms</span>: <span class="t-var">sampleRooms</span>));
 
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;風扇開啟：0 台&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>), <span class="t-fn">findsNWidgets</span>(<span class="t-num">3</span>));
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;風扇開啟：0 台&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>), <span class="t-fn">findsNWidgets</span>(<span class="t-num">3</span>));
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;按一下開風扇，再按一下關掉&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(rooms: sampleRooms));
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;按一下開風扇，再按一下關掉&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(<span class="t-var">rooms</span>: <span class="t-var">sampleRooms</span>));
 
-    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>).first);
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>(); <span class="t-com">// 請測試環境重畫畫面</span>
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;風扇開啟：1 台&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>), findsOneWidget);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">tap</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;開風扇&#x27;</span>).<span class="t-var">first</span>);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>(); <span class="t-com">// 請測試環境重畫畫面</span>
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;風扇開啟：1 台&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>), <span class="t-var">findsOneWidget</span>);
 
-    <span class="t-key">await</span> tester.<span class="t-fn">tap</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>));
-    <span class="t-key">await</span> tester.<span class="t-fn">pump</span>();
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;風扇開啟：0 台&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>), findsNothing);
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">tap</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>));
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pump</span>();
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;風扇開啟：0 台&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;關風扇&#x27;</span>), <span class="t-var">findsNothing</span>);
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;邊界值：28.0 度算偏熱，27.9 度算舒適&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;邊界值：28.0 度算偏熱，27.9 度算舒適&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pumpWidget</span>(
       <span class="t-key">const</span> <span class="t-type">DashboardApp</span>(
-        rooms: [
-          <span class="t-type">Room</span>(name: <span class="t-str">&#x27;A&#x27;</span>, celsius: <span class="t-num">28.0</span>),
-          <span class="t-type">Room</span>(name: <span class="t-str">&#x27;B&#x27;</span>, celsius: <span class="t-num">27.9</span>),
+        <span class="t-var">rooms</span>: [
+          <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;A&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">28.0</span>),
+          <span class="t-type">Room</span>(<span class="t-var">name</span>: <span class="t-str">&#x27;B&#x27;</span>, <span class="t-var">celsius</span>: <span class="t-num">27.9</span>),
         ],
       ),
     );
 
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;28.0 °C，偏熱&#x27;</span>), findsOneWidget);
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;27.9 °C，舒適&#x27;</span>), findsOneWidget);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;28.0 °C，偏熱&#x27;</span>), <span class="t-var">findsOneWidget</span>);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;27.9 °C，舒適&#x27;</span>), <span class="t-var">findsOneWidget</span>);
   });
 
-  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;沒有教室時顯示提示文字&#x27;</span>, (tester) <span class="t-key">async</span> {
-    <span class="t-key">await</span> tester.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(rooms: []));
+  <span class="t-fn">testWidgets</span>(<span class="t-str">&#x27;沒有教室時顯示提示文字&#x27;</span>, (<span class="t-var">tester</span>) <span class="t-key">async</span> {
+    <span class="t-key">await</span> <span class="t-var">tester</span>.<span class="t-fn">pumpWidget</span>(<span class="t-key">const</span> <span class="t-type">DashboardApp</span>(<span class="t-var">rooms</span>: []));
 
-    <span class="t-fn">expect</span>(find.<span class="t-fn">text</span>(<span class="t-str">&#x27;目前沒有教室資料&#x27;</span>), findsOneWidget);
+    <span class="t-fn">expect</span>(<span class="t-var">find</span>.<span class="t-fn">text</span>(<span class="t-str">&#x27;目前沒有教室資料&#x27;</span>), <span class="t-var">findsOneWidget</span>);
   });
 }</code></pre></figure>
 <p>在專案資料夾執行：</p>
-<pre class="term">$ flutter analyze
+<pre class="term" data-lang="shell"><span class="t-key">$</span> <span class="t-fn">flutter</span> <span class="t-var">analyze</span>
 No issues found!
-$ flutter test
+<span class="t-key">$</span> <span class="t-fn">flutter</span> <span class="t-var">test</span>
 All tests passed!</pre>
-<p>四個測試涵蓋初始畫面、開關操作、28 度的邊界值，以及沒有資料的情況。在測試裡點按後，要呼叫 <code>pump()</code> 才會更新畫面。</p>
+<p>四個測試涵蓋初始畫面、開關操作、28 度的邊界值，以及沒有資料的情況。在測試裡點按後，要呼叫 <code><span class="t-fn">pump</span>()</code> 才會更新畫面。</p>
 <div class="callout try"><p class="callout-title">故意弄壞一次</p>
-<p>把 <code>celsius &gt;= 28</code> 改成 <code>celsius &gt; 28</code>，再執行測試。先猜哪一個會失敗，再看錯誤訊息，說明測試怎麼找到問題。完成後記得改回來。</p></div>
+<p>把 <code><span class="t-var">celsius</span> &gt;= <span class="t-num">28</span></code> 改成 <code><span class="t-var">celsius</span> &gt; <span class="t-num">28</span></code>，再執行測試。先猜哪一個會失敗，再看錯誤訊息，說明測試怎麼找到問題。完成後記得改回來。</p></div>
 
 <h2 id="practice">10. 自己動手做</h2>
 <h3>練習 1：個人名片（排版）</h3>
@@ -1387,32 +1429,32 @@ All tests passed!</pre>
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;我的名片&#x27;</span>)),
-        body: <span class="t-type">Center</span>(
-          child: <span class="t-type">Container</span>(
-            padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>),
-            decoration: <span class="t-type">BoxDecoration</span>(
-              color: <span class="t-type">Colors</span>.indigo.shade50,
-              borderRadius: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">16</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;我的名片&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">Center</span>(
+          <span class="t-var">child</span>: <span class="t-type">Container</span>(
+            <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">24</span>),
+            <span class="t-var">decoration</span>: <span class="t-type">BoxDecoration</span>(
+              <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">indigo</span>.<span class="t-var">shade50</span>,
+              <span class="t-var">borderRadius</span>: <span class="t-type">BorderRadius</span>.<span class="t-fn">circular</span>(<span class="t-num">16</span>),
             ),
-            child: <span class="t-key">const</span> <span class="t-type">Column</span>(
-              mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-              children: [
-                <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.account_circle, size: <span class="t-num">80</span>, color: <span class="t-type">Colors</span>.indigo),
-                <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
-                <span class="t-type">Text</span>(<span class="t-str">&#x27;王小明&#x27;</span>, style: <span class="t-type">TextStyle</span>(fontSize: <span class="t-num">24</span>)),
-                <span class="t-type">SizedBox</span>(height: <span class="t-num">8</span>),
+            <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Column</span>(
+              <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+              <span class="t-var">children</span>: [
+                <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">account_circle</span>, <span class="t-var">size</span>: <span class="t-num">80</span>, <span class="t-var">color</span>: <span class="t-type">Colors</span>.<span class="t-var">indigo</span>),
+                <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">8</span>),
+                <span class="t-type">Text</span>(<span class="t-str">&#x27;王小明&#x27;</span>, <span class="t-var">style</span>: <span class="t-type">TextStyle</span>(<span class="t-var">fontSize</span>: <span class="t-num">24</span>)),
+                <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">8</span>),
                 <span class="t-type">Row</span>(
-                  mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-                  children: [
-                    <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.school),
-                    <span class="t-type">SizedBox</span>(width: <span class="t-num">8</span>),
+                  <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+                  <span class="t-var">children</span>: [
+                    <span class="t-type">Icon</span>(<span class="t-type">Icons</span>.<span class="t-var">school</span>),
+                    <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">8</span>),
                     <span class="t-type">Text</span>(<span class="t-str">&#x27;電子工程系&#x27;</span>),
                   ],
                 ),
@@ -1427,14 +1469,14 @@ All tests passed!</pre>
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/p1.png" alt="APP 畫面：練習 1 的參考畫面" width="720" height="960" loading="lazy"><figcaption>練習 1 的參考畫面</figcaption></figure>
 </div>
-<p>外層的 <code>Column</code> 負責直排，裡面的 <code>Row</code> 負責橫排。資料不會改變，所以用 <code>StatelessWidget</code>。如果系所名稱太長，可以用 <code>Flexible</code> 包住 <code>Row</code> 裡的 <code>Text</code>。它和 <code>Expanded</code> 一樣會限制文字可用的寬度，但不會強迫文字占滿剩餘空間。</p>
+<p>外層的 <code><span class="t-type">Column</span></code> 負責直排，裡面的 <code><span class="t-type">Row</span></code> 負責橫排。資料不會改變，所以用 <code><span class="t-type">StatelessWidget</span></code>。如果系所名稱太長，可以用 <code><span class="t-type">Flexible</span></code> 包住 <code><span class="t-type">Row</span></code> 裡的 <code><span class="t-type">Text</span></code>。它和 <code><span class="t-type">Expanded</span></code> 一樣會限制文字可用的寬度，但不會強迫文字占滿剩餘空間。</p>
 </details>
 
 <h3>練習 2：感測器清單（自訂 widget）</h3>
-<p>自訂 <code>SensorTile</code>，用參數接收圖示、名稱和數值，再用它顯示溫度、濕度和照度。提示：圖示資料（例如 <code>Icons.thermostat</code>）的型別是 <code>IconData</code>。</p>
+<p>自訂 <code><span class="t-type">SensorTile</span></code>，用參數接收圖示、名稱和數值，再用它顯示溫度、濕度和照度。提示：圖示資料（例如 <code><span class="t-type">Icons</span>.<span class="t-var">thermostat</span></code>）的型別是 <code><span class="t-type">IconData</span></code>。</p>
 <ul>
-  <li>檢查方式：增加第四個感測器時，不需要修改 <code>SensorTile</code>。</li>
-  <li>刻意漏掉一個 <code>required</code> 參數，看看編輯器顯示什麼訊息。</li>
+  <li>檢查方式：增加第四個感測器時，不需要修改 <code><span class="t-type">SensorTile</span></code>。</li>
+  <li>刻意漏掉一個 <code><span class="t-key">required</span></code> 參數，看看編輯器顯示什麼訊息。</li>
 </ul>
 <details class="solution"><summary>看參考解答</summary>
 <figure class="code"><figcaption><span class="file">p2_sensor_tile.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
@@ -1445,42 +1487,42 @@ All tests passed!</pre>
 
 <span class="t-key">class</span> <span class="t-type">SensorTile</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
   <span class="t-key">const</span> <span class="t-type">SensorTile</span>({
-    <span class="t-key">super</span>.key,
-    <span class="t-key">required</span> <span class="t-key">this</span>.icon,
-    <span class="t-key">required</span> <span class="t-key">this</span>.label,
-    <span class="t-key">required</span> <span class="t-key">this</span>.value,
+    <span class="t-key">super</span>.<span class="t-var">key</span>,
+    <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">icon</span>,
+    <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">label</span>,
+    <span class="t-key">required</span> <span class="t-key">this</span>.<span class="t-var">value</span>,
   });
 
-  <span class="t-key">final</span> <span class="t-type">IconData</span> icon;
-  <span class="t-key">final</span> <span class="t-type">String</span> label;
-  <span class="t-key">final</span> <span class="t-type">String</span> value;
+  <span class="t-key">final</span> <span class="t-type">IconData</span> <span class="t-var">icon</span>;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">label</span>;
+  <span class="t-key">final</span> <span class="t-type">String</span> <span class="t-var">value</span>;
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Card</span>(
-      child: <span class="t-type">ListTile</span>(
-        leading: <span class="t-type">Icon</span>(icon),
-        title: <span class="t-type">Text</span>(label),
-        trailing: <span class="t-type">Text</span>(value),
+      <span class="t-var">child</span>: <span class="t-type">ListTile</span>(
+        <span class="t-var">leading</span>: <span class="t-type">Icon</span>(<span class="t-var">icon</span>),
+        <span class="t-var">title</span>: <span class="t-type">Text</span>(<span class="t-var">label</span>),
+        <span class="t-var">trailing</span>: <span class="t-type">Text</span>(<span class="t-var">value</span>),
       ),
     );
   }
 }
 
 <span class="t-key">class</span> <span class="t-type">MyApp</span> <span class="t-key">extends</span> <span class="t-type">StatelessWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">MyApp</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">MaterialApp</span>(
-      home: <span class="t-type">Scaffold</span>(
-        appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 感測器&#x27;</span>)),
-        body: <span class="t-type">ListView</span>(
-          padding: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">8</span>),
-          children: <span class="t-key">const</span> [
-            <span class="t-type">SensorTile</span>(icon: <span class="t-type">Icons</span>.thermostat, label: <span class="t-str">&#x27;溫度&#x27;</span>, value: <span class="t-str">&#x27;28.5 °C&#x27;</span>),
-            <span class="t-type">SensorTile</span>(icon: <span class="t-type">Icons</span>.water_drop, label: <span class="t-str">&#x27;濕度&#x27;</span>, value: <span class="t-str">&#x27;65 %&#x27;</span>),
-            <span class="t-type">SensorTile</span>(icon: <span class="t-type">Icons</span>.light_mode, label: <span class="t-str">&#x27;照度&#x27;</span>, value: <span class="t-str">&#x27;480 lux&#x27;</span>),
+      <span class="t-var">home</span>: <span class="t-type">Scaffold</span>(
+        <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;P306 感測器&#x27;</span>)),
+        <span class="t-var">body</span>: <span class="t-type">ListView</span>(
+          <span class="t-var">padding</span>: <span class="t-key">const</span> <span class="t-type">EdgeInsets</span>.<span class="t-fn">all</span>(<span class="t-num">8</span>),
+          <span class="t-var">children</span>: <span class="t-key">const</span> [
+            <span class="t-type">SensorTile</span>(<span class="t-var">icon</span>: <span class="t-type">Icons</span>.<span class="t-var">thermostat</span>, <span class="t-var">label</span>: <span class="t-str">&#x27;溫度&#x27;</span>, <span class="t-var">value</span>: <span class="t-str">&#x27;28.5 °C&#x27;</span>),
+            <span class="t-type">SensorTile</span>(<span class="t-var">icon</span>: <span class="t-type">Icons</span>.<span class="t-var">water_drop</span>, <span class="t-var">label</span>: <span class="t-str">&#x27;濕度&#x27;</span>, <span class="t-var">value</span>: <span class="t-str">&#x27;65 %&#x27;</span>),
+            <span class="t-type">SensorTile</span>(<span class="t-var">icon</span>: <span class="t-type">Icons</span>.<span class="t-var">light_mode</span>, <span class="t-var">label</span>: <span class="t-str">&#x27;照度&#x27;</span>, <span class="t-var">value</span>: <span class="t-str">&#x27;480 lux&#x27;</span>),
           ],
         ),
       ),
@@ -1490,7 +1532,7 @@ All tests passed!</pre>
 <div class="shots">
 <figure class="shot"><img src="figures/flutter-ui-widgets/p2.png" alt="APP 畫面：練習 2 的參考畫面" width="720" height="960" loading="lazy"><figcaption>練習 2 的參考畫面</figcaption></figure>
 </div>
-<p><code>SensorTile</code> 決定版面，父 widget 決定內容。同一個 widget 收到不同參數，就能顯示不同的感測器。</p>
+<p><code><span class="t-type">SensorTile</span></code> 決定版面，父 widget 決定內容。同一個 widget 收到不同參數，就能顯示不同的感測器。</p>
 </details>
 
 <h3>練習 3：風速控制（狀態與邊界）</h3>
@@ -1504,46 +1546,46 @@ All tests passed!</pre>
 <figure class="code"><figcaption><span class="file">p3_fan_speed.dart</span><button class="copy" type="button">複製</button></figcaption><pre><code><span class="t-key">import</span> <span class="t-str">&#x27;package:flutter/material.dart&#x27;</span>;
 
 <span class="t-key">void</span> <span class="t-fn">main</span>() {
-  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(home: <span class="t-type">FanSpeedPage</span>()));
+  <span class="t-fn">runApp</span>(<span class="t-key">const</span> <span class="t-type">MaterialApp</span>(<span class="t-var">home</span>: <span class="t-type">FanSpeedPage</span>()));
 }
 
 <span class="t-key">class</span> <span class="t-type">FanSpeedPage</span> <span class="t-key">extends</span> <span class="t-type">StatefulWidget</span> {
-  <span class="t-key">const</span> <span class="t-type">FanSpeedPage</span>({<span class="t-key">super</span>.key});
+  <span class="t-key">const</span> <span class="t-type">FanSpeedPage</span>({<span class="t-key">super</span>.<span class="t-var">key</span>});
 
-  @override
-  <span class="t-type">State</span>&lt;<span class="t-type">FanSpeedPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-fn">_FanSpeedPageState</span>();
+  <span class="t-key">@override</span>
+  <span class="t-type">State</span>&lt;<span class="t-type">FanSpeedPage</span>&gt; <span class="t-fn">createState</span>() =&gt; <span class="t-type">_FanSpeedPageState</span>();
 }
 
-<span class="t-key">class</span> _FanSpeedPageState <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">FanSpeedPage</span>&gt; {
-  <span class="t-type">int</span> _speed = <span class="t-num">0</span>;
+<span class="t-key">class</span> <span class="t-type">_FanSpeedPageState</span> <span class="t-key">extends</span> <span class="t-type">State</span>&lt;<span class="t-type">FanSpeedPage</span>&gt; {
+  <span class="t-type">int</span> <span class="t-var">_speed</span> = <span class="t-num">0</span>;
 
-  <span class="t-key">void</span> <span class="t-fn">_change</span>(<span class="t-type">int</span> delta) {
+  <span class="t-key">void</span> <span class="t-fn">_change</span>(<span class="t-type">int</span> <span class="t-var">delta</span>) {
     <span class="t-fn">setState</span>(() {
-      _speed += delta;
+      <span class="t-var">_speed</span> += <span class="t-var">delta</span>;
     });
   }
 
-  @override
-  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> context) {
+  <span class="t-key">@override</span>
+  <span class="t-type">Widget</span> <span class="t-fn">build</span>(<span class="t-type">BuildContext</span> <span class="t-var">context</span>) {
     <span class="t-key">return</span> <span class="t-type">Scaffold</span>(
-      appBar: <span class="t-type">AppBar</span>(title: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;風速控制&#x27;</span>)),
-      body: <span class="t-type">Center</span>(
-        child: <span class="t-type">Column</span>(
-          mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-          children: [
-            <span class="t-type">Text</span>(<span class="t-str">&#x27;風速 <span class="t-int">$_speed</span>&#x27;</span>, style: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(fontSize: <span class="t-num">36</span>)),
-            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(height: <span class="t-num">16</span>),
+      <span class="t-var">appBar</span>: <span class="t-type">AppBar</span>(<span class="t-var">title</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;風速控制&#x27;</span>)),
+      <span class="t-var">body</span>: <span class="t-type">Center</span>(
+        <span class="t-var">child</span>: <span class="t-type">Column</span>(
+          <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+          <span class="t-var">children</span>: [
+            <span class="t-type">Text</span>(<span class="t-str">&#x27;風速 <span class="t-int">$_speed</span>&#x27;</span>, <span class="t-var">style</span>: <span class="t-key">const</span> <span class="t-type">TextStyle</span>(<span class="t-var">fontSize</span>: <span class="t-num">36</span>)),
+            <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">height</span>: <span class="t-num">16</span>),
             <span class="t-type">Row</span>(
-              mainAxisSize: <span class="t-type">MainAxisSize</span>.min,
-              children: [
+              <span class="t-var">mainAxisSize</span>: <span class="t-type">MainAxisSize</span>.<span class="t-var">min</span>,
+              <span class="t-var">children</span>: [
                 <span class="t-type">ElevatedButton</span>(
-                  onPressed: _speed &gt; <span class="t-num">0</span> ? () =&gt; <span class="t-fn">_change</span>(-<span class="t-num">1</span>) : <span class="t-key">null</span>,
-                  child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;減速&#x27;</span>),
+                  <span class="t-var">onPressed</span>: <span class="t-var">_speed</span> &gt; <span class="t-num">0</span> ? () =&gt; <span class="t-fn">_change</span>(-<span class="t-num">1</span>) : <span class="t-key">null</span>,
+                  <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;減速&#x27;</span>),
                 ),
-                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(width: <span class="t-num">16</span>),
+                <span class="t-key">const</span> <span class="t-type">SizedBox</span>(<span class="t-var">width</span>: <span class="t-num">16</span>),
                 <span class="t-type">ElevatedButton</span>(
-                  onPressed: _speed &lt; <span class="t-num">3</span> ? () =&gt; <span class="t-fn">_change</span>(<span class="t-num">1</span>) : <span class="t-key">null</span>,
-                  child: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;加速&#x27;</span>),
+                  <span class="t-var">onPressed</span>: <span class="t-var">_speed</span> &lt; <span class="t-num">3</span> ? () =&gt; <span class="t-fn">_change</span>(<span class="t-num">1</span>) : <span class="t-key">null</span>,
+                  <span class="t-var">child</span>: <span class="t-key">const</span> <span class="t-type">Text</span>(<span class="t-str">&#x27;加速&#x27;</span>),
                 ),
               ],
             ),
@@ -1557,51 +1599,51 @@ All tests passed!</pre>
 <figure class="shot"><img src="figures/flutter-ui-widgets/p3-0.png" alt="APP 畫面：風速 0：不能再減速" width="720" height="960" loading="lazy"><figcaption>風速 0：不能再減速</figcaption></figure>
 <figure class="shot"><img src="figures/flutter-ui-widgets/p3-3.png" alt="APP 畫面：風速 3：不能再加速" width="720" height="960" loading="lazy"><figcaption>風速 3：不能再加速</figcaption></figure>
 </div>
-<p>每次執行 <code>build()</code> 時，都會根據 <code>_speed</code> 決定要給按鈕 callback 還是 <code>null</code>。因此畫面和風速範圍會保持一致，使用者也按不到無效的操作。</p>
+<p>每次執行 <code><span class="t-fn">build</span>()</code> 時，都會根據 <code><span class="t-var">_speed</span></code> 決定要給按鈕 callback 還是 <code><span class="t-key">null</span></code>。因此畫面和風速範圍會保持一致，使用者也按不到無效的操作。</p>
 </details>
 
 <h3>挑戰：擴充教室環境看板</h3>
 <ul>
-  <li>在 <code>SummaryBox</code> 增加「偏熱教室：2 間」。這個數字應該存成狀態，還是從 <code>rooms</code> 算出來？說明你的理由。</li>
-  <li>在標題列增加「全部關閉」的 <code>IconButton</code>，並在沒有風扇開啟時停用它。</li>
+  <li>在 <code><span class="t-type">SummaryBox</span></code> 增加「偏熱教室：2 間」。這個數字應該存成狀態，還是從 <code><span class="t-var">rooms</span></code> 算出來？說明你的理由。</li>
+  <li>在標題列增加「全部關閉」的 <code><span class="t-type">IconButton</span></code>，並在沒有風扇開啟時停用它。</li>
   <li>替「全部關閉」寫一個測試：先開兩台風扇，按下按鈕後，確認統計變回 0 台。</li>
 </ul>
 <h3>想一想</h3>
 <ul>
-  <li>為什麼 <code>_fansOn</code> 放在 <code>DashboardPage</code> 的 <code>State</code>，不放在各個 <code>RoomCard</code> 裡？</li>
+  <li>為什麼 <code><span class="t-var">_fansOn</span></code> 放在 <code><span class="t-type">DashboardPage</span></code> 的 <code><span class="t-type">State</span></code>，不放在各個 <code><span class="t-type">RoomCard</span></code> 裡？</li>
   <li>你遇到的畫面問題，是資料、狀態還是排版造成的？你怎麼確認？</li>
 </ul>
 
 <h2 id="errors">11. 常見錯誤</h2>
 <div class="table-wrap"><table class="nowrap1">
 <tr><th>看到的狀況</th><th>可能原因</th><th>怎麼修正</th></tr>
-<tr><td>按鈕有反應，畫面沒變</td><td>修改狀態時沒有呼叫 <code>setState</code></td><td>把修改狀態的程式放進 <code>setState(() { ... })</code></td></tr>
-<tr><td>出現黃黑條紋</td><td>內容超出 <code>Row</code> 或 <code>Column</code> 的可用空間</td><td><code>Row</code> 裡的長文字可用 <code>Expanded</code>；很長的直排內容可用 <code>ListView</code></td></tr>
-<tr><td>寫 _increment() 出錯</td><td>加了括號會立刻呼叫函式；<code>void</code> 結果也不能交給 <code>onPressed</code></td><td>改成 <code>onPressed: _increment</code>；需要傳參數時，寫成 <code>() =&gt; _change(1)</code></td></tr>
-<tr><td>Container 設定顏色後出錯</td><td>同時設定了 <code>color</code> 和 <code>decoration</code></td><td>把顏色移到 <code>BoxDecoration</code> 裡</td></tr>
-<tr><td>const 那行出錯</td><td>裡面用了執行時才知道的值，例如 <code>$_count</code></td><td>移除包住那個值的 <code>const</code>，內層固定不變的部分仍可保留</td></tr>
-<tr><td>Expanded 出現錯誤</td><td>它不在 <code>Row</code>、<code>Column</code> 或 <code>Flex</code> 的正確位置</td><td>直接放進 <code>Row</code> 或 <code>Column</code> 的 <code>children</code></td></tr>
+<tr><td>按鈕有反應，畫面沒變</td><td>修改狀態時沒有呼叫 <code><span class="t-var">setState</span></code></td><td>把修改狀態的程式放進 <code><span class="t-fn">setState</span>(() { ... })</code></td></tr>
+<tr><td>出現黃黑條紋</td><td>內容超出 <code><span class="t-type">Row</span></code> 或 <code><span class="t-type">Column</span></code> 的可用空間</td><td><code><span class="t-type">Row</span></code> 裡的長文字可用 <code><span class="t-type">Expanded</span></code>；很長的直排內容可用 <code><span class="t-type">ListView</span></code></td></tr>
+<tr><td>寫 _increment() 出錯</td><td>加了括號會立刻呼叫函式；<code><span class="t-key">void</span></code> 結果也不能交給 <code><span class="t-var">onPressed</span></code></td><td>改成 <code><span class="t-var">onPressed</span>: <span class="t-var">_increment</span></code>；需要傳參數時，寫成 <code>() =&gt; <span class="t-fn">_change</span>(<span class="t-num">1</span>)</code></td></tr>
+<tr><td>Container 設定顏色後出錯</td><td>同時設定了 <code><span class="t-var">color</span></code> 和 <code><span class="t-var">decoration</span></code></td><td>把顏色移到 <code><span class="t-type">BoxDecoration</span></code> 裡</td></tr>
+<tr><td>const 那行出錯</td><td>裡面用了執行時才知道的值，例如 <code>$<span class="t-var">_count</span></code></td><td>移除包住那個值的 <code><span class="t-key">const</span></code>，內層固定不變的部分仍可保留</td></tr>
+<tr><td>Expanded 出現錯誤</td><td>它不在 <code><span class="t-type">Row</span></code>、<code><span class="t-type">Column</span></code> 或 <code><span class="t-type">Flex</span></code> 的正確位置</td><td>直接放進 <code><span class="t-type">Row</span></code> 或 <code><span class="t-type">Column</span></code> 的 <code><span class="t-var">children</span></code></td></tr>
 </table></div>
 
 <h2 id="check">12. 自我檢查</h2>
 <p>先說出自己的答案，再點開核對。</p>
-<details><summary>1. <code>child</code> 和 <code>children</code> 有什麼不同？</summary>
-<p><code>child</code> 放一個 widget，<code>children</code> 放一個 widget 清單。例如 <code>Center</code> 用 <code>child</code>，<code>Row</code> 和 <code>Column</code> 用 <code>children</code>。</p></details>
-<details><summary>2. 在 <code>Column</code> 裡，想讓內容靠左對齊，要設定哪一個軸？</summary>
-<p><code>Column</code> 的主軸是垂直方向，左右對齊屬於交叉軸，所以設定 <code>crossAxisAlignment: CrossAxisAlignment.start</code>。在由左到右的介面中，<code>start</code> 是左邊。<code>Column</code> 本身的寬度仍會受父 widget 影響，如果它只和內容一樣寬，又被放在中央，整組內容還是會在中央。</p></details>
-<details><summary>3. <code>RoomCard</code> 顯示的風扇狀態會變，為什麼仍然可以是 <code>StatelessWidget</code>？</summary>
-<p>因為狀態由父層的 <code>State</code> 保管。狀態改變後，父層會重建，並把新的 <code>fanOn</code> 傳給 <code>RoomCard</code>。卡片只負責顯示資料和通知事件。</p></details>
-<details><summary>4. 按下按鈕後，<code>debugPrint</code> 印出的數字有增加，畫面卻沒變。應該先檢查什麼？</summary>
-<p>先檢查修改狀態時有沒有呼叫 <code>setState</code>，再確認 <code>build()</code> 顯示的是同一個變數。主控台印出新值，只能證明變數改了，不代表畫面已經重建。</p></details>
-<details><summary>5. 測試裡執行 <code>tap</code> 之後，為什麼還要呼叫 <code>pump()</code>？</summary>
-<p>在測試環境中，<code>setState</code> 之後不會自動重建畫面。呼叫 <code>pump()</code> 更新畫面後，才能檢查新的內容。</p></details>
+<details><summary>1. <code><span class="t-var">child</span></code> 和 <code><span class="t-var">children</span></code> 有什麼不同？</summary>
+<p><code><span class="t-var">child</span></code> 放一個 widget，<code><span class="t-var">children</span></code> 放一個 widget 清單。例如 <code><span class="t-type">Center</span></code> 用 <code><span class="t-var">child</span></code>，<code><span class="t-type">Row</span></code> 和 <code><span class="t-type">Column</span></code> 用 <code><span class="t-var">children</span></code>。</p></details>
+<details><summary>2. 在 <code><span class="t-type">Column</span></code> 裡，想讓內容靠左對齊，要設定哪一個軸？</summary>
+<p><code><span class="t-type">Column</span></code> 的主軸是垂直方向，左右對齊屬於交叉軸，所以設定 <code><span class="t-var">crossAxisAlignment</span>: <span class="t-type">CrossAxisAlignment</span>.<span class="t-var">start</span></code>。在由左到右的介面中，<code><span class="t-var">start</span></code> 是左邊。<code><span class="t-type">Column</span></code> 本身的寬度仍會受父 widget 影響，如果它只和內容一樣寬，又被放在中央，整組內容還是會在中央。</p></details>
+<details><summary>3. <code><span class="t-type">RoomCard</span></code> 顯示的風扇狀態會變，為什麼仍然可以是 <code><span class="t-type">StatelessWidget</span></code>？</summary>
+<p>因為狀態由父層的 <code><span class="t-type">State</span></code> 保管。狀態改變後，父層會重建，並把新的 <code><span class="t-var">fanOn</span></code> 傳給 <code><span class="t-type">RoomCard</span></code>。卡片只負責顯示資料和通知事件。</p></details>
+<details><summary>4. 按下按鈕後，<code><span class="t-var">debugPrint</span></code> 印出的數字有增加，畫面卻沒變。應該先檢查什麼？</summary>
+<p>先檢查修改狀態時有沒有呼叫 <code><span class="t-var">setState</span></code>，再確認 <code><span class="t-fn">build</span>()</code> 顯示的是同一個變數。主控台印出新值，只能證明變數改了，不代表畫面已經重建。</p></details>
+<details><summary>5. 測試裡執行 <code><span class="t-var">tap</span></code> 之後，為什麼還要呼叫 <code><span class="t-fn">pump</span>()</code>？</summary>
+<p>在測試環境中，<code><span class="t-var">setState</span></code> 之後不會自動重建畫面。呼叫 <code><span class="t-fn">pump</span>()</code> 更新畫面後，才能檢查新的內容。</p></details>
 
 <h2 id="more">13. 重點整理與延伸閱讀</h2>
 <ul>
   <li>畫面由 widget 組成，排版也是 widget。</li>
-  <li><code>Row</code> 橫排，<code>Column</code> 直排；先找出主軸，再決定怎麼對齊。</li>
+  <li><code><span class="t-type">Row</span></code> 橫排，<code><span class="t-type">Column</span></code> 直排；先找出主軸，再決定怎麼對齊。</li>
   <li>把重複的版面包成 widget，用參數傳入資料。</li>
-  <li>事件發生後，在 <code>setState</code> 裡修改狀態，Flutter 就會安排重建畫面。</li>
+  <li>事件發生後，在 <code><span class="t-var">setState</span></code> 裡修改狀態，Flutter 就會安排重建畫面。</li>
   <li>多個 widget 要用同一份狀態時，把狀態放在共同的父層：<strong>資料往下傳，事件往上通知</strong>。</li>
 </ul>
 <p>想進一步了解，可以閱讀官方文件：</p>
