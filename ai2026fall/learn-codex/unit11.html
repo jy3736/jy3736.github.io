@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('learn-codex-theme');}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);var z;try{z=parseFloat(localStorage.getItem('learn-codex-text-scale'));}catch(e){}if(z>1&&z<=2)document.documentElement.style.setProperty('--text-scale',z);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
+<title>第 11 單元：一小時和 Codex 做出打地鼠</title>
+<meta name="description" content="分四個回合指揮 Codex 做出 Flutter 打地鼠遊戲：自己寫需求、親自玩測、具體回報問題，認識六個新的畫面元件，再讓遊戲在另一個平台上執行。">
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --text: #1f2328;
+  --muted: #5b6168;
+  --border: #e2ded6;
+  --accent: #0b6e69;
+  --accent-soft: #e3f2f0;
+  --on-accent: #ffffff;
+  --code-bg: #f6f5f1;
+  --code-text: #24292f;
+  --tip: #0b6e69;
+  --tip-bg: #e8f5f3;
+  --note: #2f5fb3;
+  --note-bg: #eaf0fb;
+  --warn: #a4570b;
+  --warn-bg: #fdf1e3;
+  --try: #7a3fb0;
+  --try-bg: #f3ecfa;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --radius: 12px;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --layout-w: 90%;
+  color-scheme: light;
+}
+
+/* Dark theme: set on <html data-theme="dark"> by the inline head script (OS setting, or the saved toggle choice). */
+:root[data-theme="dark"] {
+    --bg: #14171a;
+    --surface: #1b1f23;
+    --surface-2: #22272c;
+    --text: #e6e8eb;
+    --muted: #a0a7af;
+    --border: #30363d;
+    --accent: #5cc8bf;
+    --accent-soft: #173432;
+    --on-accent: #0e1a19;
+    --code-bg: #0f1215;
+    --code-text: #e6e8eb;
+    --tip: #5cc8bf;
+    --tip-bg: #15302e;
+    --note: #86a8ec;
+    --note-bg: #1a2638;
+    --warn: #eaa860;
+    --warn-bg: #33261a;
+    --try: #c49bf0;
+    --try-bg: #2a2036;
+    --shadow: none;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+/* Text size: --text-scale is set on <html> by the head script and the header A−/A+ control (1 to 2). */
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; font-size: calc(100% * var(--text-scale, 1)); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.8;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+img { max-width: 100%; }
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+.skip-link:focus { left: 1rem; }
+
+/* ---------- Layout ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.site-header .inner {
+  width: var(--layout-w);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.7rem;
+}
+.site-header .brand { font-weight: 700; color: var(--text); text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.95rem; }
+.site-header nav a { text-decoration: none; color: var(--muted); }
+.site-header nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+
+/* Hovering a nav number shows that unit's full title instantly, in a strip under the header. */
+.site-header .inner { position: relative; }
+/* the label is scaled, never the <a>: a transform on the link would make it the
+   containing block for the strip below and collapse it to the link's width */
+.site-header nav a > span { display: inline-block; transition: transform 0.12s ease; }
+.site-header nav a { transition: color 0.12s ease; }
+.site-header nav a:hover,
+.site-header nav a:focus-visible { color: var(--accent); }
+.site-header nav a:hover > span,
+.site-header nav a:focus-visible > span { transform: scale(1.18); }
+.site-header nav a[data-title]::after {
+  content: attr(data-title);
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  /* the box hugs the title: its own width plus roughly 10%, and never wider than the header */
+  width: max-content;
+  max-width: 90%;
+  padding: 0.55rem 1em;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 18%);
+  pointer-events: none;
+}
+.site-header nav a:hover::after,
+.site-header nav a:focus-visible::after { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header nav a, .site-header nav a > span { transition: none; }
+  .site-header nav a:hover > span, .site-header nav a:focus-visible > span { transform: none; }
+}
+@media (max-width: 960px) {
+  /* touch screens have no hover: the strip would stick after a tap */
+  .site-header nav a[data-title]::after { content: none; }
+}
+
+.page {
+  width: var(--layout-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: clamp(240px, 22vw, 340px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 2.4vw, 2.5rem);
+}
+
+.toc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+@media (min-width: 961px) {
+  .toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-block: 2rem;
+    /* Keep the sidebar at its normal size when the text is enlarged, so the content gets the room. */
+    zoom: calc(1 / var(--text-scale, 1));
+    max-height: calc(100vh * var(--text-scale, 1));
+  }
+}
+.toc details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 0.6rem 0.9rem; margin-top: 1rem; }
+@media (min-width: 961px) {
+  .toc ol a { font-size: clamp(0.82rem, 0.3rem + 0.75vw, 0.92rem); padding-inline: 0.5rem; }
+}
+@media (min-width: 961px) {
+  .toc details { border: 0; background: transparent; padding: 0; margin: 0; }
+}
+.toc summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.toc ol { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.toc li { margin: 0.1rem 0; }
+.toc-num { display: inline-block; min-width: 1.9em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.toc a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--text); }
+.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+
+main { min-width: 0; padding-block: 2rem 4rem; }
+
+/* ---------- Typography ---------- */
+
+.hero { margin-bottom: 2.5rem; }
+.eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 0.05em; font-size: 0.9rem; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.3; margin: 0.3rem 0 0.8rem; }
+.lead { font-size: 1.1rem; color: var(--muted); margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding: 0; list-style: none; }
+.meta li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.8rem; font-size: 0.9rem; }
+
+h2 {
+  font-size: 1.6rem;
+  line-height: 1.4;
+  margin: 3.5rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+h2 .num { color: var(--accent); margin-right: 0.4rem; }
+h3 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; line-height: 1.5; }
+h4 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+p, ul, ol { margin: 0.7rem 0; }
+li { margin: 0.25rem 0; }
+strong { font-weight: 700; }
+
+:not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.05em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0.05em 0.4em;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+/* ---------- Components ---------- */
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+.card h4 { margin: 0 0 0.3rem; }
+.card p { margin: 0.3rem 0; font-size: 0.96rem; }
+.card .tag { display: inline-block; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+
+/* Colored, fully clickable unit cards on the index page. */
+.unit-card {
+  --wc: var(--accent);
+  --wc-bg: var(--accent-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, var(--wc-bg) 0%, var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--wc) 35%, var(--border));
+  border-top: 5px solid var(--wc);
+  padding: 1.2rem 1.3rem 1rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.unit-card.unit-0 { --wc: #a35a00; --wc-bg: #fbeedb; }
+.unit-card.unit-1 { --wc: #0b6e69; --wc-bg: #dff2ef; }
+.unit-card.unit-2 { --wc: #6a3fb5; --wc-bg: #ece4fa; }
+:root[data-theme="dark"] .unit-card.unit-0 { --wc: #f0b25c; --wc-bg: #3a2a14; }
+:root[data-theme="dark"] .unit-card.unit-1 { --wc: #5cc8bf; --wc-bg: #17332f; }
+:root[data-theme="dark"] .unit-card.unit-2 { --wc: #b996f2; --wc-bg: #2a2140; }
+.unit-card .tag {
+  align-self: flex-start;
+  color: #fff;
+  background: var(--wc);
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+}
+:root[data-theme="dark"] .unit-card .tag { color: #15171a; }
+.unit-card h4 { font-size: 1.15rem; margin: 0.6rem 0 0.4rem; line-height: 1.5; }
+.unit-card .card-link { color: var(--text); text-decoration: none; }
+.unit-card .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.unit-card .card-link:focus-visible { outline: none; }
+.unit-card:has(.card-link:focus-visible) { outline: 3px solid var(--wc); outline-offset: 3px; }
+.unit-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px color-mix(in srgb, var(--wc) 25%, transparent); border-color: var(--wc); }
+.unit-card:hover .card-link { color: var(--wc); }
+.unit-card .card-cta { margin-top: auto; padding-top: 0.4rem; font-weight: 700; color: var(--wc); }
+.unit-card .download { position: relative; z-index: 1; background: var(--wc); }
+@media (prefers-reduced-motion: reduce) { .unit-card { transition: none; } .unit-card:hover { transform: none; } }
+
+.callout {
+  border-left: 4px solid var(--c);
+  background: var(--cbg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.8rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout .label { display: block; font-weight: 700; color: var(--c); margin-bottom: 0.2rem; }
+.callout.tip { --c: var(--tip); --cbg: var(--tip-bg); }
+.callout.note { --c: var(--note); --cbg: var(--note-bg); }
+.callout.warn { --c: var(--warn); --cbg: var(--warn-bg); }
+.callout.try { --c: var(--try); --cbg: var(--try-bg); }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+th:first-child, td:first-child { white-space: nowrap; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.1rem 0 0.9rem 2.8rem;
+  margin: 0;
+  border-left: 2px solid var(--border);
+  margin-left: 0.9rem;
+}
+.steps > li:last-child { border-left-color: transparent; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: -0.95rem;
+  top: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+}
+.steps > li::before { color: var(--on-accent); }
+.steps > li > :first-child { margin-top: 0; }
+
+.code {
+  margin: 1rem 0 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.code-title { font-family: var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.code-kind { color: var(--muted); font-family: var(--font); margin-right: 0.5rem; white-space: nowrap; }
+.code-kind.prompt { color: var(--try); font-weight: 700; }
+.code-kind.terminal { color: var(--note); font-weight: 700; }
+.code-kind.output { color: var(--tip); font-weight: 700; }
+.code-kind.reply { color: var(--tip); font-weight: 700; }
+.copy-btn {
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.code pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--code-text);
+  tab-size: 4;
+}
+.code pre .ln {
+  display: inline-block;
+  min-width: 2.2em;
+  margin-right: 0.9em;
+  text-align: right;
+  color: var(--muted);
+  opacity: 0.6;
+  user-select: none;
+}
+.code.prompt-block { border-color: color-mix(in srgb, var(--try) 40%, var(--border)); }
+.code.prompt-block pre { white-space: pre-wrap; font-family: var(--font); font-size: 0.95rem; }
+.code.reply-block { border-color: color-mix(in srgb, var(--tip) 40%, var(--border)); background: var(--tip-bg); }
+.code.reply-block pre { white-space: pre-wrap; font-family: var(--font); font-size: 0.95rem; }
+
+details.explain {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin: 1rem 0;
+}
+details.explain > summary {
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+}
+details.explain[open] > summary { border-bottom: 1px solid var(--border); }
+details.explain > div { padding: 0.3rem 1.1rem 0.9rem; }
+
+dl.glossary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem 1.2rem; margin: 1rem 0; }
+@media (min-width: 700px) { dl.glossary { grid-template-columns: max-content minmax(0, 1fr); } }
+dl.glossary dt { font-weight: 700; white-space: nowrap; }
+dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.5rem; margin: 1.2rem 0; padding: 0; list-style: none; }
+.flow li {
+  flex: 1 1 140px;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.flow li b { display: block; color: var(--accent); }
+
+.checklist { list-style: none; padding: 0; }
+.checklist li { position: relative; padding-left: 1.9rem; }
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.45rem 0.95rem;
+  margin: 0.3rem 0.5rem 0.3rem 0;
+}
+:root[data-theme="dark"] .download { color: var(--on-accent); }
+
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.pager a { text-decoration: none; }
+
+.site-footer { color: var(--muted); font-size: 0.85rem; padding-block: 2rem; text-align: center; width: var(--layout-w); margin: 0 auto; }
+
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.to-top[hidden] { display: none; }
+
+/* ---------- Header tools: text size + theme ---------- */
+
+.header-tools { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.text-size {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.text-size button {
+  font: inherit;
+  font-size: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.text-size .text-size-btn { font-weight: 700; }
+.text-size .text-size-value { min-width: 3.6em; border-inline: 1px solid var(--border); font-variant-numeric: tabular-nums; color: var(--muted); }
+.text-size button:hover:not(:disabled) { color: var(--accent); background: var(--accent-soft); }
+.text-size button:disabled { opacity: 0.4; cursor: default; }
+.text-size button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- Theme toggle ---------- */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Podcast player (sidebar) ---------- */
+
+.card-audio { font-size: 0.88rem; font-weight: 700; color: var(--wc, var(--accent)); }
+.part-audio { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+
+.toc-audio {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.75rem;
+  margin: 1rem 0 0;
+}
+@media (min-width: 961px) {
+  .toc-audio { margin: 0 0 1.2rem; }
+}
+.toc-audio-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem; }
+.toc-audio-title { font-weight: 700; color: var(--text); font-size: 0.86rem; display: flex; align-items: center; gap: 0.3rem; }
+.toc-audio-badge {
+  font-size: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.toc-audio-controls { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+.toc-audio-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 50%;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.1s, filter 0.15s;
+}
+.toc-audio-btn:hover { filter: brightness(1.1); transform: scale(1.06); }
+.toc-audio-btn:focus-visible, .toc-audio-progress-wrap:focus-visible, .toc-speed-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.toc-audio-progress-wrap {
+  flex: 1;
+  height: 7px;
+  background: var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.toc-audio-progress-bar { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.1s linear; }
+.toc-audio-time-row {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  margin-bottom: 0.45rem;
+}
+.toc-audio-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+.toc-speed-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.toc-speed-btns { display: flex; flex: 1; gap: 0.2rem; }
+.toc-speed-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.1rem 0;
+  font-size: 0.72rem;
+  letter-spacing: -0.02em;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--mono);
+  line-height: 1.2;
+}
+.toc-speed-btn:hover { border-color: var(--accent); color: var(--accent); }
+.toc-speed-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .toc-audio-btn, .toc-audio-progress-bar { transition: none; } }
+
+/* ---------- Sidebar QR code ---------- */
+
+.toc-qr { margin-top: 1.3rem; padding-top: 0.9rem; border-top: 1px solid var(--border); text-align: center; }
+.toc-qr-title { font-size: 0.8rem; font-weight: 700; color: var(--text); margin: 0 0 0.55rem; }
+.toc-qr-code { display: inline-block; background: #fff; padding: 0.4rem; border-radius: 6px; line-height: 0; }
+.toc-qr-code svg { display: block; width: 124px; height: 124px; }
+.toc-qr-hint { font-size: 0.72rem; color: var(--muted); margin: 0.5rem 0 0; line-height: 1.5; }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  :root { --layout-w: 92%; }
+  .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .toc-qr { display: none; }
+}
+@media (max-width: 640px) {
+  :root { --layout-w: 94%; }
+  body { font-size: calc(16px * var(--text-scale, 1)); line-height: 1.75; }
+  main { padding-block: 1.25rem 3rem; }
+  h2 { font-size: 1.4rem; margin: 2.6rem 0 0.8rem; padding-top: 1.1rem; }
+  h3 { font-size: 1.15rem; margin: 1.8rem 0 0.5rem; }
+  th, td { padding: 0.45rem 0.6rem; }
+  .callout { padding: 0.7rem 0.9rem; }
+}
+
+/* Unit sub-pages: back link in the hero and the part list on an index card. */
+.hero .meta-back { margin: 0.9rem 0 0; font-weight: 600; }
+.hero .meta-back a { color: var(--accent); text-decoration: none; }
+.hero .meta-back a:hover { text-decoration: underline; }
+.unit-card .card-parts { position: relative; z-index: 1; list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; display: grid; gap: 0.3rem; }
+.unit-card .card-parts li { font-size: 0.92rem; line-height: 1.5; }
+.unit-card .card-parts a { color: var(--wc); text-decoration: none; font-weight: 600; }
+.unit-card .card-parts a:hover { text-decoration: underline; }
+
+@media print {
+  :root, :root[data-theme="dark"] {
+    --bg: #fbfaf7; --surface: #ffffff; --surface-2: #f3f1ec; --text: #1f2328; --muted: #5b6168;
+    --border: #e2ded6; --accent: #0b6e69; --accent-soft: #e3f2f0; --on-accent: #ffffff;
+    --code-bg: #f6f5f1; --code-text: #24292f; --tip: #0b6e69; --tip-bg: #e8f5f3; --note: #2f5fb3;
+    --note-bg: #eaf0fb; --warn: #a4570b; --warn-bg: #fdf1e3; --try: #7a3fb0; --try-bg: #f3ecfa;
+    color-scheme: light;
+  }
+  .theme-toggle, .text-size, .toc-qr { display: none !important; }
+  html { font-size: 100%; }
+  .toc, .site-header nav, .copy-btn, .to-top, .skip-link { display: none !important; }
+  .page { display: block; }
+  details.explain > div { display: block; }
+  body { font-size: 12pt; background: #fff; color: #000; }
+  h2 { break-before: page; }
+  .code pre { white-space: pre-wrap; }
+}
+
+.page-figure {
+  margin: 1.5rem 0;
+  padding: 0;
+}
+.page-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: #fbf3e2;
+}
+.page-figure.shot img { width: auto; max-width: 100%; margin: 0 auto; background: #fff; }
+.page-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.lecture-slide { margin: 1.2rem 0 1.8rem; }
+.lecture-slide-open { display:block; padding:0; width:100%; border:1px solid var(--line, #708090); border-radius:12px; overflow:hidden; cursor:zoom-in; background:#faf6ed; }
+.lecture-slide-open img { display:block; width:100%; height:auto; }
+.lecture-slide figcaption { color:var(--muted); font-size:.95rem; margin-top:.5rem; }
+.lecture-slide figcaption span { white-space:nowrap; }
+.lecture-slide-open:focus-visible, .infographic-viewer button:focus-visible { outline:3px solid #ef901f; outline-offset:3px; }
+.slide-audio { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; margin-top:.6rem; padding:.6rem .9rem; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); color:var(--text); }
+.slide-audio .slide-audio-title { margin:0; font-size:.95rem; font-weight:700; text-align:left; color:inherit; }
+.slide-audio-time { margin-left:.6rem; font-weight:400; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.slide-audio audio { flex:1 1 260px; min-width:0; max-width:100%; height:40px; }
+.slide-audio-controls { flex:1 1 260px; min-width:0; display:flex; align-items:center; gap:.7rem; }
+.slide-audio .slide-audio-play { flex:none; min-width:44px; min-height:44px; padding:0; border:1px solid var(--accent); border-radius:50%; background:var(--accent-soft); color:var(--text); font-size:1rem; cursor:pointer; }
+.slide-audio input { flex:1 1 0; min-width:0; min-height:44px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.slide-audio select { flex:none; min-height:44px; padding:0 .4rem; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font:inherit; font-size:.9rem; }
+.slide-audio audio:focus-visible, .slide-audio button:focus-visible, .slide-audio input:focus-visible, .slide-audio select:focus-visible { outline:3px solid #ef901f; outline-offset:3px; }
+.infographic-viewer .slide-audio { flex:none; width:min(100%,900px); box-sizing:border-box; margin:0 auto; border-color:#4a5d78; background:#1b2c44; color:#fff; }
+.infographic-viewer .slide-audio-play, .infographic-viewer .slide-audio select { border-color:#adb9c9; background:#fff; color:#102137; }
+.infographic-viewer[hidden] { display:none; }
+.infographic-viewer { position:fixed; inset:0; z-index:10000; background:#101d2e; color:#fff; display:flex; flex-direction:column; padding:16px; box-sizing:border-box; gap:10px; }
+.infographic-viewer:fullscreen { width:100%; height:100%; }
+.infographic-viewer header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.infographic-viewer h2 { color:#fff; margin:0; border:0; padding:0; font-size:clamp(1rem,2vw,1.5rem); }
+.infographic-viewer .slide-stage { min-height:0; flex:1; display:flex; justify-content:center; align-items:center; overflow:auto; }
+.infographic-viewer img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
+.infographic-viewer .slide-controls { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; }
+.infographic-viewer button { min-width:44px; min-height:44px; padding:8px 14px; border:1px solid #adb9c9; border-radius:8px; background:#fff; color:#102137; font-size:1rem; cursor:pointer; }
+.infographic-viewer button:disabled { opacity:.4; cursor:default; }
+.infographic-viewer p { margin:0; text-align:center; font-size:.9rem; color:#ced9e8; }
+@media(max-width:600px) { .infographic-viewer { padding:10px; } .infographic-viewer header { flex-direction:column; align-items:stretch; } .infographic-viewer header button { align-self:flex-end; } }
+@media print { .slide-audio { display:none; } .lecture-slide-open { border:0; } .lecture-slide figcaption span,.infographic-viewer { display:none!important; } }
+
+.page.no-toc { grid-template-columns: minmax(0, 1fr); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="inner"><a class="brand" href="index.html">AI Agent 創作實務講義</a><nav aria-label="講義"><a href="index.html" data-title="AI Agent 創作實務講義"><span>首頁</span></a>
+<a href="unit01.html" data-title="第 1 單元：用 ChatGPT 問對問題與交辦任務"><span>單元 1</span></a>
+<a href="unit02.html" data-title="第 2 單元：用 Codex 安全地修改專案程式"><span>單元 2</span></a>
+<a href="unit03.html" data-title="第 3 單元：在 VS Code 中與 Codex 協作"><span>單元 3</span></a>
+<a href="unit04.html" data-title="第 4 單元：動手實作成績報告產生器"><span>單元 4</span></a>
+<a href="unit05.html" data-title="第 5 單元：動手實作截止日看板"><span>單元 5</span></a>
+<a href="unit06.html" data-title="第 6 單元：動手實作促銷購物車結帳試算器"><span>單元 6</span></a>
+<a href="unit07.html" data-title="第 7 單元：從機器學習到 AI Agent"><span>單元 7</span></a>
+<a href="unit08.html" data-title="第 8 單元：用技能把你的做法教給 AI"><span>單元 8</span></a>
+<a href="unit09.html" data-title="第 9 單元：用對話修正 AI 繪圖（CMOS 邏輯閘案例）"><span>單元 9</span></a>
+<a href="unit10.html" data-title="第 10 單元：用 Flutter 做出三種 App"><span>單元 10</span></a>
+<a href="unit11.html" data-title="第 11 單元：一小時和 Codex 做出打地鼠" aria-current="page"><span>單元 11</span></a></nav><div class="header-tools"><div class="text-size" role="group" aria-label="文字大小"><button class="text-size-btn" type="button" data-step="-1" aria-label="縮小文字" title="縮小文字（-）">A−</button><button class="text-size-value" type="button" aria-label="文字大小 100%，按一下恢復預設" title="恢復預設大小（0）">100%</button><button class="text-size-btn" type="button" data-step="1" aria-label="放大文字" title="放大文字（+）">A+</button></div><button class="theme-toggle" type="button" aria-label="切換主題"><span class="theme-icon" aria-hidden="true">🌙</span><span class="theme-text">深色</span></button></div></div></header>
+<div class="page">
+<aside class="toc" aria-label="本頁目錄"><details><summary>本頁目錄</summary><ol><li><a href="#goal"><span class="toc-num">01</span>學習目標</a></li>
+<li><a href="#words"><span class="toc-num">02</span>先認識幾個名詞</a></li>
+<li><a href="#play"><span class="toc-num">03</span>先玩玩看</a></li>
+<li><a href="#plan"><span class="toc-num">04</span>一小時怎麼分配</a></li>
+<li><a href="#loop"><span class="toc-num">05</span>工作節奏：你當導演，Codex 當工程師</a></li>
+<li><a href="#r0"><span class="toc-num">06</span>回合 0：建立專案並打開</a></li>
+<li><a href="#r1"><span class="toc-num">07</span>回合 1：搭出遊戲骨架</a></li>
+<li><a href="#r2"><span class="toc-num">08</span>回合 2：讓地鼠動起來，加上時間限制</a></li>
+<li><a href="#r3"><span class="toc-num">09</span>回合 3：難度、炸彈和連擊</a></li>
+<li><a href="#r4"><span class="toc-num">10</span>回合 4：玩測與除錯</a></li>
+<li><a href="#platforms"><span class="toc-num">11</span>換一個平台執行</a></li>
+<li><a href="#review"><span class="toc-num">12</span>回顧與延伸挑戰</a></li></ol></details><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 164 164" role="img" aria-label="本頁網址 QR Code" xmlns="http://www.w3.org/2000/svg" width="164" height="164" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h2m1 0h3m3 0h2m1 0h4m1 0h7m-33 1h1m5 0h1m2 0h2m2 0h3m2 0h1m2 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h2m1 0h1m1 0h1m4 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m4 0h1m2 0h1m1 0h2m1 0h1m-24 1h1m1 0h5m3 0h1m1 0h2m1 0h3m5 0h1m2 0h5m-31 1h1m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m1 0h2m1 0h2m1 0h1m-33 1h3m1 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m5 0h1m1 0h2m-31 1h2m1 0h1m3 0h1m2 0h1m2 0h1m5 0h4m1 0h1m2 0h4m-32 1h3m1 0h3m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m-29 1h3m1 0h1m1 0h2m1 0h2m1 0h3m1 0h4m1 0h2m1 0h2m2 0h1m1 0h2m-31 1h1m1 0h5m2 0h2m2 0h1m2 0h1m1 0h1m1 0h1m2 0h2m3 0h2m-32 1h2m1 0h3m1 0h1m3 0h6m4 0h1m1 0h4m2 0h2m-31 1h2m1 0h1m2 0h1m3 0h1m1 0h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-33 1h2m1 0h2m3 0h2m1 0h1m1 0h2m2 0h4m2 0h2m1 0h2m1 0h2m1 0h1m-33 1h1m5 0h6m1 0h5m3 0h1m5 0h2m1 0h2m-31 1h2m4 0h3m2 0h4m2 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-33 1h2m3 0h2m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h3m1 0h1m-32 1h1m1 0h2m3 0h5m4 0h6m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m1 0h2m1 0h2m1 0h2m1 0h1m2 0h4m4 0h1m3 0h2m2 0h2m-32 1h1m2 0h2m2 0h3m3 0h4m2 0h4m3 0h1m1 0h1m1 0h3m-33 1h1m1 0h3m1 0h2m2 0h1m2 0h1m3 0h3m2 0h7m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m2 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h8m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h2m1 0h1m4 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2m3 0h3m1 0h1m-30 1h1m5 0h1m4 0h1m1 0h1m1 0h2m3 0h3m2 0h2m1 0h3m-31 1h7m1 0h3m3 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></aside>
+<main id="main">
+<style>
+.unit11-presentation {
+  min-height: 44px;
+  padding: .55em 1em;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.unit11-presentation:hover { border-color: currentColor; }
+.unit11-presentation:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.unit11-demo { display: block; width: 100%; max-width: 460px; height: 820px; margin: 1rem auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+</style>
+<section class="hero">
+  <p class="eyebrow">第 11 單元</p>
+  <h1>一小時和 Codex 做出打地鼠</h1>
+  <p class="lead">這堂課要在一小時內，和 Codex 一起做出一個可以在瀏覽器、手機或電腦上玩的打地鼠遊戲。本頁只告訴你<strong>每個回合要完成什麼</strong>；要怎麼跟 Codex 說、遇到問題怎麼解決，由你自己探索。</p>
+  <button class="unit11-presentation" type="button" data-lecture-start="unit11" aria-haspopup="dialog">開啟課堂投影片</button>
+</section>
+
+<h2 id="goal"><span class="num">01</span>學習目標</h2>
+<figure class="lecture-slide" data-deck="unit11" data-section="goal" id="unit11-goal">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：一小時，指揮 Codex 做出打地鼠"><img src="figures/unit11-slide-overview.png" alt="一小時，指揮 Codex 做出打地鼠。四個回合：搭骨架、動起來、變好玩、玩測除錯，最後在 Web、Android、桌面上執行。右邊是遊戲畫面。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>一小時，指揮 Codex 做出打地鼠 <span>（點圖放大）</span></figcaption>
+</figure>
+<p>第 10 單元你已經和 Codex 做出 Flutter App。這一次換成遊戲，而且<strong>沒有現成的提示可以複製</strong>：每一回合的需求要由你自己說給 Codex 聽，再親自玩、親自檢查。</p>
+<p>完成這個單元後，你可以：</p>
+<ul>
+  <li>把一個遊戲拆成幾個回合，每回合寫出 Codex 做得出來的具體需求。</li>
+  <li>說出這次用到的六個畫面元件，各自在遊戲中負責什麼。</li>
+  <li>用玩測找出問題，寫出 Codex 重現得出來的錯誤回報，並確認真的修好。</li>
+  <li>讓同一個遊戲在 Web 以外的另一個平台上執行。</li>
+</ul>
+
+<h2 id="words"><span class="num">02</span>先認識幾個名詞</h2>
+<dl class="glossary">
+  <dt>Widget</dt><dd>Flutter 畫面上的元件，例如文字、按鈕、進度條。整個畫面就是由許多 Widget 組合而成。</dd>
+  <dt>動畫</dt><dd>讓畫面上的東西在一段時間內慢慢改變，例如位置、大小或透明度，而不是瞬間跳過去。</dd>
+  <dt>計時器</dt><dd>每隔一段時間自動做一件事，英文是 Timer。遊戲靠它讓時間一直往前走。</dd>
+  <dt>測試</dt><dd>由程式自動檢查規則有沒有做對，例如「分數不會變成負的」。改了程式之後，可以很快確認原本正常的功能沒有壞掉。</dd>
+  <dt>玩測</dt><dd>真人實際玩，故意用各種方式操作，找出問題和不好玩的地方。</dd>
+  <dt>bug</dt><dd>程式的錯誤：實際結果和應該發生的不一樣。</dd>
+</dl>
+
+<h2 id="play"><span class="num">03</span>先玩玩看</h2>
+<p>下面是這次要做的遊戲，按「開始」玩兩局。也可以<a href="examples/unit11/index.html" target="_blank" rel="noopener">在新分頁開啟打地鼠範例</a>（需要網路）。</p>
+<iframe class="unit11-demo" src="examples/unit11/index.html" title="打地鼠範例" loading="lazy"></iframe>
+<div class="callout tip">
+  <span class="label">邊玩邊記</span>
+  <p>寫下這個遊戲的規則：一局多久？怎樣得分？什麼情況會扣分？換難度後哪裡不一樣？畫面上有哪些元件？等一下你要把這些規則說給 Codex 聽。<strong>你說不清楚的規則，Codex 也做不出來</strong>。</p>
+</div>
+
+<h2 id="plan"><span class="num">04</span>一小時怎麼分配</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>時間</th><th>做什麼</th><th>完成的成果</th></tr></thead>
+  <tbody>
+    <tr><td>0～5 分鐘</td><td>玩範例，寫下遊戲規則</td><td>一張規則清單</td></tr>
+    <tr><td>5～12 分鐘</td><td>回合 0：建立專案並打開</td><td>在瀏覽器開得起來的 Flutter App</td></tr>
+    <tr><td>12～22 分鐘</td><td>回合 1：遊戲骨架</td><td>9 個洞、會冒地鼠、點了會得分</td></tr>
+    <tr><td>22～32 分鐘</td><td>回合 2：動畫和時間</td><td>地鼠滑進滑出、30 秒倒數、結束通知</td></tr>
+    <tr><td>32～44 分鐘</td><td>回合 3：難度、炸彈、連擊</td><td>更好玩的規則，加上通過的測試</td></tr>
+    <tr><td>44～55 分鐘</td><td>回合 4：玩測與除錯</td><td>至少找出並修好 2 個問題</td></tr>
+    <tr><td>55～60 分鐘</td><td>換平台執行，和同學交換玩</td><td>桌面版或 Android 版</td></tr>
+  </tbody>
+</table></div>
+<p>時間不夠時，回合 3 可以只做一部分；回合 1 和回合 2 是必做。</p>
+
+<h2 id="loop"><span class="num">05</span>工作節奏：你當導演，Codex 當工程師</h2>
+<figure class="lecture-slide" data-deck="unit11" data-section="loop" id="unit11-loop">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：你當導演，Codex 當工程師"><img src="figures/unit11-slide-loop.png" alt="你當導演，Codex 當工程師。四步循環：說清楚需求、Codex 動手、你親自玩、具體回報，不對就回到第一步。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>你當導演，Codex 當工程師 <span>（點圖放大）</span></figcaption>
+</figure>
+<p>本單元不提供現成的提示，<strong>每一回合的提示由你自己寫</strong>。寫之前，先確認你的提示回答了這三個問題：</p>
+<ul>
+  <li><strong>畫面上要有什麼？</strong>元件放在哪裡、長什麼樣子。</li>
+  <li><strong>規則是什麼？</strong>數字要具體，例如幾秒、幾分。</li>
+  <li><strong>怎樣算完成？</strong>做完要檢查什麼，要讓你看什麼結果。</li>
+</ul>
+<p>Codex 做出來的結果和你想的不一樣時，先想想：是 Codex 做錯了，還是你的提示沒說清楚？</p>
+<div class="callout warn">
+  <span class="label">Codex 要執行指令時，先看清楚再同意</span>
+  <p>看到刪除檔案、安裝其他軟體，或存取練習資料夾以外的地方，先問 Codex 為什麼需要。</p>
+</div>
+
+<h2 id="r0"><span class="num">06</span>回合 0：建立專案並打開</h2>
+<p><strong>目標</strong>：有一個可以在瀏覽器打開的 Flutter 專案，而且你知道每次修改後怎麼看到最新畫面。</p>
+<p>需求：</p>
+<ul>
+  <li>在 VS Code 打開一個新的空資料夾，請 Codex 在裡面建立 Flutter 專案。</li>
+  <li>專案要能做成 Web 版、Android 版和這台電腦的桌面版。</li>
+  <li>請 Codex 確認你的電腦目前可以做出哪些版本、還缺哪些工具。先不要安裝任何東西。</li>
+</ul>
+<p>驗收：</p>
+<ul class="checklist">
+  <li>Codex 打開的 App 在瀏覽器裡看得到。</li>
+  <li>你知道 Codex 改完之後，要怎麼讓畫面更新成最新版本。</li>
+</ul>
+
+<h2 id="r1"><span class="num">07</span>回合 1：搭出遊戲骨架</h2>
+<figure class="lecture-slide" data-deck="unit11" data-section="widgets" id="unit11-widgets">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：這次的新 Widget 在哪裡"><img src="figures/unit11-slide-widgets.png" alt="這次的新 Widget 在哪裡。LinearProgressIndicator 是時間條，SegmentedButton 是難度按鈕，Stack 加 Positioned 排出 9 個洞，AnimatedPositioned 讓地鼠滑出來，AnimatedScale 與 AnimatedOpacity 做出加分效果，SnackBar 顯示成績。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>這次的新 Widget 在哪裡 <span>（點圖放大）</span></figcaption>
+</figure>
+<p><strong>目標</strong>：第一版只要「能玩」。9 個洞、地鼠會冒出來、點到會得分。</p>
+<p>需求：</p>
+<ul>
+  <li>畫面上有得分和「開始」按鈕。</li>
+  <li>中間是 3×3 共 9 個洞，視窗變窄時整個棋盤跟著縮小。</li>
+  <li>按「開始」後，地鼠每隔一段時間隨機從一個洞冒出來，過一會兒縮回去。</li>
+  <li>點到地鼠得 1 分；點到空的洞不扣分。</li>
+  <li>遊戲規則和畫面分開存放。</li>
+</ul>
+<p>要探索的 Widget：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Widget</th><th>在遊戲中負責</th></tr></thead>
+  <tbody>
+    <tr><td><code>Stack</code></td><td>讓好幾個元件疊在同一個區域</td></tr>
+    <tr><td><code>Positioned</code></td><td>指定元件在 <code>Stack</code> 裡的位置和大小</td></tr>
+  </tbody>
+</table></div>
+<p>請 Codex 用 <code>Stack</code> 和 <code>Positioned</code> 排出 9 個洞，不要用 <code>GridView</code>。做完後，請它解釋每個洞的位置是怎麼決定的，直到你能自己說明為止。</p>
+<p>驗收：</p>
+<ul class="checklist">
+  <li>9 個洞排成整齊的 3×3。把瀏覽器視窗拉窄，棋盤會縮小但不會跑版。</li>
+  <li>按「開始」後，地鼠會冒出、會縮回，不會一直停在同一個洞。</li>
+  <li>快速連點同一隻地鼠兩下，只會得 1 分。</li>
+  <li>你能用自己的話說出：第 5 個洞的位置是怎麼決定的。</li>
+</ul>
+<figure class="lecture-slide" data-deck="unit11" data-section="stack" id="unit11-stack">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：Stack 疊起來，Positioned 定位置"><img src="figures/unit11-slide-stack.png" alt="Stack 疊起來，Positioned 定位置。3 乘 3 的洞，第 5 個洞特別標示。想一想：第 5 個洞的位置怎麼算、視窗變窄時怎麼一起縮小、疊在一起的元件誰在最上面。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>Stack 疊起來，Positioned 定位置 <span>（點圖放大）</span></figcaption>
+</figure>
+<p>想一想：</p>
+<ul>
+  <li>這個棋盤也可以用 <code>GridView</code> 做。用 <code>Stack</code> 有什麼好處？有什麼麻煩？</li>
+  <li>地鼠、洞口和「+1」效果文字疊在一起時，誰應該在最上面？</li>
+</ul>
+
+<h2 id="r2"><span class="num">08</span>回合 2：讓地鼠動起來，加上時間限制</h2>
+<figure class="lecture-slide" data-deck="unit11" data-section="animate" id="unit11-animate">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：只改數值，動畫自己補"><img src="figures/unit11-slide-animate.png" alt="只改數值，動畫自己補。地鼠從藏在洞裡，經過自動產生的中間畫格，到冒出來。AnimatedPositioned、AnimatedScale、AnimatedOpacity 分別負責滑動、放大和淡出。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>只改數值，動畫自己補 <span>（點圖放大）</span></figcaption>
+</figure>
+<p><strong>目標</strong>：地鼠不再「瞬間出現、瞬間消失」，每一局有 30 秒的時間限制。</p>
+<p>需求：</p>
+<ul>
+  <li>地鼠從洞口下方滑上來、再滑回去。藏起來的時候看不到半隻地鼠。</li>
+  <li>每局 30 秒，用一條會變短的時間條顯示剩下的時間，最後 5 秒變成紅色。</li>
+  <li>打中地鼠時，那個洞出現「+1」，放大後淡出。</li>
+  <li>時間到時停止遊戲，從畫面底部跳出這局的得分，並提供「再玩一次」。</li>
+</ul>
+<p>要探索的 Widget：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Widget</th><th>在遊戲中負責</th></tr></thead>
+  <tbody>
+    <tr><td><code>AnimatedPositioned</code></td><td>地鼠滑進滑出</td></tr>
+    <tr><td><code>AnimatedScale</code>、<code>AnimatedOpacity</code></td><td>「+1」放大與淡出</td></tr>
+    <tr><td><code>LinearProgressIndicator</code></td><td>剩餘時間條</td></tr>
+    <tr><td><code>SnackBar</code></td><td>時間到的成績通知</td></tr>
+    <tr><td><code>Timer</code></td><td>讓遊戲時間一直往前走</td></tr>
+  </tbody>
+</table></div>
+<p>名稱前面有 <code>Animated</code> 的 Widget 屬於同一類動畫。請 Codex 說明：它們和一般的 <code>Positioned</code>、<code>Opacity</code> 差在哪裡？</p>
+<p>驗收：</p>
+<ul class="checklist">
+  <li>地鼠是滑上來、滑下去的，藏起來時看不到。</li>
+  <li>時間條從滿的慢慢變短，最後 5 秒變紅色，歸零時遊戲停止。</li>
+  <li>「+1」會放大再消失，而且不會擋住你點下一隻地鼠。</li>
+  <li>按「再玩一次」後，新的一局和第一局的速度一樣。</li>
+</ul>
+<figure class="lecture-slide" data-deck="unit11" data-section="timer" id="unit11-timer">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：遊戲靠 Timer 一直往前走"><img src="figures/unit11-slide-timer.png" alt="遊戲靠 Timer 一直往前走。Timer 定時叫一次，遊戲規則把時間往前算一步，setState 重畫畫面。想一想：重新開始或離開畫面時 Timer 要怎麼處理，以及測試怎麼不必真的等 30 秒。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>遊戲靠 Timer 一直往前走 <span>（點圖放大）</span></figcaption>
+</figure>
+<p>想一想：</p>
+<ul>
+  <li>時間條沒有設定進度時，會長什麼樣子？為什麼不適合用來倒數？</li>
+  <li><code>SnackBar</code> 和對話框都能顯示訊息。這個遊戲為什麼選 <code>SnackBar</code>？</li>
+  <li>重新開始或離開畫面時，計時器應該怎麼處理？如果沒處理，可能發生什麼事？</li>
+</ul>
+
+<h2 id="r3"><span class="num">09</span>回合 3：難度、炸彈和連擊</h2>
+<p><strong>目標</strong>：讓遊戲更有挑戰性，並請 Codex 寫<strong>測試</strong>，之後改規則時才知道有沒有把原本正常的功能弄壞。</p>
+<p>需求：</p>
+<ul>
+  <li>可以選「簡單／普通／困難」三種難度，難度越高，地鼠停留越短、冒出越頻繁。遊戲進行中不能切換。</li>
+  <li>普通和困難會出現炸彈，點到扣 3 分，但分數不會低於 0。</li>
+  <li>連續打中 3 隻以後，每隻改成 2 分。失手時連擊歸零，「失手」包含哪些情況由你決定。</li>
+  <li>畫面顯示目前的連擊數，以及這次開啟 App 以來的最高分。</li>
+  <li>為這些規則寫測試，而且測試不能真的等 30 秒。</li>
+</ul>
+<p>三種難度的秒數、炸彈出現的機率，請參考範例的手感自己決定。</p>
+<p>要探索的 Widget：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Widget</th><th>在遊戲中負責</th></tr></thead>
+  <tbody>
+    <tr><td><code>SegmentedButton</code></td><td>三選一的難度按鈕，遊戲中要停用</td></tr>
+  </tbody>
+</table></div>
+<p>驗收：</p>
+<ul class="checklist">
+  <li>遊戲進行中，難度按鈕不能按。</li>
+  <li>簡單模式沒有炸彈；困難模式明顯比較快。</li>
+  <li>分數只有 1 分時點到炸彈，分數變成 0。</li>
+  <li>請 Codex 執行測試，結果全部通過，而且你看得懂每個測試在檢查什麼。</li>
+</ul>
+<p>想一想：</p>
+<ul>
+  <li>測試怎麼做到「不必真的等 30 秒」？</li>
+  <li>你的測試能抓到哪些錯誤？有沒有哪條規則還沒有被測到？</li>
+</ul>
+
+<h2 id="r4"><span class="num">10</span>回合 4：玩測與除錯</h2>
+<figure class="lecture-slide" data-deck="unit11" data-section="bugreport" id="unit11-bugreport">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：回報 bug，要讓 Codex 重現得出來"><img src="figures/unit11-slide-bugreport.png" alt="回報 bug，要讓 Codex 重現得出來。模糊的回報只會讓 Codex 用猜的；具體的回報包含操作步驟、預期結果、實際結果和發生頻率。Codex 說修好後，照同樣的步驟再玩一次，並執行測試。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>回報 bug，要讓 Codex 重現得出來 <span>（點圖放大）</span></figcaption>
+</figure>
+<p><strong>目標</strong>：Codex 說「完成了」，不代表遊戲沒有問題。<strong>故意用奇怪的方式玩</strong>，找出至少 2 個問題或不好玩的地方，請 Codex 修好。</p>
+<p>可以從這些操作開始試，也可以自己想更多：</p>
+<ul>
+  <li>在不同時機按「開始」或「再玩一次」。</li>
+  <li>快速連點同一個洞。</li>
+  <li>時間到之後，繼續點洞。</li>
+  <li>遊戲進行中，試著切換難度。</li>
+  <li>把視窗拉得很窄，再拉得很寬。</li>
+  <li>在剩 1 分、連擊很高時，點到炸彈或讓地鼠跑掉。</li>
+  <li>三種難度各玩一局：太難、太簡單，還是剛好？</li>
+</ul>
+<p>回報問題時要包含：</p>
+<ul>
+  <li><strong>操作步驟</strong>：別人照著做，就能看到同樣的問題。</li>
+  <li><strong>預期結果</strong>：你認為應該發生什麼。</li>
+  <li><strong>實際結果</strong>：實際發生了什麼。</li>
+  <li><strong>發生頻率</strong>：每次都會，還是偶爾才會。</li>
+</ul>
+<p>不是 bug、只是覺得不好玩時，也要說清楚<strong>要改成怎樣</strong>，而不是只說「太難了」。</p>
+<div class="callout warn">
+  <span class="label">Codex 說修好了，你還要做兩件事</span>
+  <p>第一，照原本的操作步驟<strong>再玩一次</strong>，確認問題真的不見了。第二，請 Codex 執行測試，確認<strong>原本正常的功能沒有被改壞</strong>。兩件都做到，才算修好。</p>
+</div>
+<p>想一想：</p>
+<ul>
+  <li>請 Codex「先說明原因再修改」和直接請它修改，結果有什麼不同？</li>
+  <li>你找到的問題，能不能寫成一個測試，避免以後再發生？</li>
+</ul>
+
+<h2 id="platforms"><span class="num">11</span>換一個平台執行</h2>
+<figure class="lecture-slide" data-deck="unit11" data-section="platforms" id="unit11-platforms">
+  <button class="lecture-slide-open" type="button" aria-haspopup="dialog" aria-label="開啟投影片：同一份程式，三個平台都能跑"><img src="figures/unit11-slide-platforms.png" alt="同一份程式，三個平台都能跑。Web 用 Chrome，Android 用模擬器或手機，桌面版用 Windows 或 macOS 電腦。探索：怎麼指定在哪個裝置上執行，怎麼建置正式版本。" loading="lazy" width="1920" height="1080"></button>
+  <figcaption>同一份程式，三個平台都能跑 <span>（點圖放大）</span></figcaption>
+</figure>
+<p><strong>目標</strong>：不修改遊戲本身，讓它在 Web 以外的另一個平台上執行，並和同學交換玩。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>平台</th><th>需要準備</th></tr></thead>
+  <tbody>
+    <tr><td>桌面版</td><td>這台電腦的桌面開發工具，第 10 單元做過的桌面版就是這一種</td></tr>
+    <tr><td>Android</td><td>Android 模擬器，或開啟 USB 偵錯的 Android 手機</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>請 Codex 告訴你：這台電腦可以做出哪些版本，要怎麼在你選的平台上打開遊戲。</li>
+  <li>製作失敗時，請 Codex <strong>先說明原因和要安裝什麼</strong>，你確認後再安裝。</li>
+  <li>想把遊戲交給別人玩時，問問 Codex 要交付哪些檔案，第 10 單元的「怎麼交給別人？」也可以參考。</li>
+</ul>
+<p>驗收：</p>
+<ul class="checklist">
+  <li>遊戲在桌面版或 Android 上可以完整玩一局。</li>
+  <li>你能說出：換平台時，哪些地方改了、哪些地方完全沒改。</li>
+</ul>
+
+<h2 id="review"><span class="num">12</span>回顧與延伸挑戰</h2>
+<p>和同組同學討論，用自己的話回答：</p>
+<ul>
+  <li>這一小時裡，哪一次的提示最有效？它和效果不好的提示差在哪裡？</li>
+  <li>Codex 做錯或漏掉的地方，你是怎麼發現的？</li>
+  <li>這次的六個新 Widget，各舉一個在其他 App 也用得到的例子。</li>
+  <li>如果明天要加新功能，你會先改規則還是先改畫面？為什麼？</li>
+</ul>
+<h3 id="review-more">延伸挑戰（擇一完成）</h3>
+<ul>
+  <li><strong>金色地鼠</strong>：偶爾出現特別的地鼠，分數比較高，但停留時間比較短。</li>
+  <li><strong>越玩越快</strong>：最後 10 秒，地鼠冒出的速度變快，畫面上要提醒玩家。</li>
+  <li><strong>記住最高分</strong>：關掉 App 再打開時，最高分還在。</li>
+  <li><strong>換成你的角色</strong>：把地鼠和炸彈換成你自己畫的圖片。</li>
+</ul>
+
+<nav class="pager" aria-label="上下頁"><a href="unit10.html">上一單元：第 10 單元 用 Flutter 做出三種 App</a><a href="index.html">回講義首頁</a></nav>
+
+</main>
+</div>
+<footer class="site-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p><p>本講義為課堂教材，軟體畫面與功能可能隨版本更新而調整。</p></footer>
+<button class="to-top" type="button" hidden>回到頂端</button>
+<script>
+(function () {
+  // Copy buttons: copy the raw code (without line numbers) to the clipboard.
+  document.querySelectorAll(".code").forEach(function (block) {
+    var button = block.querySelector(".copy-btn");
+    var pre = block.querySelector("pre");
+    if (!button || !pre) return;
+    button.addEventListener("click", function () {
+      var text = Array.prototype.map
+        .call(pre.querySelectorAll(".line"), function (line) {
+          return line.getAttribute("data-text");
+        })
+        .join("\n");
+      if (!text) text = pre.textContent;
+      var done = function (ok) {
+        button.textContent = ok ? "已複製" : "請手動選取";
+        setTimeout(function () { button.textContent = "複製"; }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+      } else {
+        done(fallback(text));
+      }
+    });
+  });
+
+  function fallback(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  // Highlight the current section in the table of contents.
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+  var targets = links
+    .map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); })
+    .filter(Boolean);
+  if ("IntersectionObserver" in window && targets.length) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) {
+            a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
+          });
+        });
+      },
+      { rootMargin: "0px 0px -75% 0px" }
+    );
+    targets.forEach(function (t) { observer.observe(t); });
+  }
+
+  // Close the mobile table of contents after choosing a section.
+  var tocDetails = document.querySelector(".toc details");
+  links.forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (tocDetails && window.matchMedia("(max-width: 960px)").matches) tocDetails.open = false;
+    });
+  });
+  if (tocDetails && window.matchMedia("(min-width: 961px)").matches) tocDetails.open = true;
+
+  // Theme toggle: follows the OS setting until the reader picks one; the choice is remembered per browser.
+  var root = document.documentElement;
+  var themeBtn = document.querySelector(".theme-toggle");
+  function paintTheme() {
+    if (!themeBtn) return;
+    var light = root.getAttribute("data-theme") !== "dark";
+    themeBtn.querySelector(".theme-icon").textContent = light ? "🌙" : "☀️";
+    themeBtn.querySelector(".theme-text").textContent = light ? "深色" : "淺色";
+    themeBtn.setAttribute("aria-label", light ? "切換成深色主題" : "切換成淺色主題");
+  }
+  if (themeBtn) {
+    paintTheme();
+    themeBtn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("learn-codex-theme", next); } catch (e) {}
+      paintTheme();
+    });
+  }
+
+  // Text size for presenting: A−/A+ in the header, or the +, -, 0 keys. Remembered per browser.
+  var TEXT_STEPS = [1, 1.15, 1.3, 1.5, 1.75, 2];
+  var sizeBox = document.querySelector(".text-size");
+  function currentStep() {
+    var z = parseFloat(getComputedStyle(root).getPropertyValue("--text-scale")) || 1;
+    var best = 0;
+    TEXT_STEPS.forEach(function (s, i) { if (Math.abs(s - z) < Math.abs(TEXT_STEPS[best] - z)) best = i; });
+    return best;
+  }
+  function setStep(i) {
+    i = Math.max(0, Math.min(TEXT_STEPS.length - 1, i));
+    var z = TEXT_STEPS[i];
+    if (z === 1) root.style.removeProperty("--text-scale"); else root.style.setProperty("--text-scale", z);
+    try { if (z === 1) localStorage.removeItem("learn-codex-text-scale"); else localStorage.setItem("learn-codex-text-scale", String(z)); } catch (e) {}
+    paintSize();
+  }
+  function paintSize() {
+    if (!sizeBox) return;
+    var i = currentStep(), pct = Math.round(TEXT_STEPS[i] * 100) + "%";
+    var value = sizeBox.querySelector(".text-size-value");
+    value.textContent = pct;
+    value.setAttribute("aria-label", "文字大小 " + pct + "，按一下恢復預設");
+    sizeBox.querySelector('[data-step="-1"]').disabled = i === 0;
+    sizeBox.querySelector('[data-step="1"]').disabled = i === TEXT_STEPS.length - 1;
+  }
+  if (sizeBox) {
+    paintSize();
+    sizeBox.querySelectorAll(".text-size-btn").forEach(function (b) {
+      b.addEventListener("click", function () { setStep(currentStep() + Number(b.getAttribute("data-step"))); });
+    });
+    sizeBox.querySelector(".text-size-value").addEventListener("click", function () { setStep(0); });
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === "+" || e.key === "=") setStep(currentStep() + 1);
+      else if (e.key === "-" || e.key === "_") setStep(currentStep() - 1);
+      else if (e.key === "0") setStep(0);
+      else return;
+      e.preventDefault();
+    });
+  }
+
+  // Podcast player in the sidebar.
+  var audio = document.getElementById("podcast-audio");
+  if (audio) {
+    var playBtn = document.getElementById("tocAudioPlay");
+    var timeDisplay = document.getElementById("tocAudioTime");
+    var progressWrap = document.getElementById("tocAudioProgressWrap");
+    var progressBar = document.getElementById("tocAudioProgressBar");
+    var speedBtns = Array.prototype.slice.call(document.querySelectorAll(".toc-speed-btn"));
+    var fallbackTotal = timeDisplay ? timeDisplay.textContent.split(" / ")[1] : "00:00";
+
+    var fmt = function (s) {
+      if (isNaN(s) || !isFinite(s)) return "00:00";
+      var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+      return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+    };
+    var updateUI = function () {
+      var total = audio.duration && isFinite(audio.duration) ? fmt(audio.duration) : fallbackTotal;
+      if (timeDisplay) timeDisplay.textContent = fmt(audio.currentTime) + " / " + total;
+      var pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      if (progressBar) progressBar.style.width = pct + "%";
+      if (progressWrap) {
+        progressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+        progressWrap.setAttribute("aria-valuetext", fmt(audio.currentTime));
+      }
+    };
+    var setPlaying = function (playing) {
+      if (!playBtn) return;
+      playBtn.textContent = playing ? "⏸" : "▶";
+      playBtn.setAttribute("aria-label", playing ? "暫停" : "播放");
+    };
+    var seekTo = function (t) {
+      var max = audio.duration && isFinite(audio.duration) ? audio.duration : t;
+      audio.currentTime = Math.max(0, Math.min(max, t));
+      updateUI();
+    };
+
+    if (playBtn) {
+      playBtn.addEventListener("click", function () {
+        if (audio.paused) audio.play(); else audio.pause();
+      });
+    }
+    audio.addEventListener("play", function () { setPlaying(true); });
+    audio.addEventListener("pause", function () { setPlaying(false); });
+    audio.addEventListener("ended", function () { setPlaying(false); });
+    ["timeupdate", "loadedmetadata", "durationchange"].forEach(function (ev) {
+      audio.addEventListener(ev, updateUI);
+    });
+
+    if (progressWrap) {
+      progressWrap.addEventListener("click", function (e) {
+        if (!audio.duration) return;
+        var r = progressWrap.getBoundingClientRect();
+        seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration);
+      });
+      progressWrap.addEventListener("keydown", function (e) {
+        var step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+        if (e.key === "Home") { e.preventDefault(); seekTo(0); }
+        else if (e.key === "End" && audio.duration) { e.preventDefault(); seekTo(audio.duration); }
+        else if (step) { e.preventDefault(); seekTo(audio.currentTime + step); }
+      });
+    }
+
+    speedBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var spd = parseFloat(btn.getAttribute("data-speed"));
+        if (!spd) return;
+        audio.playbackRate = spd;
+        speedBtns.forEach(function (b) {
+          var on = Math.abs(parseFloat(b.getAttribute("data-speed")) - spd) < 0.01;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+    });
+  }
+
+  // Back-to-top button.
+  var toTop = document.querySelector(".to-top");
+  if (toTop) {
+    var update = function () { toTop.hidden = window.scrollY < 800; };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  }
+})();
+
+(() => {
+  const figures = [...document.querySelectorAll('.lecture-slide')];
+  if (!figures.length) return;
+  let viewer, image, title, prev, next, full;
+  // A slide's audio player moves into the viewer while its slide is shown, then back to its figure.
+  // Each move is one DOM step, so audio that is already playing keeps playing.
+  let panel, panelHome;
+  const returnPanel = () => {
+    if (panel) panelHome.append(panel);
+    panel = panelHome = null;
+  };
+  const borrowPanel = figure => {
+    if (panelHome === figure) return;
+    panel?.querySelector('audio').pause();
+    returnPanel();
+    panel = figure.querySelector('.slide-audio');
+    if (!panel) return;
+    panelHome = figure;
+    viewer.querySelector('.slide-controls').before(panel);
+  };
+  const createViewer = () => {
+    viewer = document.createElement('div');
+  viewer.className = 'infographic-viewer';
+  viewer.hidden = true;
+  viewer.setAttribute('role', 'dialog');
+  viewer.setAttribute('aria-modal', 'true');
+  viewer.setAttribute('aria-labelledby', 'infographic-title');
+  viewer.innerHTML = `<header><h2 id="infographic-title"></h2><button type="button" data-action="close">關閉（Esc）</button></header><div class="slide-stage"><img alt=""></div><div class="slide-controls"><button type="button" data-action="prev">上一張</button><span class="slide-count" aria-live="polite"></span><button type="button" data-action="next">下一張</button><button type="button" data-action="fullscreen">全螢幕</button></div><p>← → 切換 · Home / End 首末張 · Esc 關閉</p>`;
+    image = viewer.querySelector('img');
+    title = viewer.querySelector('h2');
+    prev = viewer.querySelector('[data-action="prev"]');
+    next = viewer.querySelector('[data-action="next"]');
+    full = viewer.querySelector('[data-action="fullscreen"]');
+    prev.addEventListener('click', () => move(index - 1));
+    next.addEventListener('click', () => move(index + 1));
+    viewer.querySelector('[data-action=close]').addEventListener('click', close);
+    if (!viewer.requestFullscreen) full.hidden = true;
+    full.addEventListener('click', async () => {
+      if (document.fullscreenElement === viewer) { await close(); return; }
+      try { await viewer.requestFullscreen(); enteredFullscreen = true; }
+      catch { full.textContent = '無法開啟全螢幕'; }
+    });
+  };
+  let group = [], index = 0, opener, oldOverflow, closing = false, enteredFullscreen = false;
+  const render = () => {
+    const figure = group[index];
+    const img = figure.querySelector('img');
+    image.src = img.src;
+    image.alt = img.alt;
+    title.textContent = figure.querySelector('figcaption').firstChild.textContent.trim();
+    viewer.querySelector('.slide-count').textContent = `${index + 1} / ${group.length}`;
+    prev.disabled = index === 0;
+    next.disabled = index === group.length - 1;
+    borrowPanel(figure);
+  };
+  const move = value => { index = Math.max(0, Math.min(group.length - 1, value)); render(); };
+  const close = async () => {
+    if (!viewer || viewer.hidden || closing) return;
+    closing = true;
+    if (document.fullscreenElement === viewer) await document.exitFullscreen().catch(() => {});
+    returnPanel();
+    viewer.hidden = true;
+    viewer.remove();
+    document.body.style.overflow = oldOverflow;
+    opener?.focus({preventScroll:true});
+    enteredFullscreen = false;
+    closing = false;
+  };
+  const open = (figure, button) => {
+    createViewer();
+    opener = button;
+    const { deck, section } = figure.dataset;
+    group = figures.filter(f => deck ? f.dataset.deck === deck : f.dataset.section === section);
+    index = group.indexOf(figure);
+    oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.body.append(viewer);
+    viewer.hidden = false;
+    render();
+    viewer.querySelector('[data-action="close"]').focus();
+  };
+  figures.forEach(figure => {
+    const button = figure.querySelector('.lecture-slide-open');
+    button.addEventListener('click', () => open(figure, button));
+  });
+  document.querySelectorAll('button[data-lecture-start]').forEach(button => {
+    const first = figures.find(figure => figure.dataset.deck === button.dataset.lectureStart);
+    if (first) button.addEventListener('click', () => open(first, button));
+  });
+  // Replace the browser's audio controls: Chrome keeps key presses made inside them from the page,
+  // so Esc and the arrow keys would stop working in the viewer. Without JavaScript they stay.
+  const clock = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const slideAudios = [...document.querySelectorAll('.slide-audio audio')];
+  slideAudios.forEach(audio => {
+    const label = audio.getAttribute('aria-label');
+    const total = audio.parentElement.querySelector('.slide-audio-time');
+    const [min, sec] = total.textContent.split(':').map(Number);
+    const length = min * 60 + sec;
+    const controls = document.createElement('div');
+    controls.className = 'slide-audio-controls';
+    controls.innerHTML = `<button type="button" class="slide-audio-play">▶</button><input type="range" min="0" max="${length}" step="1" value="0"><select aria-label="播放速度">${['0.8', '1.0', '1.25', '1.5'].map(s => `<option value="${s}"${s === '1.0' ? ' selected' : ''}>${s}x</option>`).join('')}</select>`;
+    const [play, seek, speed] = controls.children;
+    seek.setAttribute('aria-label', `播放進度：${label}`);
+    const update = () => {
+      const now = Math.min(audio.currentTime, length);
+      seek.value = now;
+      seek.setAttribute('aria-valuetext', `${clock(now)}，全長 ${clock(length)}`);
+      total.textContent = `${clock(now)} / ${clock(length)}`;
+      play.textContent = audio.paused ? '▶' : '⏸';
+      play.setAttribute('aria-label', `${audio.paused ? '播放' : '暫停'}：${label}`);
+    };
+    play.addEventListener('click', () => {
+      if (audio.paused) audio.play().catch(() => { total.textContent = '無法播放，請檢查網路後再試'; });
+      else audio.pause();
+    });
+    seek.addEventListener('input', () => { audio.currentTime = Number(seek.value); update(); });
+    speed.addEventListener('change', () => slideAudios.forEach(a => {
+      a.defaultPlaybackRate = a.playbackRate = Number(speed.value);
+      a.parentElement.querySelector('select').value = speed.value;
+    }));
+    ['play', 'pause', 'ended', 'timeupdate', 'seeked'].forEach(name => audio.addEventListener(name, update));
+    audio.after(controls);
+    audio.controls = false;
+    update();
+  });
+  // Only one recording plays at a time, including the sidebar podcast.
+  document.addEventListener('play', event => {
+    document.querySelectorAll('audio').forEach(a => { if (a !== event.target) a.pause(); });
+  }, true);
+  document.addEventListener('fullscreenchange', () => {
+    if (!viewer) return;
+    full.textContent = document.fullscreenElement === viewer ? '離開全螢幕' : '全螢幕';
+    if (enteredFullscreen && !document.fullscreenElement && !closing) close();
+  });
+  document.addEventListener('keydown', event => {
+    if (!viewer || viewer.hidden) return;
+    // On the seek bar and speed menu, arrows, Home and End change their value, not the slide.
+    if (event.target.matches?.('.slide-audio input, .slide-audio select') && !['Escape','Tab'].includes(event.key)) return;
+    if (['Escape','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowLeft') move(index - 1);
+      if (event.key === 'ArrowRight') move(index + 1);
+      if (event.key === 'Home') move(0);
+      if (event.key === 'End') move(group.length - 1);
+    }
+    if (event.key === 'Tab') {
+      const buttons = [...viewer.querySelectorAll('button')].filter(b => !b.disabled && !b.hidden);
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  }, true);
+})();
+
+</script>
+</body>
+</html>
