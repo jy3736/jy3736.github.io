@@ -234,13 +234,35 @@
   // Step-through figures (tools/anim_figures.py): each step swaps classes and values that the build precomputed.
   document.querySelectorAll('figure.anim').forEach(function(fig){
     // The figure is only visible full screen (.anim-fullscreen); its .anim-open button is all the page shows.
+    var figSvg=fig.querySelector('.anim-stage svg'),figBox=figSvg&&figSvg.viewBox&&figSvg.viewBox.baseVal;
+    if(figBox&&figBox.height)figSvg.style.setProperty('--anim-min-h',Math.round(figBox.height*0.7)+'px');
     var full=fig.querySelector('.anim-full'),opener=fig.parentNode.querySelector('.anim-open'),savedOverflow='',onOpen=null,onClose=null;
     function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
+    // 符合畫面: shrinks the drawing below its 70% floor so all of it fits the stage. Shown only when the drawing would scroll.
+    var fitKey='anim-fit',fitBtn=document.createElement('button'),stageEl=fig.querySelector('.anim-stage');
+    fitBtn.type='button';fitBtn.className='anim-fit-btn';fitBtn.innerHTML='⤢<span class="anim-btn-label"> 符合畫面</span>';
+    fitBtn.setAttribute('aria-label','整張圖縮小到畫面內，不用捲動');
+    full.parentNode.insertBefore(fitBtn,full);
+    function updateFit(){
+      var on=false;try{on=localStorage.getItem(fitKey)==='1';}catch(e){}
+      fig.classList.toggle('anim-fit',on);fitBtn.setAttribute('aria-pressed',on?'true':'false');
+      if(!stageEl||!fig.classList.contains('anim-fullscreen'))return;
+      fig.classList.remove('anim-fit');
+      var needed=stageEl.scrollHeight>stageEl.clientHeight+1||stageEl.scrollWidth>stageEl.clientWidth+1;
+      fig.classList.toggle('anim-fit',on);fitBtn.hidden=!needed;
+    }
+    fitBtn.addEventListener('click',function(){
+      var on=!fig.classList.contains('anim-fit');
+      try{localStorage.setItem(fitKey,on?'1':'0');}catch(e){}
+      fig.classList.toggle('anim-fit',on);fitBtn.setAttribute('aria-pressed',on?'true':'false');
+    });
+    window.addEventListener('resize',function(){if(fig.classList.contains('anim-fullscreen')){if(refocus)refocus();updateFit();}});
+    var refocus=null;
     function setFull(on){
       var was=fig.classList.contains('anim-fullscreen');
       if(on&&!was)savedOverflow=document.documentElement.style.overflow;
       fig.classList.toggle('anim-fullscreen',on);
-      if(on){document.documentElement.style.overflow='hidden';if(!was)fig.focus({preventScroll:true});if(onOpen)onOpen();}
+      if(on){document.documentElement.style.overflow='hidden';if(!was)fig.focus({preventScroll:true});if(onOpen)onOpen();updateFit();}
       else if(was){document.documentElement.style.overflow=savedOverflow;if(onClose)onClose();opener.focus({preventScroll:true});}
     }
     function closeFull(){
@@ -280,7 +302,7 @@
       var active=fig.querySelector('.anim-ln.cur'),pane=fig.querySelector('.anim-code');
       if(active&&pane&&fig.querySelector('.anim-io'))pane.scrollTop=Math.max(0,active.offsetTop-pane.offsetTop-pane.clientHeight/2);
       say.innerHTML=st.say;count.textContent=(i+1)+' / '+steps.length;
-      follow();
+      zoom(follow);
       prev.disabled=first.disabled=i===0;next.disabled=i===steps.length-1;
       if(i===steps.length-1)stop();
     }
@@ -301,6 +323,82 @@
       }
       stage.scrollTo(stage.scrollLeft+delta(l,r,box.left,stage.clientWidth),stage.scrollTop+delta(t,b,box.top,stage.clientHeight));
     }
+    // Each step sets the drawing's viewBox: never magnified past 1.6x, and on memory drawings with 聚焦 on,
+    // zoomed to the cells and arrows in use plus the labels under them.
+    var svgEl=stage&&stage.querySelector('svg'),zoomFrame=0,zoomInstant=false,zoomBtn=null,fullBox=null;
+    if(svgEl&&svgEl.viewBox&&svgEl.viewBox.baseVal&&svgEl.viewBox.baseVal.width){
+      var vb0=svgEl.viewBox.baseVal;fullBox={x:vb0.x,y:vb0.y,w:vb0.width,h:vb0.height};
+      refocus=function(){zoomInstant=true;zoom(follow);zoomInstant=false;};
+    }else svgEl=null;
+    if(svgEl&&svgEl.classList.contains('mem')){
+      zoomBtn=document.createElement('button');zoomBtn.type='button';zoomBtn.className='anim-fit-btn anim-zoom-btn';
+      zoomBtn.innerHTML='⌖<span class="anim-btn-label"> 聚焦</span>';zoomBtn.setAttribute('aria-label','每一步自動放大目前用到的記憶體區域');
+      full.parentNode.insertBefore(zoomBtn,fitBtn);
+      zoomBtn.addEventListener('click',function(){
+        try{localStorage.setItem('anim-zoom',zoomOn()?'0':'1');}catch(e){}
+        zoom(follow);
+      });
+    }
+    function zoomOn(){try{return localStorage.getItem('anim-zoom')!=='0';}catch(e){return true;}}
+    function targetBox(){
+      var F=fullBox,box=(zoomBtn&&zoomOn()&&i>0&&activeBox())||{x:F.x,y:F.y,w:F.w,h:F.h};
+      // Never magnify past 1.6x: grow the box around its center instead.
+      var sz=stageSize(),W=sz.W,H=sz.H,f=W>0&&H>0?Math.min(W/box.w,H/box.h)/1.6:0;
+      if(f>1){box.x-=box.w*(f-1)/2;box.y-=box.h*(f-1)/2;box.w*=f;box.h*=f;}
+      // Keep the box inside the drawing; a box bigger than the drawing stays centered on it, so the 1.6x cap holds.
+      box.x=box.w>=F.w?F.x-(box.w-F.w)/2:Math.max(F.x,Math.min(box.x,F.x+F.w-box.w));
+      box.y=box.h>=F.h?F.y-(box.h-F.h)/2:Math.max(F.y,Math.min(box.y,F.y+F.h-box.h));
+      return box;
+    }
+    // Drawing area of the stage, counting scrollbar space (it goes away once the drawing fits); at most 760px wide.
+    function stageSize(){
+      var cs=getComputedStyle(stage);
+      return {W:Math.min(stage.offsetWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),760),
+        H:stage.offsetHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)};
+    }
+    // Smallest scale for this step: 0.7x, or less when that is the only way to show all of the step's
+    // changed (else highlighted) cells or current node at once.
+    function floorScale(){
+      var hot=svgEl.querySelectorAll('.cell.changed:not(.off),.fnode.cur');
+      if(!hot.length)hot=svgEl.querySelectorAll('.cell.hl:not(.off)');
+      if(!hot.length)return 0.7;
+      var l=Infinity,t=Infinity,r=-Infinity,b=-Infinity,sz=stageSize();
+      hot.forEach(function(el){var q=el.getBBox();l=Math.min(l,q.x);t=Math.min(t,q.y);r=Math.max(r,q.x+q.width);b=Math.max(b,q.y+q.height);});
+      return Math.max(0.3,Math.min(0.7,sz.H/(b-t+20),sz.W/(r-l+20)));
+    }
+    function activeBox(){
+      var cells=[],parts=[];
+      svgEl.querySelectorAll('.cell:not(.off)').forEach(function(el){var q=el.getBBox();cells.push(q);parts.push(q);});
+      if(!cells.length)return null;
+      svgEl.querySelectorAll('.ptr:not(.off)').forEach(function(el){parts.push(el.getBBox());});
+      svgEl.querySelectorAll('.mem-bracket,.mem-group').forEach(function(el){
+        var q=el.getBBox();
+        if(cells.some(function(c){return q.y>=c.y+c.height-8&&q.y<=c.y+c.height+50&&q.x<c.x+c.width&&q.x+q.width>c.x;}))parts.push(q);
+      });
+      var l=Infinity,t=Infinity,r=-Infinity,b=-Infinity,pad=18;
+      parts.forEach(function(q){l=Math.min(l,q.x);t=Math.min(t,q.y);r=Math.max(r,q.x+q.width);b=Math.max(b,q.y+q.height);});
+      return {x:l-pad,y:t-pad,w:r-l+2*pad,h:b-t+2*pad};
+    }
+    function zoom(done){
+      if(!svgEl){done();return;}
+      if(zoomBtn)zoomBtn.setAttribute('aria-pressed',zoomOn()?'true':'false');
+      if(!fig.classList.contains('anim-fullscreen')){done();return;}
+      var to=targetBox(),floor=floorScale(),cur=svgEl.viewBox.baseVal,from={x:cur.x,y:cur.y,w:cur.width,h:cur.height};
+      function apply(q){
+        svgEl.setAttribute('viewBox',[q.x,q.y,q.w,q.h].map(function(n){return Math.round(n*10)/10;}).join(' '));
+        svgEl.style.setProperty('--anim-min-h',Math.round(q.h*floor)+'px');
+      }
+      function finish(){done();updateFit();}
+      cancelAnimationFrame(zoomFrame);
+      if(zoomInstant||window.matchMedia('(prefers-reduced-motion: reduce)').matches){apply(to);finish();return;}
+      var t0=null;
+      zoomFrame=requestAnimationFrame(function tick(t){
+        if(t0===null)t0=t;
+        var p=Math.min(1,(t-t0)/350),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+        apply({x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,w:from.w+(to.w-from.w)*e,h:from.h+(to.h-from.h)*e});
+        if(p<1)zoomFrame=requestAnimationFrame(tick);else finish();
+      });
+    }
     function stop(){clearInterval(timer);timer=null;play.textContent='▶ 自動播放';play.setAttribute('aria-pressed','false');}
     function start(){
       if(i===steps.length-1)show(0);
@@ -319,7 +417,7 @@
       else if(e.key==='End'){stop();show(steps.length-1);e.preventDefault();}
     });
     // Closing pauses; opening re-centers the code pane, which cannot be measured while hidden.
-    onOpen=function(){show(i);};onClose=stop;
+    onOpen=function(){zoomInstant=true;show(i);zoomInstant=false;};onClose=stop;
     var sx=null;
     fig.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
     fig.addEventListener('touchend',function(e){
