@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('learn-codex-theme');}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);var z;try{z=parseFloat(localStorage.getItem('learn-codex-text-scale'));}catch(e){}if(z>1&&z<=2)document.documentElement.style.setProperty('--text-scale',z);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
+<title>第 12 單元：從教室風扇到智慧工廠：認識 MQTT</title>
+<meta name="description" content="從教室風扇到智慧工廠，認識 MQTT 的發布與訂閱，操作離線面板核對指令編號、資料時效與警報紀錄。">
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --text: #1f2328;
+  --muted: #5b6168;
+  --border: #e2ded6;
+  --accent: #0b6e69;
+  --accent-soft: #e3f2f0;
+  --on-accent: #ffffff;
+  --code-bg: #f6f5f1;
+  --code-text: #24292f;
+  --tip: #0b6e69;
+  --tip-bg: #e8f5f3;
+  --note: #2f5fb3;
+  --note-bg: #eaf0fb;
+  --warn: #a4570b;
+  --warn-bg: #fdf1e3;
+  --try: #7a3fb0;
+  --try-bg: #f3ecfa;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --radius: 12px;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --layout-w: 90%;
+  color-scheme: light;
+}
+
+/* Dark theme: set on <html data-theme="dark"> by the inline head script (OS setting, or the saved toggle choice). */
+:root[data-theme="dark"] {
+    --bg: #14171a;
+    --surface: #1b1f23;
+    --surface-2: #22272c;
+    --text: #e6e8eb;
+    --muted: #a0a7af;
+    --border: #30363d;
+    --accent: #5cc8bf;
+    --accent-soft: #173432;
+    --on-accent: #0e1a19;
+    --code-bg: #0f1215;
+    --code-text: #e6e8eb;
+    --tip: #5cc8bf;
+    --tip-bg: #15302e;
+    --note: #86a8ec;
+    --note-bg: #1a2638;
+    --warn: #eaa860;
+    --warn-bg: #33261a;
+    --try: #c49bf0;
+    --try-bg: #2a2036;
+    --shadow: none;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+/* Text size: --text-scale is set on <html> by the head script and the header A−/A+ control (1 to 2). */
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; font-size: calc(100% * var(--text-scale, 1)); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.8;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+img { max-width: 100%; }
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+.skip-link:focus { left: 1rem; }
+
+/* ---------- Layout ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.site-header .inner {
+  width: var(--layout-w);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.7rem;
+}
+.site-header .brand { font-weight: 700; color: var(--text); text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.95rem; }
+.site-header nav a { text-decoration: none; color: var(--muted); }
+.site-header nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+
+/* Hovering a nav number shows that unit's full title instantly, in a strip under the header. */
+.site-header .inner { position: relative; }
+/* the label is scaled, never the <a>: a transform on the link would make it the
+   containing block for the strip below and collapse it to the link's width */
+.site-header nav a > span { display: inline-block; transition: transform 0.12s ease; }
+.site-header nav a { transition: color 0.12s ease; }
+.site-header nav a:hover,
+.site-header nav a:focus-visible { color: var(--accent); }
+.site-header nav a:hover > span,
+.site-header nav a:focus-visible > span { transform: scale(1.18); }
+.site-header nav a[data-title]::after {
+  content: attr(data-title);
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  /* the box hugs the title: its own width plus roughly 10%, and never wider than the header */
+  width: max-content;
+  max-width: 90%;
+  padding: 0.55rem 1em;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 18%);
+  pointer-events: none;
+}
+.site-header nav a:hover::after,
+.site-header nav a:focus-visible::after { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header nav a, .site-header nav a > span { transition: none; }
+  .site-header nav a:hover > span, .site-header nav a:focus-visible > span { transform: none; }
+}
+@media (max-width: 960px) {
+  /* touch screens have no hover: the strip would stick after a tap */
+  .site-header nav a[data-title]::after { content: none; }
+}
+
+.page {
+  width: var(--layout-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: clamp(240px, 22vw, 340px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 2.4vw, 2.5rem);
+}
+
+.toc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+@media (min-width: 961px) {
+  .toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-block: 2rem;
+    /* Keep the sidebar at its normal size when the text is enlarged, so the content gets the room. */
+    zoom: calc(1 / var(--text-scale, 1));
+    max-height: calc(100vh * var(--text-scale, 1));
+  }
+}
+.toc details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 0.6rem 0.9rem; margin-top: 1rem; }
+@media (min-width: 961px) {
+  .toc ol a { font-size: clamp(0.82rem, 0.3rem + 0.75vw, 0.92rem); padding-inline: 0.5rem; }
+}
+@media (min-width: 961px) {
+  .toc details { border: 0; background: transparent; padding: 0; margin: 0; }
+}
+.toc summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.toc ol { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.toc li { margin: 0.1rem 0; }
+.toc-num { display: inline-block; min-width: 1.9em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.toc a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--text); }
+.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+
+main { min-width: 0; padding-block: 2rem 4rem; }
+
+/* ---------- Typography ---------- */
+
+.hero { margin-bottom: 2.5rem; }
+.eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 0.05em; font-size: 0.9rem; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.3; margin: 0.3rem 0 0.8rem; }
+.lead { font-size: 1.1rem; color: var(--muted); margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding: 0; list-style: none; }
+.meta li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.8rem; font-size: 0.9rem; }
+
+h2 {
+  font-size: 1.6rem;
+  line-height: 1.4;
+  margin: 3.5rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+h2 .num { color: var(--accent); margin-right: 0.4rem; }
+h3 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; line-height: 1.5; }
+h4 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+p, ul, ol { margin: 0.7rem 0; }
+li { margin: 0.25rem 0; }
+strong { font-weight: 700; }
+
+:not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.05em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0.05em 0.4em;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+/* ---------- Components ---------- */
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+.card h4 { margin: 0 0 0.3rem; }
+.card p { margin: 0.3rem 0; font-size: 0.96rem; }
+.card .tag { display: inline-block; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+
+/* Colored, fully clickable unit cards on the index page. */
+.unit-card {
+  --wc: var(--accent);
+  --wc-bg: var(--accent-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, var(--wc-bg) 0%, var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--wc) 35%, var(--border));
+  border-top: 5px solid var(--wc);
+  padding: 1.2rem 1.3rem 1rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.unit-card.unit-0 { --wc: #a35a00; --wc-bg: #fbeedb; }
+.unit-card.unit-1 { --wc: #0b6e69; --wc-bg: #dff2ef; }
+.unit-card.unit-2 { --wc: #6a3fb5; --wc-bg: #ece4fa; }
+:root[data-theme="dark"] .unit-card.unit-0 { --wc: #f0b25c; --wc-bg: #3a2a14; }
+:root[data-theme="dark"] .unit-card.unit-1 { --wc: #5cc8bf; --wc-bg: #17332f; }
+:root[data-theme="dark"] .unit-card.unit-2 { --wc: #b996f2; --wc-bg: #2a2140; }
+.unit-card .tag {
+  align-self: flex-start;
+  color: #fff;
+  background: var(--wc);
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+}
+:root[data-theme="dark"] .unit-card .tag { color: #15171a; }
+.unit-card h4 { font-size: 1.15rem; margin: 0.6rem 0 0.4rem; line-height: 1.5; }
+.unit-card .card-link { color: var(--text); text-decoration: none; }
+.unit-card .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.unit-card .card-link:focus-visible { outline: none; }
+.unit-card:has(.card-link:focus-visible) { outline: 3px solid var(--wc); outline-offset: 3px; }
+.unit-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px color-mix(in srgb, var(--wc) 25%, transparent); border-color: var(--wc); }
+.unit-card:hover .card-link { color: var(--wc); }
+.unit-card .card-cta { margin-top: auto; padding-top: 0.4rem; font-weight: 700; color: var(--wc); }
+.unit-card .download { position: relative; z-index: 1; background: var(--wc); }
+@media (prefers-reduced-motion: reduce) { .unit-card { transition: none; } .unit-card:hover { transform: none; } }
+
+.callout {
+  border-left: 4px solid var(--c);
+  background: var(--cbg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.8rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout .label { display: block; font-weight: 700; color: var(--c); margin-bottom: 0.2rem; }
+.callout.tip { --c: var(--tip); --cbg: var(--tip-bg); }
+.callout.note { --c: var(--note); --cbg: var(--note-bg); }
+.callout.warn { --c: var(--warn); --cbg: var(--warn-bg); }
+.callout.try { --c: var(--try); --cbg: var(--try-bg); }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+th:first-child, td:first-child { white-space: nowrap; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.1rem 0 0.9rem 2.8rem;
+  margin: 0;
+  border-left: 2px solid var(--border);
+  margin-left: 0.9rem;
+}
+.steps > li:last-child { border-left-color: transparent; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: -0.95rem;
+  top: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+}
+.steps > li::before { color: var(--on-accent); }
+.steps > li > :first-child { margin-top: 0; }
+
+.code {
+  margin: 1rem 0 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.code-title { font-family: var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.code-kind { color: var(--muted); font-family: var(--font); margin-right: 0.5rem; white-space: nowrap; }
+.code-kind.prompt { color: var(--try); font-weight: 700; }
+.code-kind.terminal { color: var(--note); font-weight: 700; }
+.code-kind.output { color: var(--tip); font-weight: 700; }
+.code-kind.reply { color: var(--tip); font-weight: 700; }
+.copy-btn {
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.code pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--code-text);
+  tab-size: 4;
+}
+.code pre .ln {
+  display: inline-block;
+  min-width: 2.2em;
+  margin-right: 0.9em;
+  text-align: right;
+  color: var(--muted);
+  opacity: 0.6;
+  user-select: none;
+}
+.code.prompt-block { border-color: color-mix(in srgb, var(--try) 40%, var(--border)); }
+.code.prompt-block pre { white-space: pre-wrap; font-family: var(--font); font-size: 0.95rem; }
+.code.reply-block { border-color: color-mix(in srgb, var(--tip) 40%, var(--border)); background: var(--tip-bg); }
+.code.reply-block pre { white-space: pre-wrap; font-family: var(--font); font-size: 0.95rem; }
+
+details.explain {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin: 1rem 0;
+}
+details.explain > summary {
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+}
+details.explain[open] > summary { border-bottom: 1px solid var(--border); }
+details.explain > div { padding: 0.3rem 1.1rem 0.9rem; }
+
+dl.glossary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem 1.2rem; margin: 1rem 0; }
+@media (min-width: 700px) { dl.glossary { grid-template-columns: max-content minmax(0, 1fr); } }
+dl.glossary dt { font-weight: 700; white-space: nowrap; }
+dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.5rem; margin: 1.2rem 0; padding: 0; list-style: none; }
+.flow li {
+  flex: 1 1 140px;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.flow li b { display: block; color: var(--accent); }
+
+.checklist { list-style: none; padding: 0; }
+.checklist li { position: relative; padding-left: 1.9rem; }
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.45rem 0.95rem;
+  margin: 0.3rem 0.5rem 0.3rem 0;
+}
+:root[data-theme="dark"] .download { color: var(--on-accent); }
+
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.pager a { text-decoration: none; }
+
+.site-footer { color: var(--muted); font-size: 0.85rem; padding-block: 2rem; text-align: center; width: var(--layout-w); margin: 0 auto; }
+
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.to-top[hidden] { display: none; }
+
+/* ---------- Header tools: text size + theme ---------- */
+
+.header-tools { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.text-size {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.text-size button {
+  font: inherit;
+  font-size: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.text-size .text-size-btn { font-weight: 700; }
+.text-size .text-size-value { min-width: 3.6em; border-inline: 1px solid var(--border); font-variant-numeric: tabular-nums; color: var(--muted); }
+.text-size button:hover:not(:disabled) { color: var(--accent); background: var(--accent-soft); }
+.text-size button:disabled { opacity: 0.4; cursor: default; }
+.text-size button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- Theme toggle ---------- */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Podcast player (sidebar) ---------- */
+
+.card-audio { font-size: 0.88rem; font-weight: 700; color: var(--wc, var(--accent)); }
+.part-audio { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+
+.toc-audio {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.75rem;
+  margin: 1rem 0 0;
+}
+@media (min-width: 961px) {
+  .toc-audio { margin: 0 0 1.2rem; }
+}
+.toc-audio-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem; }
+.toc-audio-title { font-weight: 700; color: var(--text); font-size: 0.86rem; display: flex; align-items: center; gap: 0.3rem; }
+.toc-audio-badge {
+  font-size: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.toc-audio-controls { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+.toc-audio-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 50%;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.1s, filter 0.15s;
+}
+.toc-audio-btn:hover { filter: brightness(1.1); transform: scale(1.06); }
+.toc-audio-btn:focus-visible, .toc-audio-progress-wrap:focus-visible, .toc-speed-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.toc-audio-progress-wrap {
+  flex: 1;
+  height: 7px;
+  background: var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.toc-audio-progress-bar { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.1s linear; }
+.toc-audio-time-row {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  margin-bottom: 0.45rem;
+}
+.toc-audio-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+.toc-speed-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.toc-speed-btns { display: flex; flex: 1; gap: 0.2rem; }
+.toc-speed-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.1rem 0;
+  font-size: 0.72rem;
+  letter-spacing: -0.02em;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--mono);
+  line-height: 1.2;
+}
+.toc-speed-btn:hover { border-color: var(--accent); color: var(--accent); }
+.toc-speed-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .toc-audio-btn, .toc-audio-progress-bar { transition: none; } }
+
+/* ---------- Sidebar QR code ---------- */
+
+.toc-qr { margin-top: 1.3rem; padding-top: 0.9rem; border-top: 1px solid var(--border); text-align: center; }
+.toc-qr-title { font-size: 0.8rem; font-weight: 700; color: var(--text); margin: 0 0 0.55rem; }
+.toc-qr-code { display: inline-block; background: #fff; padding: 0.4rem; border-radius: 6px; line-height: 0; }
+.toc-qr-code svg { display: block; width: 124px; height: 124px; }
+.toc-qr-hint { font-size: 0.72rem; color: var(--muted); margin: 0.5rem 0 0; line-height: 1.5; }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  :root { --layout-w: 92%; }
+  .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .toc-qr { display: none; }
+}
+@media (max-width: 640px) {
+  :root { --layout-w: 94%; }
+  body { font-size: calc(16px * var(--text-scale, 1)); line-height: 1.75; }
+  main { padding-block: 1.25rem 3rem; }
+  h2 { font-size: 1.4rem; margin: 2.6rem 0 0.8rem; padding-top: 1.1rem; }
+  h3 { font-size: 1.15rem; margin: 1.8rem 0 0.5rem; }
+  th, td { padding: 0.45rem 0.6rem; }
+  .callout { padding: 0.7rem 0.9rem; }
+}
+
+/* Unit sub-pages: back link in the hero and the part list on an index card. */
+.hero .meta-back { margin: 0.9rem 0 0; font-weight: 600; }
+.hero .meta-back a { color: var(--accent); text-decoration: none; }
+.hero .meta-back a:hover { text-decoration: underline; }
+.unit-card .card-parts { position: relative; z-index: 1; list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; display: grid; gap: 0.3rem; }
+.unit-card .card-parts li { font-size: 0.92rem; line-height: 1.5; }
+.unit-card .card-parts a { color: var(--wc); text-decoration: none; font-weight: 600; }
+.unit-card .card-parts a:hover { text-decoration: underline; }
+
+@media print {
+  :root, :root[data-theme="dark"] {
+    --bg: #fbfaf7; --surface: #ffffff; --surface-2: #f3f1ec; --text: #1f2328; --muted: #5b6168;
+    --border: #e2ded6; --accent: #0b6e69; --accent-soft: #e3f2f0; --on-accent: #ffffff;
+    --code-bg: #f6f5f1; --code-text: #24292f; --tip: #0b6e69; --tip-bg: #e8f5f3; --note: #2f5fb3;
+    --note-bg: #eaf0fb; --warn: #a4570b; --warn-bg: #fdf1e3; --try: #7a3fb0; --try-bg: #f3ecfa;
+    color-scheme: light;
+  }
+  .theme-toggle, .text-size, .toc-qr { display: none !important; }
+  html { font-size: 100%; }
+  .toc, .site-header nav, .copy-btn, .to-top, .skip-link { display: none !important; }
+  .page { display: block; }
+  details.explain > div { display: block; }
+  body { font-size: 12pt; background: #fff; color: #000; }
+  h2 { break-before: page; }
+  .code pre { white-space: pre-wrap; }
+}
+
+.page-figure {
+  margin: 1.5rem 0;
+  padding: 0;
+}
+.page-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: #fbf3e2;
+}
+.page-figure.shot img { width: auto; max-width: 100%; margin: 0 auto; background: #fff; }
+.page-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.page.no-toc { grid-template-columns: minmax(0, 1fr); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<header class="site-header"><div class="inner"><a class="brand" href="index.html">AI Agent 創作實務講義</a><nav aria-label="講義"><a href="index.html" data-title="AI Agent 創作實務講義"><span>首頁</span></a>
+<a href="unit01.html" data-title="第 1 單元：用 ChatGPT 問對問題與交辦任務"><span>單元 1</span></a>
+<a href="unit02.html" data-title="第 2 單元：用 Codex 安全地修改專案程式"><span>單元 2</span></a>
+<a href="unit03.html" data-title="第 3 單元：在 VS Code 中與 Codex 協作"><span>單元 3</span></a>
+<a href="unit04.html" data-title="第 4 單元：動手實作成績報告產生器"><span>單元 4</span></a>
+<a href="unit05.html" data-title="第 5 單元：動手實作截止日看板"><span>單元 5</span></a>
+<a href="unit06.html" data-title="第 6 單元：動手實作促銷購物車結帳試算器"><span>單元 6</span></a>
+<a href="unit07.html" data-title="第 7 單元：從機器學習到 AI Agent"><span>單元 7</span></a>
+<a href="unit08.html" data-title="第 8 單元：用技能把你的做法教給 AI"><span>單元 8</span></a>
+<a href="unit09.html" data-title="第 9 單元：用對話修正 AI 繪圖（CMOS 邏輯閘案例）"><span>單元 9</span></a>
+<a href="unit10.html" data-title="第 10 單元：用 Flutter 做出三種 App"><span>單元 10</span></a>
+<a href="unit11.html" data-title="第 11 單元：一小時和 Codex 做出打地鼠"><span>單元 11</span></a>
+<a href="unit12.html" data-title="第 12 單元：從教室風扇到智慧工廠：認識 MQTT" aria-current="page"><span>單元 12</span></a></nav><div class="header-tools"><div class="text-size" role="group" aria-label="文字大小"><button class="text-size-btn" type="button" data-step="-1" aria-label="縮小文字" title="縮小文字（-）">A−</button><button class="text-size-value" type="button" aria-label="文字大小 100%，按一下恢復預設" title="恢復預設大小（0）">100%</button><button class="text-size-btn" type="button" data-step="1" aria-label="放大文字" title="放大文字（+）">A+</button></div><button class="theme-toggle" type="button" aria-label="切換主題"><span class="theme-icon" aria-hidden="true">🌙</span><span class="theme-text">深色</span></button></div></div></header>
+<div class="page">
+<aside class="toc" aria-label="本頁目錄"><details><summary>本頁目錄</summary><ol><li><a href="#route"><span class="toc-num">01</span>一筆室溫，怎麼送到兩個螢幕？</a></li>
+<li><a href="#topic"><span class="toc-num">02</span>先看主題，再讀內容</a></li>
+<li><a href="#fan"><span class="toc-num">03</span>同樣是 ON，誰說的？</a></li>
+<li><a href="#try"><span class="toc-num">04</span>試一試，讓風扇回報或保持沉默</a></li>
+<li><a href="#topic-design"><span class="toc-num">05</span>怎麼設計 MQTT 主題？</a></li>
+<li><a href="#delivery"><span class="toc-num">06</span>訊息重複了，或是太舊了，怎麼辦？</a></li>
+<li><a href="#factory"><span class="toc-num">07</span>智慧工廠實作：今天換你值班</a></li>
+<li><a href="#practice"><span class="toc-num">08</span>換你設計兩間教室的看板</a></li></ol></details><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 164 164" role="img" aria-label="本頁網址 QR Code" xmlns="http://www.w3.org/2000/svg" width="164" height="164" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#000" d="M4 4.5h7m3 0h1m1 0h3m3 0h2m1 0h4m1 0h7m-33 1h1m5 0h1m6 0h3m2 0h1m2 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m3 0h1m1 0h1m1 0h1m4 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m-24 1h1m1 0h5m3 0h4m1 0h3m5 0h1m2 0h5m-31 1h1m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m1 0h2m1 0h2m1 0h1m-32 1h2m1 0h6m2 0h1m2 0h1m1 0h2m1 0h3m5 0h1m1 0h2m-30 1h1m5 0h4m2 0h1m3 0h1m1 0h4m1 0h1m2 0h4m-32 1h3m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m-28 1h2m3 0h2m2 0h1m1 0h3m1 0h4m1 0h2m1 0h2m2 0h1m1 0h2m-31 1h1m1 0h3m8 0h1m2 0h1m1 0h1m1 0h1m2 0h2m3 0h2m-32 1h2m1 0h3m1 0h2m2 0h1m1 0h4m4 0h1m1 0h4m2 0h2m-31 1h4m2 0h2m2 0h1m1 0h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-32 1h1m1 0h2m3 0h1m2 0h1m1 0h2m2 0h4m2 0h2m1 0h2m1 0h2m1 0h1m-32 1h1m2 0h5m1 0h2m2 0h4m3 0h1m5 0h2m1 0h2m-30 1h1m1 0h1m2 0h3m2 0h4m2 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-32 1h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h3m1 0h1m-32 1h1m1 0h1m4 0h4m1 0h1m1 0h1m1 0h6m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m4 0h3m1 0h1m1 0h2m1 0h4m4 0h1m3 0h2m2 0h2m-32 1h1m1 0h1m1 0h1m2 0h3m2 0h5m2 0h4m3 0h1m1 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h1m3 0h3m2 0h7m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m6 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m2 0h5m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h1m1 0h1m4 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m2 0h2m3 0h3m1 0h1m-30 1h1m5 0h1m6 0h1m1 0h2m3 0h3m2 0h2m1 0h3m-31 1h7m1 0h3m3 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></aside>
+<main id="main">
+<style>
+.mq-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr)); gap:.7em; margin:1em 0 }
+.mq-grid > div, .mq-demo { border:1px solid var(--border); border-radius:var(--radius); padding:1em; min-width:0; overflow-wrap:anywhere }
+.mq-grid b { display:block; color:var(--accent); margin-bottom:.35em }
+.mq-demo { background:var(--accent-soft) }
+.mq-demo button { font:inherit; font-weight:700; border:1px solid var(--accent); border-radius:.55em; padding:.55em .8em; color:var(--text); background:var(--surface); margin:.2em .15em .2em 0; cursor:pointer }
+.mq-demo button:disabled { opacity:.48; cursor:default }
+.mq-demo button:enabled:hover { outline:2px solid var(--accent) }
+.mq-demo output { display:block; font-weight:700; margin:.8em 0 }
+.mq-demo ol { margin-bottom:0 }
+.mq-demo code, .mq-grid code { white-space:normal; overflow-wrap:anywhere }
+</style>
+<section class="hero">
+  <p class="eyebrow">第 12 單元</p>
+  <h1>從教室風扇到智慧工廠：認識 MQTT</h1>
+  <p class="lead">P306 教室裡有點熱。你在手機上按下「開啟風扇」，畫面立刻變成綠色，頭頂的風扇卻一動也不動。手機到底收到了什麼消息，才有理由顯示「已開啟」？接著換你到智慧工廠值班，判斷包裝機是否已暫停、溫度是否過期，以及高溫警報是否解除。</p>
+</section>
+
+<h2 id="route"><span class="num">01</span>一筆室溫，怎麼送到兩個螢幕？</h2>
+<p>先從量溫度開始。老師想用手機看室溫，教室門口的看板也要顯示室溫。感測器需要記住每一支手機和每一面看板的位址嗎？</p>
+<p><strong>MQTT 是一種讓裝置交換訊息的通訊協定。</strong>它採用「發布與訂閱」的方式。想像校園廣播可以自己選頻道，手機和看板都先選好「P306 室溫」，感測器只要發布一次，兩邊就能收到同一筆資料。</p>
+<figure class="page-figure">
+  <a href="figures/unit12-broker.png" title="開啟原圖"><img src="figures/unit12-broker.png" width="1672" height="941" alt="感測器發布一次室溫，Broker 分別把 28.5 °C 送到已訂閱的手機和看板。"></a>
+  <figcaption>圖 1　從感測器出發，橘色箭頭只有一條。假如再加一支訂閱相同主題的手機，哪裡要多畫一條箭頭？</figcaption>
+</figure>
+<p>感測器、手機和看板都連到同一台 Broker。這些連線的裝置或應用程式稱為<strong>用戶端（Client）</strong>。訂閱（Subscribe）就是先告訴 Broker 自己要收哪些訊息。發布（Publish）就是把一則訊息送到指定的主題。</p>
+<details class="explain"><summary>如果再加一面看板，要改感測器的設定嗎？</summary><div><p>不用。新看板只要連上同一台 Broker，取得訂閱權限並訂閱相同主題，就能收到下一筆室溫。感測器仍然只發布一次。</p></div></details>
+
+<h2 id="topic"><span class="num">02</span>先看主題，再讀內容</h2>
+<h3>網頁上的溫度變了，需要重新載入整頁嗎？</h3>
+<p>想像你第一次打開教室看板。瀏覽器透過 <strong>HTTP</strong> 向伺服器要求網頁，取得描述網頁結構的 <strong>HTML</strong> 文件。看板連上 Broker 並訂閱室溫主題後，每當感測器發布新讀數，看板就可以只更新溫度數字。</p>
+<figure class="page-figure">
+  <a href="figures/unit12-web.png" title="開啟原圖"><img src="figures/unit12-web.png" width="1672" height="941" alt="左圖是透過 HTTP 取得的 HTML 網頁。右圖是 MQTT 的 PUBLISH 封包，主題為 school/p306/sensor，內容為 28.5。"></a>
+  <figcaption>圖 2　HTTP 和 MQTT 都是通訊協定。HTML 用來描述網頁結構。右圖把 MQTT 的發布封包畫成信封，只標出這次要讀的主題和內容。</figcaption>
+</figure>
+<h3>同樣傳送 28.5，兩種訊息各有多大？</h3>
+<p>這次讓同一個感測器分別用兩種方式上傳室溫。兩邊都只傳文字 <code>28.5</code>，連小數點共四個字元，各占 1 個位元組（B）。下圖每一格的寬度都按實際位元組數繪製。</p>
+<style>
+.mq-size { padding:1em; border:1px solid var(--border); border-radius:var(--radius); margin:1em 0; overflow-wrap:anywhere }
+.mq-size div { display:flex; height:1.6em; margin:.4em 0 .7em }
+.mq-size i { flex:0 0 calc(var(--bytes) * 100% / 79); background:#274c79 }
+.mq-size i:nth-child(2) { background:#078679 }
+.mq-size i:last-child { background:#f59e21 }
+.mq-size figcaption { margin-top:1em }
+.mq-size code { white-space:normal; overflow-wrap:anywhere }
+</style>
+<figure class="mq-size">
+  <strong>HTTP/1.1　POST 請求　79 B</strong>
+  <div aria-hidden="true"><i style="--bytes:35"></i><i style="--bytes:40"></i><i style="--bytes:4"></i></div>
+  請求行 35 B ＋ 標頭與空白行 40 B ＋ 本文 4 B
+  <p><strong>MQTT 3.1.1　PUBLISH 封包　26 B</strong></p>
+  <div aria-hidden="true"><i style="--bytes:2"></i><i style="--bytes:20"></i><i style="--bytes:4"></i></div>
+  固定標頭 2 B ＋ 可變標頭 20 B ＋ 訊息內容 4 B
+  <figcaption>圖 3　兩條橘色尾端一樣長，都是 <code>28.5</code>。這個例子相差 53 B，差別來自讀數前面的欄位。</figcaption>
+</figure>
+<details class="explain"><summary>展開逐欄計算，看看 79 B 和 26 B 從哪裡來</summary><div>
+  <p><strong>HTTP/1.1</strong> 的每一行結尾都有兩個看不見的字元（CR 和 LF），合計 2 B。</p>
+  <ul>
+    <li>請求行 <code>POST /school/p306/sensor HTTP/1.1</code> 含行尾共 35 B，說明要做什麼、送到哪個路徑，以及使用的版本。</li>
+    <li>主機名稱 <code>Host: example.org</code> 與本文長度 <code>Content-Length: 4</code> 含行尾各 19 B，再加上分隔標頭與本文的空白行 2 B，共 40 B。</li>
+    <li>本文 <code>28.5</code> 占 4 B，後面沒有換行。</li>
+  </ul>
+  <p><strong>MQTT 3.1.1</strong> 在這裡使用 QoS 0，這個等級送出後不要求對方回傳收件確認。</p>
+  <ul>
+    <li>固定標頭用 1 B 表示封包類型與旗標，另用 1 B 表示後面還有 24 B。</li>
+    <li>可變標頭用 2 B 記錄主題長度，主題 <code>school/p306/sensor</code> 占 18 B，共 20 B。</li>
+    <li>訊息內容 <code>28.5</code> 占 4 B。</li>
+  </ul>
+  <p>核對格式可參閱 <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-2.1">HTTP/1.1 第 2.1 節</a>與 <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html">MQTT 3.1.1 第 3.3 節</a>。</p>
+</div></details>
+<p>這裡假設連線已建立，只計算感測器送往伺服器的單筆應用層訊息。HTTP 回應、Broker 後續分送、TCP/IP 與加密等額外開銷都未計入。換了標頭、主題長度、QoS 或協定版本，數字也會改變。</p>
+<h3>如果還要一起傳溼度呢？</h3>
+<p>把一則訊息想成一張有標籤的便條。<strong>主題（Topic）</strong>是標籤，讓 Broker 決定要送給誰。<strong>內容（Payload）</strong>是便條上寫的資料，收件者要知道怎麼解讀。</p>
+<div class="mq-grid">
+  <div><b>主題</b><code>school/p306/sensor</code><br>學校裡，P306 教室的感測資料。</div>
+  <div><b>內容</b><code>{"celsius":28.5,"humidity":65}</code><br>攝氏 28.5 度，相對溼度 65%。</div>
+</div>
+<p>這種把欄位名稱和數值配對的寫法叫 JSON。讀的時候，把 <code>celsius</code> 和 <code>humidity</code> 當成表格的欄名就好。如果下一筆溫度寫成「很熱」，面板可以提示「溫度格式有誤」，並把 28.5 °C 標成「上次有效讀數」。</p>
+<h2 id="fan"><span class="num">03</span>同樣是 ON，誰說的？</h2>
+<p>手機看室溫時是訂閱者，按下開關時就成了發布者。風扇控制器也有兩個角色，先接收指令，再回報狀態。以下兩則訊息都經過 Broker，內容都是 <code>ON</code>。</p>
+<figure class="page-figure">
+  <a href="figures/unit12-fan.png" title="開啟原圖"><img src="figures/unit12-fan.png" width="1672" height="941" alt="上排由手機透過 Broker 傳送開啟指令給風扇控制器。下排由控制器透過 Broker 把開啟狀態回報給手機。"></a>
+  <figcaption>圖 4　兩排都從左往右讀，中間是同一台 Broker。圖中省略了主題開頭的 <code>school/p306/</code>。先遮住下排，想想手機此時能確定什麼。</figcaption>
+</figure>
+<div class="mq-grid">
+  <div><b>去程｜手機 → Broker → 控制器</b><code>school/p306/fan/set</code><p>手機說「請開啟風扇」。控制器訂閱這個主題，收到後執行指令。</p></div>
+  <div><b>回程｜控制器 → Broker → 手機</b><code>school/p306/fan/state</code><p>控制器說「目前已開啟」。手機訂閱這個主題，收到後更新畫面。</p></div>
+</div>
+<div class="callout tip"><strong>看最後一層就能分辨意思。</strong>這間教室約定用 <code>set</code> 表示要求，用 <code>state</code> 表示回報。假如手機訂閱的是自己的指令，收到的可能只是自己剛才說的話。</div>
+
+<h2 id="try"><span class="num">04</span>試一試，讓風扇回報或保持沉默</h2>
+<p>這是離線模擬，不會連上網路或控制實體風扇。你先扮演手機使用者，再扮演風扇控制器。第一輪按「送出開啟指令」，先讀面板，再按「回報已開啟」。第二輪按「重來」，送出指令後讓控制器保持沉默，等五秒看看。</p>
+<div class="mq-demo" id="mq-lab">
+  <strong>P306　風扇控制面板</strong>
+  <output aria-live="polite">上次回報為關閉（OFF）</output>
+  <button type="button" id="mq-send">送出開啟指令</button>
+  <button type="button" id="mq-reply" disabled>回報已開啟</button>
+  <button type="button" id="mq-reset">重來</button>
+  <ol aria-label="訊息紀錄"><li>控制器上次回報 OFF。</li></ol>
+  <noscript>請啟用 JavaScript 來操作模擬。下方也有兩輪的結果說明。</noscript>
+</div>
+<script>
+(() => {
+  const lab = document.querySelector('#mq-lab');
+  const send = lab.querySelector('#mq-send'), reply = lab.querySelector('#mq-reply');
+  const panel = lab.querySelector('output'), log = lab.querySelector('ol');
+  const initial = panel.textContent;
+  let timer;
+  function record(text) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    log.append(item);
+  }
+  send.onclick = () => {
+    send.disabled = true;
+    reply.disabled = false;
+    panel.textContent = '等待回報中，上次回報為關閉（OFF）';
+    record('手機發布 ON 到 school/p306/fan/set，Broker 轉送給控制器。');
+    timer = setTimeout(() => {
+      panel.textContent = '等候逾時，目前狀態未知。上次回報為關閉（OFF）';
+      record('五秒內沒有收到回報。可以試著讓控制器晚一點回報。');
+    }, 5000);
+  };
+  reply.onclick = () => {
+    clearTimeout(timer);
+    reply.disabled = true;
+    panel.textContent = '控制器已回報開啟（ON）';
+    record('控制器發布 ON 到 school/p306/fan/state，Broker 轉送給手機。');
+  };
+  lab.querySelector('#mq-reset').onclick = () => {
+    clearTimeout(timer);
+    send.disabled = false;
+    reply.disabled = true;
+    panel.textContent = initial;
+    log.replaceChildren(log.firstElementChild);
+  };
+})();
+</script>
+<p><strong>第一輪</strong>收到回報後，面板才顯示開啟。<strong>第二輪</strong>等候逾時，可能是控制器離線，也可能是風扇已經開了，回報卻還沒到。五秒是這個面板設定的等待時間。試著在逾時後補送回報，看看哪一行文字改變了。</p>
+<details class="explain"><summary>收到 ON，就能確定葉片正在轉嗎？</summary><div><p>要看控制器量了什麼。如果它只回報電源開關的狀態，我們只能說電源已開。要確認葉片在轉，還需要轉速等實際量測資料。</p></div></details>
+
+<h2 id="topic-design"><span class="num">05</span>怎麼設計 MQTT 主題？</h2>
+<p>隔壁 P307 也裝了風扇。如果兩間教室都用 <code>fan/set</code>，兩台控制器又都訂閱了這個主題，按一次開關會怎樣？兩間都會收到指令。要能單獨控制，就得把教室代號放進主題。</p>
+<h3>先畫出分支，再替每一層取名</h3>
+<p>先問「在哪裡」，再問「哪個設備」，最後問「要做什麼」。下面用斜線 <code>/</code> 分層。沿著圖中的深綠色節點讀一次，就能找到 P306 風扇的狀態回報。</p>
+<style>
+.topic-map { margin:1.2em 0; padding:clamp(.5em,2vw,1.25em); border:1px solid var(--border); border-radius:var(--radius); overflow-wrap:anywhere }
+.topic-map figcaption { border-top:1px solid var(--border); padding-top:.8em; margin-top:1em }
+.topic-map .branches, .topic-map .branches ul { list-style:none; padding:0; margin:0 }
+.topic-map .branches ul { padding-left:clamp(.85em,4vw,2.5em) }
+.topic-map .branches li { margin:0; position:relative; padding:.45em 0 0; line-height:1.55 }
+.topic-map .branches ul>li::before, .topic-map .branches ul>li::after { content:""; position:absolute; left:-.68em; border-left:2px solid #7b96a5 }
+.topic-map .branches ul>li::before { top:0; height:1.55em; width:.68em; border-bottom:2px solid #7b96a5; border-bottom-left-radius:.35em }
+.topic-map .branches ul>li:not(:last-child)::after { top:0; bottom:0 }
+.topic-map .branches span { display:inline-block; padding:.25em .65em; border:1px solid var(--border); border-radius:.5em; background:var(--accent-soft) }
+.topic-map .branches span.path, .topic-map button[aria-pressed=true] { background:#075e56; color:white }
+.topic-map .branches b { font-family:monospace; font-size:1em }
+.topic-map code { white-space:normal; overflow-wrap:anywhere }
+.topic-map button { padding:.55em .75em; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--accent); border-radius:.6em; cursor:pointer; max-width:100%; overflow-wrap:anywhere }
+.topic-map .filters { display:flex; flex-wrap:wrap; gap:.45em }
+.topic-map .routes { display:grid; gap:.4em; margin:.75em 0 }
+.topic-map .routes>div { display:flex; flex-wrap:wrap; align-items:center; gap:.35em; padding:.5em; border:1px dashed var(--border); border-radius:.35em }
+.topic-map .routes .hit { border:2px solid #17897d; background:var(--accent-soft) }
+.topic-map .routes b { margin-left:auto; font-size:.9em }
+.topic-map .routes .hit b { background:#075e56; padding:.1em .45em; border-radius:.25em; color:white }
+.topic-map output { display:block; margin-top:1em; font-weight:700 }
+</style>
+<figure class="topic-map">
+  <ul class="branches">
+    <li><span class="path"><b>school</b>　校園</span>
+      <ul>
+        <li><span class="path"><b>p306</b>　教室</span>
+          <ul>
+            <li><span><b>sensor</b>　溫溼度</span></li>
+            <li><span class="path"><b>fan</b>　風扇</span>
+              <ul>
+                <li><span><b>set</b>　下指令</span></li>
+                <li><span class="path"><b>state</b>　回報狀態</span></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><span><b>p307</b>　教室</span>
+          <ul>
+            <li><span><b>sensor</b>　溫溼度</span></li>
+            <li><span><b>fan</b>　風扇</span>
+              <ul>
+                <li><span><b>set</b>　下指令</span></li>
+                <li><span><b>state</b>　回報狀態</span></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <figcaption>圖 5　從樹根往下讀，把經過的英文代號用斜線接起來，就得到 <code>school/p306/fan/state</code>。要看 P307 的風扇，沿著另一個教室分支走，最後兩層仍然是 <code>fan/state</code>。</figcaption>
+</figure>
+<p><strong>主題要穩定，會變的值放在內容裡。</strong>風扇從開到關，回報主題仍是 <code>school/p306/fan/state</code>，內容從 <code>ON</code> 變成 <code>OFF</code>。看板只要訂閱一次，就能收到兩種狀態。</p>
+<p>這套命名是班上共同的約定。每間教室都用相同順序，英文字母統一小寫。MQTT 會區分大小寫，<code>p306</code> 和 <code>P306</code> 會被當成不同的名稱。</p>
+<h3>再決定看板要收哪些訊息</h3>
+<p>發布時寫出確切的主題。訂閱時可以用「主題篩選條件」一次選取多個主題。<strong>萬用字元只用在訂閱條件裡。</strong></p>
+<ul>
+  <li><code>+</code> 代表剛好一層，要占滿整層。把教室代號換成加號，其他層仍要逐一符合。</li>
+  <li><code>#</code> 代表從這裡往下零層或多層，只能單獨放在最後一層。<code>school/p306/#</code> 包含 <code>school/p306</code> 本身和它底下的所有主題。</li>
+</ul>
+<figure class="topic-map" id="topic-lab">
+  <div class="filters" role="group" aria-label="切換看板的訂閱條件">
+    <button type="button" aria-pressed="true">school/p306/sensor</button>
+    <button type="button" aria-pressed="false">school/+/sensor</button>
+    <button type="button" aria-pressed="false">school/p306/#</button>
+    <button type="button" aria-pressed="false">school/+/fan/state</button>
+  </div>
+  <output aria-live="polite">看板收到 1 / 6 筆。只有 P306 的溫溼度符合。</output>
+  <div class="routes">
+    <div class="hit"><code>school/p306/sensor</code>溫溼度<b>✓ 送到看板</b></div>
+    <div><code>school/p306/fan/set</code>指令<b>略過</b></div>
+    <div><code>school/p306/fan/state</code>回報<b>略過</b></div>
+    <div><code>school/p307/sensor</code>溫溼度<b>略過</b></div>
+    <div><code>school/p307/fan/set</code>指令<b>略過</b></div>
+    <div><code>school/p307/fan/state</code>回報<b>略過</b></div>
+  </div>
+  <figcaption>圖 6　每次選一個訂閱條件，模擬六則訊息各發布一次。先猜哪幾筆會送到看板，再按按鈕核對。試著只收兩間教室的風扇回報，避開開關指令。</figcaption>
+</figure>
+<script>
+(() => {
+  const lab = document.querySelector('#topic-lab');
+  const choices = lab.querySelectorAll('button');
+  const rows = lab.querySelectorAll('.routes > div');
+  const reasons = ['只有 P306 的溫溼度符合。','加號只替代教室代號，兩間的溫溼度都符合。','P306 的整個分支都符合，連操作指令也會收到。','兩間的風扇回報都符合，指令結尾是 set，所以略過。'];
+  choices.forEach((choice, index) => {
+    choice.onclick = () => {
+      choices.forEach(btn => btn.setAttribute('aria-pressed', String(btn === choice)));
+      const filter = choice.textContent.split('/');
+      let count = 0;
+      for (const row of rows) {
+        const name = row.querySelector('code').textContent.split('/');
+        const hit = (filter.at(-1) === '#' || filter.length === name.length) &&
+          filter.every((part,i) => part === '#' || (i < name.length && (part === '+' || part === name[i])));
+        row.classList.toggle('hit', hit);
+        row.querySelector('b').textContent = hit ? '✓ 送到看板' : '略過';
+        if (hit) count++;
+      }
+      lab.querySelector('output').textContent = '看板收到 ' + count + ' / ' + rows.length + ' 筆。' + reasons[index];
+    };
+  });
+})();
+</script>
+<details class="explain"><summary>設計挑戰：P306 多裝一台風扇，要在哪一層區分？</summary><div>
+<p>可以在設備類別後加上編號，兩台分別回報到 <code>school/p306/fan/1/state</code> 和 <code>school/p306/fan/2/state</code>。看板改訂閱 <code>school/p306/fan/+/state</code> 就能同時收到兩台的狀態。原本的條件少了一層，換新主題時記得一起更新訂閱設定。</p>
+</div></details>
+<p>延伸閱讀可參考 <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html">MQTT 3.1.1 規格第 4.7 節</a>。</p>
+
+<h2 id="delivery"><span class="num">06</span>訊息重複了，或是太舊了，怎麼辦？</h2>
+<p>同學連說兩次「請開燈」，燈最後會亮著。如果改成連說兩次「請切換燈的開關」，原本關著的燈就會先亮再熄。風扇也一樣，所以用 <code>ON</code> 和 <code>OFF</code> 明確說出想要的狀態，可以避免重複指令把結果反轉。</p>
+<p>MQTT 用 <strong>QoS（服務品質）</strong>設定訊息如何送達。發布者送到 Broker、Broker 再轉送給訂閱者，分成兩段，各有自己的傳送保障。</p>
+<ul>
+  <li><strong>QoS 0</strong>　最多送達一次，可能漏掉。室溫每隔幾秒就更新，偶爾少一筆仍可等下一筆。</li>
+  <li><strong>QoS 1</strong>　至少送達一次，可能重複。這就是控制器要能處理兩次 ON 的原因。</li>
+  <li><strong>QoS 2</strong>　透過更多確認步驟，讓訊息在該段傳送中恰好送達一次。風扇是否開啟，仍要看裝置回報。</li>
+</ul>
+<p><strong>剛訂閱就看到 28.5 °C，這是現在的溫度嗎？</strong>如果發布時使用保留訊息（Retain），Broker 可以把該主題最後保留的一筆資料交給新訂閱者。它可能是昨天的讀數。面板應一起顯示量測時間。這間教室也不保留開啟指令，以免控制器重新訂閱時又收到舊指令。</p>
+
+<h2 id="factory"><span class="num">07</span>智慧工廠實作：今天換你值班</h2>
+<p>早上十點，包裝機 A 正在運轉。你要讓它暫停，這時卻收到上一筆指令的回覆。風扇範例裡只看主題和內容，現在還得核對<strong>設備名稱、指令編號和時間</strong>。</p>
+<p>先在廠區圖找到包裝機 A，再到下方值班面板操作。三個情境各自重現一段值班紀錄。你可以扮演設備送回訊息，也可以刻意讓它保持沉默。所有操作都在這個網頁內模擬，無須連線到實際工廠。</p>
+<figure class="page-figure"><a href="figures/unit12-factory-floor.webp" title="開啟原圖"><img src="figures/unit12-factory-floor.webp" alt="點選廠區平面圖上的包裝機 A，右側顯示已連線、運轉中與查看設備按鈕。圖上還有空調、通風、照明、溫溼度感測器與安全警報。" width="1536" height="1024" loading="lazy"></a></figure>
+<style>
+#plant { overflow-wrap:anywhere }
+#plant section { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1em; margin:.8em 0 }
+#plant h4 { margin:0 0 .5em }
+#plant button[aria-pressed=true] { background:#09655e; color:white }
+#plant [hidden] { display:none }
+#plant ol { font-size:.92em; padding-left:1.6em }
+#plant button { max-width:100%; overflow-wrap:anywhere }
+</style>
+<div class="mq-demo" id="plant">
+  <strong>智慧工廠｜值班面板</strong>
+  <p>上午 10:00 交班紀錄：空調與通風運轉中，照明開啟，相對溼度 60%，今日累計用電 18 度。</p>
+  <div role="group" aria-label="選擇值班情境">
+    <button data-view="machine" aria-pressed="true">① 包裝機 A</button>
+    <button data-view="sensor" aria-pressed="false">② 溫度監測</button>
+    <button data-view="alarm" aria-pressed="false">③ 警報紀錄</button>
+  </div>
+  <section id="machine">
+    <h4>指令 27｜哪一筆回覆才算數？</h4>
+    <p>按下暫停，先讓設備回覆 26，再回覆 27。重來一次，這次讓等待時間走完。</p>
+    <output aria-live="polite">包裝機 A 運轉中</output>
+    <button id="pause27">送出暫停指令 27</button>
+    <button id="wrong26" disabled>回覆 26</button>
+    <button id="right27" disabled>回覆 27</button>
+    <button id="expire27" disabled>模擬等候逾時</button>
+    <ol aria-label="指令紀錄"></ol>
+  </section>
+  <section id="sensor" hidden>
+    <h4>溫度｜有連線，資料就一定新嗎？</h4>
+    <p>先讓時間快轉五分鐘，再接收新讀數。接著模擬斷線與重連，觀察面板何時能再次確認溫度。</p>
+    <output aria-live="polite"></output>
+    <button id="advance">快轉 5 分鐘</button>
+    <button id="fresh">下一分鐘收到 27 °C</button>
+    <button id="disconnect">模擬斷線</button>
+    <button id="plantControl">測試操作權限</button>
+    <ol aria-label="溫度紀錄"></ol>
+  </section>
+  <section id="alarm" hidden>
+    <h4>下午值班｜通知已讀，還需要追蹤嗎？</h4>
+    <p>依序觸發警報、讀取通知、接收恢復訊息。看哪一步才讓異常結束。</p>
+    <output aria-live="polite">14:00　溫度正常</output>
+    <button id="hot">觸發高溫警報</button>
+    <button id="readAlarm" disabled>標示已讀</button>
+    <button id="normal" disabled>回報溫度恢復</button>
+    <ol aria-label="警報紀錄"></ol>
+  </section>
+  <button id="plantReset">重做目前情境</button>
+  <noscript>請啟用 JavaScript 操作面板，或展開下方圖解閱讀各情境。</noscript>
+</div>
+<script>
+(() => {
+  const root = document.querySelector('#plant');
+  const get = id => root.querySelector('#' + id);
+  const out = id => get(id).querySelector('output');
+  function record(id, text) {
+    const row = document.createElement('li');
+    row.textContent = text;
+    get(id).querySelector('ol').append(row);
+  }
+  let current = 'machine';
+  for (const btn of root.querySelectorAll('[data-view]')) {
+    btn.onclick = () => {
+      current = btn.dataset.view;
+      for (const tab of root.querySelectorAll('[data-view]')) {
+        tab.setAttribute('aria-pressed', String(tab === btn));
+        get(tab.dataset.view).hidden = tab !== btn;
+      }
+    };
+  }
+  function machine(step, label) {
+    out('machine').textContent = label;
+    get('pause27').disabled = step !== 0;
+    get('wrong26').disabled = get('expire27').disabled = step !== 1;
+    get('right27').disabled = step !== 1 && step !== 2;
+  }
+  get('pause27').onclick = () => {
+    machine(1,'等待 27 回覆，上次回報為運轉中');
+    record('machine','面板 → Broker → 包裝機 A｜factory/a/set　27 暫停');
+  };
+  get('wrong26').onclick = () => {
+    get('wrong26').disabled = true;
+    record('machine','factory/a/state　26 已暫停。編號不符，繼續等候 27。');
+  };
+  get('expire27').onclick = () => {
+    machine(2,'等候逾時，狀態待確認');
+    record('machine','未收到 27 的回覆。可以再試試遲到的回覆。');
+  };
+  get('right27').onclick = () => {
+    machine(3,'包裝機 A 已暫停，已核對編號 27');
+    record('machine','包裝機 A → Broker → 面板｜factory/a/state　27 已暫停');
+  };
+  let now, last, temperature, online, confirmed;
+  const time = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+  function sensor() {
+    const status = !online ? '離線，暫停操作' : now-last >= 5 ? '已連線，資料已過期' :
+      confirmed ? '已連線，資料有效' : '已重連，等待新資料';
+    out('sensor').textContent = time(now)+'　MQTT '+status+'｜最後讀數 '+temperature+' °C（'+time(last)+'）';
+    get('disconnect').textContent = online ? '模擬斷線' : '重新連線';
+    get('plantControl').disabled = !online || !confirmed || now-last >= 5;
+    get('fresh').disabled = !online;
+    get('advance').disabled = now-last >= 5;
+  }
+  get('advance').onclick = () => {
+    now += 5;
+    record('sensor',time(now)+'　已有五分鐘未更新。保留舊值，標示過期。');
+    sensor();
+  };
+  get('fresh').onclick = () => {
+    last = ++now;
+    temperature = 27;
+    confirmed = true;
+    record('sensor',time(now)+'　factory/room/temperature　27 °C');
+    sensor();
+  };
+  get('disconnect').onclick = () => {
+    online = !online;
+    confirmed = false;
+    record('sensor',time(now)+(online ? '　重新連線，等候新的量測。' : '　連線中斷，暫停操作。'));
+    sensor();
+  };
+  get('plantControl').onclick = () => record('sensor',time(now)+'　連線與讀數皆有效，可操作。');
+  function alarm(n) {
+    const label = ['14:00　溫度正常','14:00　溫度異常，已通知值班人員','14:02　通知已讀，溫度仍然異常','14:08　溫度恢復正常，事件結束'][n];
+    out('alarm').textContent = label;
+    if (n) record('alarm',label);
+    ['hot','readAlarm','normal'].forEach((id,i) => get(id).disabled = i !== n);
+  }
+  ['hot','readAlarm','normal'].forEach((id,i) => get(id).onclick = () => alarm(i+1));
+  function reset(id) {
+    get(id).querySelector('ol').replaceChildren();
+    if (id === 'machine') machine(0,'包裝機 A 運轉中');
+    if (id === 'alarm') alarm(0);
+    if (id === 'sensor') {
+      now = last = 600;
+      temperature = 26;
+      online = confirmed = true;
+      sensor();
+    }
+  }
+  get('plantReset').onclick = () => reset(current);
+  reset('sensor');
+})();
+</script>
+<p>這個面板約定五分鐘沒有新讀數就標示過期，並暫停需要最新溫度才能執行的操作。指令編號、過期時間和警報處理方式，都是設計面板時要和設備端約定的規則。</p>
+<h3>對照原型，檢查操作結果</h3>
+<details class="explain"><summary>全廠總覽與用電紀錄｜哪一個小時最耗電？</summary><div>
+<figure class="page-figure"><a href="figures/unit12-factory-overview.webp" title="開啟原圖"><img src="figures/unit12-factory-overview.webp" alt="10:00，MQTT 已連線。包裝機 A、空調與通風運轉中，照明開啟。今日累計用電 18 度，溫度 26°C，相對溼度 60%，安全警報正常。" width="1536" height="1024" loading="lazy"></a></figure>
+<figure class="page-figure"><a href="figures/unit12-factory-history.webp" title="開啟原圖"><img src="figures/unit12-factory-history.webp" alt="全廠今天上午八點到中午，每小時分別用了 2、3、5、4 度電。十點到十一點用電最多，為 5 度。" width="1536" height="1024" loading="lazy"></a></figure>
+<p>10:00 到 11:00 用了 5 度電，是這四個時段中最高的。四小時合計 14 度。總覽的 18 度是當天從零時累計到上午十點的用電量，兩張圖的起訖時間不同。</p>
+</div></details>
+<details class="explain"><summary>指令核對｜為什麼不能採用 26 的回覆？</summary><div>
+<figure class="page-figure"><a href="figures/unit12-factory-command.webp" title="開啟原圖"><img src="figures/unit12-factory-command.webp" alt="按下包裝機 A 的暫停按鈕，透過 MQTT 送出指令 27。等待設備回覆，收到編號 27 的暫停確認才顯示已暫停。逾時未回覆則顯示狀態待確認。" width="1536" height="1024" loading="lazy"></a></figure>
+<p>主題相同只表示來自同一個狀態頻道。這次送出的是 27，編號 26 的回覆無法確認這次操作。</p>
+</div></details>
+<details class="explain"><summary>資料時效｜10:05 的 26 °C 是幾點量到的？</summary><div>
+<figure class="page-figure"><a href="figures/unit12-factory-stale.webp" title="開啟原圖"><img src="figures/unit12-factory-stale.webp" alt="MQTT 持續連線。10:00 收到 26°C，10:05 仍只有舊值，標示資料已過期。10:06 收到 27°C，恢復更新。若 MQTT 中斷則顯示離線並暫停操作。" width="1536" height="1024" loading="lazy"></a></figure>
+<p>最後一次量測在 10:00。連線正常時，感測器也可能停止更新。到 10:06 收到 27 °C，才有新的讀數。</p>
+</div></details>
+<details class="explain"><summary>警報追蹤｜從已讀到恢復經過多久？</summary><div>
+<figure class="page-figure"><a href="figures/unit12-factory-alarm.webp" title="開啟原圖"><img src="figures/unit12-factory-alarm.webp" alt="14:00 溫度異常，通知值班人員。14:02 通知已讀，異常持續。14:08 恢復正常，事件紀錄仍保留。" width="1536" height="1024" loading="lazy"></a></figure>
+<p>14:02 到 14:08 相隔六分鐘。保留紀錄，下一班才知道通知何時被讀取，以及異常持續多久。</p>
+</div></details>
+
+<h2 id="practice"><span class="num">08</span>換你設計兩間教室的看板</h2>
+<p>現在加一間 P307 教室。請三位同學分別扮演感測器、Broker 和看板。看板先告訴 Broker 想收哪些主題。感測器依序送出 P306 的 28 °C 和 P307 的 26 °C。每送一筆，請 Broker 說明是否要轉送，以及判斷的理由。</p>
+<details class="explain"><summary>第一輪只看 P306，第二輪兩間都看，怎麼訂閱？</summary><div><p>第一輪只訂閱 <code>school/p306/sensor</code>，看板只收到 28 °C。第二輪再訂閱 <code>school/p307/sensor</code>，重新發布兩筆資料後，看板會收到兩筆。兩間教室要分開顯示，才不會讓 26 °C 蓋掉 P306 的讀數。</p></div></details>
+<details class="explain"><summary>如果全校每間教室都要看，有沒有更短的寫法？</summary><div><p>可以訂閱 <code>school/+/sensor</code>。加號代表任意一層，所以兩間教室都符合。風扇的 <code>school/p306/fan/state</code> 層數和結尾都不同，不會混進來。</p></div></details>
+<h3>把需求說給 Codex 聽</h3>
+<p>請用自己的話描述一個兩間教室共用的控制面板。說明每一間的溫度從哪裡來、開啟指令送到哪裡，以及收到回報前後畫面要顯示什麼。請同學用下面三個情境檢查你的說明是否夠清楚。</p>
+<ul>
+  <li>只有 P307 的溫度更新時，P306 的數字會不會跟著變？</li>
+  <li>在 P306 按下開啟，只有 P307 回報 ON，能把 P306 顯示為已開啟嗎？</li>
+  <li>P306 五秒都沒回報，畫面如何區分「上次關閉」和「現在狀態未知」？</li>
+</ul>
+<nav class="pager" aria-label="上下頁"><a href="unit11.html">上一單元：第 11 單元 一小時和 Codex 做出打地鼠</a><a href="index.html">回講義首頁</a></nav>
+
+</main>
+</div>
+<footer class="site-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p><p>本講義為課堂教材，軟體畫面與功能可能隨版本更新而調整。</p></footer>
+<button class="to-top" type="button" hidden>回到頂端</button>
+<script>
+(function () {
+  // Copy buttons: copy the raw code (without line numbers) to the clipboard.
+  document.querySelectorAll(".code").forEach(function (block) {
+    var button = block.querySelector(".copy-btn");
+    var pre = block.querySelector("pre");
+    if (!button || !pre) return;
+    button.addEventListener("click", function () {
+      var text = Array.prototype.map
+        .call(pre.querySelectorAll(".line"), function (line) {
+          return line.getAttribute("data-text");
+        })
+        .join("\n");
+      if (!text) text = pre.textContent;
+      var done = function (ok) {
+        button.textContent = ok ? "已複製" : "請手動選取";
+        setTimeout(function () { button.textContent = "複製"; }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+      } else {
+        done(fallback(text));
+      }
+    });
+  });
+
+  function fallback(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  // Highlight the current section in the table of contents.
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+  var targets = links
+    .map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); })
+    .filter(Boolean);
+  if ("IntersectionObserver" in window && targets.length) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) {
+            a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
+          });
+        });
+      },
+      { rootMargin: "0px 0px -75% 0px" }
+    );
+    targets.forEach(function (t) { observer.observe(t); });
+  }
+
+  // Close the mobile table of contents after choosing a section.
+  var tocDetails = document.querySelector(".toc details");
+  links.forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (tocDetails && window.matchMedia("(max-width: 960px)").matches) tocDetails.open = false;
+    });
+  });
+  if (tocDetails && window.matchMedia("(min-width: 961px)").matches) tocDetails.open = true;
+
+  // Theme toggle: follows the OS setting until the reader picks one; the choice is remembered per browser.
+  var root = document.documentElement;
+  var themeBtn = document.querySelector(".theme-toggle");
+  function paintTheme() {
+    if (!themeBtn) return;
+    var light = root.getAttribute("data-theme") !== "dark";
+    themeBtn.querySelector(".theme-icon").textContent = light ? "🌙" : "☀️";
+    themeBtn.querySelector(".theme-text").textContent = light ? "深色" : "淺色";
+    themeBtn.setAttribute("aria-label", light ? "切換成深色主題" : "切換成淺色主題");
+  }
+  if (themeBtn) {
+    paintTheme();
+    themeBtn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("learn-codex-theme", next); } catch (e) {}
+      paintTheme();
+    });
+  }
+
+  // Text size for presenting: A−/A+ in the header, or the +, -, 0 keys. Remembered per browser.
+  var TEXT_STEPS = [1, 1.15, 1.3, 1.5, 1.75, 2];
+  var sizeBox = document.querySelector(".text-size");
+  function currentStep() {
+    var z = parseFloat(getComputedStyle(root).getPropertyValue("--text-scale")) || 1;
+    var best = 0;
+    TEXT_STEPS.forEach(function (s, i) { if (Math.abs(s - z) < Math.abs(TEXT_STEPS[best] - z)) best = i; });
+    return best;
+  }
+  function setStep(i) {
+    i = Math.max(0, Math.min(TEXT_STEPS.length - 1, i));
+    var z = TEXT_STEPS[i];
+    if (z === 1) root.style.removeProperty("--text-scale"); else root.style.setProperty("--text-scale", z);
+    try { if (z === 1) localStorage.removeItem("learn-codex-text-scale"); else localStorage.setItem("learn-codex-text-scale", String(z)); } catch (e) {}
+    paintSize();
+  }
+  function paintSize() {
+    if (!sizeBox) return;
+    var i = currentStep(), pct = Math.round(TEXT_STEPS[i] * 100) + "%";
+    var value = sizeBox.querySelector(".text-size-value");
+    value.textContent = pct;
+    value.setAttribute("aria-label", "文字大小 " + pct + "，按一下恢復預設");
+    sizeBox.querySelector('[data-step="-1"]').disabled = i === 0;
+    sizeBox.querySelector('[data-step="1"]').disabled = i === TEXT_STEPS.length - 1;
+  }
+  if (sizeBox) {
+    paintSize();
+    sizeBox.querySelectorAll(".text-size-btn").forEach(function (b) {
+      b.addEventListener("click", function () { setStep(currentStep() + Number(b.getAttribute("data-step"))); });
+    });
+    sizeBox.querySelector(".text-size-value").addEventListener("click", function () { setStep(0); });
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === "+" || e.key === "=") setStep(currentStep() + 1);
+      else if (e.key === "-" || e.key === "_") setStep(currentStep() - 1);
+      else if (e.key === "0") setStep(0);
+      else return;
+      e.preventDefault();
+    });
+  }
+
+  // Podcast player in the sidebar.
+  var audio = document.getElementById("podcast-audio");
+  if (audio) {
+    var playBtn = document.getElementById("tocAudioPlay");
+    var timeDisplay = document.getElementById("tocAudioTime");
+    var progressWrap = document.getElementById("tocAudioProgressWrap");
+    var progressBar = document.getElementById("tocAudioProgressBar");
+    var speedBtns = Array.prototype.slice.call(document.querySelectorAll(".toc-speed-btn"));
+    var fallbackTotal = timeDisplay ? timeDisplay.textContent.split(" / ")[1] : "00:00";
+
+    var fmt = function (s) {
+      if (isNaN(s) || !isFinite(s)) return "00:00";
+      var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+      return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+    };
+    var updateUI = function () {
+      var total = audio.duration && isFinite(audio.duration) ? fmt(audio.duration) : fallbackTotal;
+      if (timeDisplay) timeDisplay.textContent = fmt(audio.currentTime) + " / " + total;
+      var pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      if (progressBar) progressBar.style.width = pct + "%";
+      if (progressWrap) {
+        progressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+        progressWrap.setAttribute("aria-valuetext", fmt(audio.currentTime));
+      }
+    };
+    var setPlaying = function (playing) {
+      if (!playBtn) return;
+      playBtn.textContent = playing ? "⏸" : "▶";
+      playBtn.setAttribute("aria-label", playing ? "暫停" : "播放");
+    };
+    var seekTo = function (t) {
+      var max = audio.duration && isFinite(audio.duration) ? audio.duration : t;
+      audio.currentTime = Math.max(0, Math.min(max, t));
+      updateUI();
+    };
+
+    if (playBtn) {
+      playBtn.addEventListener("click", function () {
+        if (audio.paused) audio.play(); else audio.pause();
+      });
+    }
+    audio.addEventListener("play", function () { setPlaying(true); });
+    audio.addEventListener("pause", function () { setPlaying(false); });
+    audio.addEventListener("ended", function () { setPlaying(false); });
+    ["timeupdate", "loadedmetadata", "durationchange"].forEach(function (ev) {
+      audio.addEventListener(ev, updateUI);
+    });
+
+    if (progressWrap) {
+      progressWrap.addEventListener("click", function (e) {
+        if (!audio.duration) return;
+        var r = progressWrap.getBoundingClientRect();
+        seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration);
+      });
+      progressWrap.addEventListener("keydown", function (e) {
+        var step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+        if (e.key === "Home") { e.preventDefault(); seekTo(0); }
+        else if (e.key === "End" && audio.duration) { e.preventDefault(); seekTo(audio.duration); }
+        else if (step) { e.preventDefault(); seekTo(audio.currentTime + step); }
+      });
+    }
+
+    speedBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var spd = parseFloat(btn.getAttribute("data-speed"));
+        if (!spd) return;
+        audio.playbackRate = spd;
+        speedBtns.forEach(function (b) {
+          var on = Math.abs(parseFloat(b.getAttribute("data-speed")) - spd) < 0.01;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+    });
+  }
+
+  // Back-to-top button.
+  var toTop = document.querySelector(".to-top");
+  if (toTop) {
+    var update = function () { toTop.hidden = window.scrollY < 800; };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  }
+})();
+
+</script>
+</body>
+</html>
