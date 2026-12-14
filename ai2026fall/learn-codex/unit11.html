@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<script>(function(){var t;try{t=localStorage.getItem('learn-codex-theme');}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);var z;try{z=parseFloat(localStorage.getItem('learn-codex-text-scale'));}catch(e){}if(z>1&&z<=2)document.documentElement.style.setProperty('--text-scale',z);})();</script>
+<script>(function(){var t;try{t=localStorage.getItem('learn-codex-theme');}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);var z;try{z=parseFloat(localStorage.getItem('learn-codex-text-scale'));}catch(e){}if(z>1&&z<=2)document.documentElement.style.setProperty('--text-scale',z);var h;try{h=localStorage.getItem('learn-codex-toc-hidden');}catch(e){}if(h==='1')document.documentElement.classList.add('toc-hidden');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
 <title>第 11 單元：一小時和 Codex 做出打地鼠</title>
@@ -534,6 +534,28 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
 .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* ---------- Sidebar show/hide: hidden means gone at every width, and the content takes the room.
+   ☰ 目錄 then sits at the top-left of the content and stays pinned there while scrolling. ---------- */
+
+.toc-collapse, .toc-expand {
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  cursor: pointer;
+}
+.toc-collapse { display: block; margin: 0 0 1rem auto; }
+.toc-expand { display: none; position: sticky; top: 12px; z-index: 30; margin-top: 1.2rem; box-shadow: var(--shadow); background: var(--surface); }
+html.toc-hidden .toc-expand { display: inline-block; }
+html.toc-hidden main { padding-top: 1rem; }
+.toc-collapse:hover, .toc-expand:hover { border-color: var(--accent); color: var(--accent); }
+.toc-collapse:focus-visible, .toc-expand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.toc-hidden .toc { display: none !important; }
+html.toc-hidden .page { display: block; width: 96%; }
+
 /* ---------- Podcast player (sidebar) ---------- */
 
 .card-audio { font-size: 0.88rem; font-weight: 700; color: var(--wc, var(--accent)); }
@@ -671,7 +693,7 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
     --note-bg: #eaf0fb; --warn: #a4570b; --warn-bg: #fdf1e3; --try: #7a3fb0; --try-bg: #f3ecfa;
     color-scheme: light;
   }
-  .theme-toggle, .text-size, .toc-qr { display: none !important; }
+  .theme-toggle, .toc-collapse, .toc-expand, .text-size, .toc-qr { display: none !important; }
   html { font-size: 100%; }
   .toc, .site-header nav, .copy-btn, .to-top, .skip-link { display: none !important; }
   .page { display: block; }
@@ -752,7 +774,7 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
 <a href="unit11.html" data-title="第 11 單元：一小時和 Codex 做出打地鼠" aria-current="page"><span>單元 11</span></a>
 <a href="unit12.html" data-title="第 12 單元：從教室風扇到智慧工廠：認識 MQTT"><span>單元 12</span></a></nav><div class="header-tools"><div class="text-size" role="group" aria-label="文字大小"><button class="text-size-btn" type="button" data-step="-1" aria-label="縮小文字" title="縮小文字（-）">A−</button><button class="text-size-value" type="button" aria-label="文字大小 100%，按一下恢復預設" title="恢復預設大小（0）">100%</button><button class="text-size-btn" type="button" data-step="1" aria-label="放大文字" title="放大文字（+）">A+</button></div><button class="theme-toggle" type="button" aria-label="切換主題"><span class="theme-icon" aria-hidden="true">🌙</span><span class="theme-text">深色</span></button></div></div></header>
 <div class="page">
-<aside class="toc" aria-label="本頁目錄"><details><summary>本頁目錄</summary><ol><li><a href="#goal"><span class="toc-num">01</span>學習目標</a></li>
+<aside class="toc" id="pageToc" aria-label="本頁目錄"><button class="toc-collapse" type="button" aria-controls="pageToc" title="收合側欄（T）">« 收合側欄</button><details><summary>本頁目錄</summary><ol><li><a href="#goal"><span class="toc-num">01</span>學習目標</a></li>
 <li><a href="#words"><span class="toc-num">02</span>先認識幾個名詞</a></li>
 <li><a href="#play"><span class="toc-num">03</span>先玩玩看</a></li>
 <li><a href="#plan"><span class="toc-num">04</span>一小時怎麼分配</a></li>
@@ -763,7 +785,7 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
 <li><a href="#r3"><span class="toc-num">09</span>回合 3：難度、炸彈和連擊</a></li>
 <li><a href="#r4"><span class="toc-num">10</span>回合 4：玩測與除錯</a></li>
 <li><a href="#platforms"><span class="toc-num">11</span>換一個平台執行</a></li>
-<li><a href="#review"><span class="toc-num">12</span>回顧與延伸挑戰</a></li></ol></details><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 164 164" role="img" aria-label="本頁網址 QR Code" xmlns="http://www.w3.org/2000/svg" width="164" height="164" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h2m1 0h3m3 0h2m1 0h4m1 0h7m-33 1h1m5 0h1m2 0h2m2 0h3m2 0h1m2 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h2m1 0h1m1 0h1m4 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m4 0h1m2 0h1m1 0h2m1 0h1m-24 1h1m1 0h5m3 0h1m1 0h2m1 0h3m5 0h1m2 0h5m-31 1h1m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m1 0h2m1 0h2m1 0h1m-33 1h3m1 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m5 0h1m1 0h2m-31 1h2m1 0h1m3 0h1m2 0h1m2 0h1m5 0h4m1 0h1m2 0h4m-32 1h3m1 0h3m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m-29 1h3m1 0h1m1 0h2m1 0h2m1 0h3m1 0h4m1 0h2m1 0h2m2 0h1m1 0h2m-31 1h1m1 0h5m2 0h2m2 0h1m2 0h1m1 0h1m1 0h1m2 0h2m3 0h2m-32 1h2m1 0h3m1 0h1m3 0h6m4 0h1m1 0h4m2 0h2m-31 1h2m1 0h1m2 0h1m3 0h1m1 0h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-33 1h2m1 0h2m3 0h2m1 0h1m1 0h2m2 0h4m2 0h2m1 0h2m1 0h2m1 0h1m-33 1h1m5 0h6m1 0h5m3 0h1m5 0h2m1 0h2m-31 1h2m4 0h3m2 0h4m2 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-33 1h2m3 0h2m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h3m1 0h1m-32 1h1m1 0h2m3 0h5m4 0h6m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m1 0h2m1 0h2m1 0h2m1 0h1m2 0h4m4 0h1m3 0h2m2 0h2m-32 1h1m2 0h2m2 0h3m3 0h4m2 0h4m3 0h1m1 0h1m1 0h3m-33 1h1m1 0h3m1 0h2m2 0h1m2 0h1m3 0h3m2 0h7m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m2 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h8m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h2m1 0h1m4 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2m3 0h3m1 0h1m-30 1h1m5 0h1m4 0h1m1 0h1m1 0h2m3 0h3m2 0h2m1 0h3m-31 1h7m1 0h3m3 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></aside>
+<li><a href="#review"><span class="toc-num">12</span>回顧與延伸挑戰</a></li></ol></details><div class="toc-qr"><p class="toc-qr-title">📱 用手機看這份講義</p><div class="toc-qr-code"><svg viewBox="0 0 164 164" role="img" aria-label="本頁網址 QR Code" xmlns="http://www.w3.org/2000/svg" width="164" height="164" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h2m1 0h3m3 0h2m1 0h4m1 0h7m-33 1h1m5 0h1m2 0h2m2 0h3m2 0h1m2 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h2m1 0h1m1 0h1m4 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m4 0h1m2 0h1m1 0h2m1 0h1m-24 1h1m1 0h5m3 0h1m1 0h2m1 0h3m5 0h1m2 0h5m-31 1h1m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m1 0h2m1 0h2m1 0h1m-33 1h3m1 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m5 0h1m1 0h2m-31 1h2m1 0h1m3 0h1m2 0h1m2 0h1m5 0h4m1 0h1m2 0h4m-32 1h3m1 0h3m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m-29 1h3m1 0h1m1 0h2m1 0h2m1 0h3m1 0h4m1 0h2m1 0h2m2 0h1m1 0h2m-31 1h1m1 0h5m2 0h2m2 0h1m2 0h1m1 0h1m1 0h1m2 0h2m3 0h2m-32 1h2m1 0h3m1 0h1m3 0h6m4 0h1m1 0h4m2 0h2m-31 1h2m1 0h1m2 0h1m3 0h1m1 0h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-33 1h2m1 0h2m3 0h2m1 0h1m1 0h2m2 0h4m2 0h2m1 0h2m1 0h2m1 0h1m-33 1h1m5 0h6m1 0h5m3 0h1m5 0h2m1 0h2m-31 1h2m4 0h3m2 0h4m2 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-33 1h2m3 0h2m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h3m1 0h1m-32 1h1m1 0h2m3 0h5m4 0h6m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m1 0h2m1 0h2m1 0h2m1 0h1m2 0h4m4 0h1m3 0h2m2 0h2m-32 1h1m2 0h2m2 0h3m3 0h4m2 0h4m3 0h1m1 0h1m1 0h3m-33 1h1m1 0h3m1 0h2m2 0h1m2 0h1m3 0h3m2 0h7m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m2 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m2 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h8m2 0h1m1 0h3m1 0h1m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h2m1 0h1m4 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2m3 0h3m1 0h1m-30 1h1m5 0h1m4 0h1m1 0h1m1 0h2m3 0h3m2 0h2m1 0h3m-31 1h7m1 0h3m3 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1"/></g></svg></div><p class="toc-qr-hint">掃描 QR Code，在手機上開啟本頁</p></div></aside><button class="toc-expand" type="button" aria-controls="pageToc" title="展開側欄（T）">☰ 目錄</button>
 <main id="main">
 <style>
 .unit11-presentation {
@@ -1197,6 +1219,36 @@ dl.glossary dd { margin: 0 0 0.6rem; color: var(--text); }
       else if (e.key === "0") setStep(0);
       else return;
       e.preventDefault();
+    });
+  }
+
+  // Sidebar show/hide: 收合側欄 (or, on wide screens, the 本頁目錄 heading) hides the whole sidebar and
+  // the content takes its room; ☰ 目錄 at the top-left brings it back. T toggles. Remembered per browser.
+  var tocAside = document.querySelector(".toc");
+  if (tocAside) {
+    var setTocHidden = function (hidden) {
+      root.classList.toggle("toc-hidden", hidden);
+      try { if (hidden) localStorage.setItem("learn-codex-toc-hidden", "1"); else localStorage.removeItem("learn-codex-toc-hidden"); } catch (e) {}
+      if (hidden) { var ex = document.querySelector(".toc-expand"); if (ex) ex.focus({ preventScroll: true }); }
+      else if (tocDetails && window.matchMedia("(min-width: 961px)").matches) tocDetails.open = true;
+    };
+    var collapseBtn = document.querySelector(".toc-collapse");
+    var expandBtn = document.querySelector(".toc-expand");
+    if (collapseBtn) collapseBtn.addEventListener("click", function () { setTocHidden(true); });
+    if (expandBtn) expandBtn.addEventListener("click", function () { setTocHidden(false); });
+    var tocSummary = tocAside.querySelector("details > summary");
+    if (tocSummary) tocSummary.addEventListener("click", function (e) {
+      // On wide screens a folded list would leave an empty column, so hide the whole sidebar instead.
+      if (!window.matchMedia("(min-width: 961px)").matches) return;
+      e.preventDefault();
+      setTocHidden(true);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.key !== "t" && e.key !== "T")) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      setTocHidden(!root.classList.contains("toc-hidden"));
     });
   }
 
