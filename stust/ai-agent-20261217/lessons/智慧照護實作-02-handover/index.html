@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨班交接與回覆追蹤系統｜AI 輔助設計 實作練習</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--surface-2:#f3f1ec;--text:#1f2328;--muted:#5b6270;
+  --line:#e3e0d8;--accent:#0b6bcb;--accent-soft:#e6f0fb;
+  --tip:#1a7f4b;--tip-soft:#e7f5ec;--warn:#b25e00;--warn-soft:#fdf1e1;
+  --key:#6f42c1;--key-soft:#f1ebfb;--err:#c0342b;--err-soft:#fbeceb;
+  --code-bg:#f6f8fa;--code-text:#1f2328;--t-com:#5f6873;--t-str:#0a7a3e;--t-int:#a35100;
+  --t-num:#005cc5;--t-key:#c8315e;--t-type:#6f42c1;--t-fn:#0b5cad;--t-var:#24476b;
+  --term-bg:#1e2227;--term-text:#e6e6e6;
+  --radius:10px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0;--term-bg:#0f1113;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171a;--surface:#1c1f23;--surface-2:#23272c;--text:#e6e6e6;--muted:#a3a9b3;
+  --line:#30353b;--accent:#6cb2ff;--accent-soft:#1b2a3a;
+  --tip:#5fd08f;--tip-soft:#15291e;--warn:#f0a44b;--warn-soft:#2e2313;
+  --key:#b99bf5;--key-soft:#261e38;--err:#ff7b72;--err-soft:#301a19;
+  --code-bg:#1a1d21;--code-text:#e6e6e6;--t-com:#8b949e;--t-str:#7ee2a8;--t-int:#f2b36b;
+  --t-num:#79c0ff;--t-key:#ff7aa2;--t-type:#c9a7ff;--t-fn:#6cb2ff;--t-var:#b8d4f0;--term-bg:#0f1113;
+}
+*{box-sizing:border-box}
+:root{--fs:1}
+:root[data-fs="medium"]{--fs:1.12}
+:root[data-fs="large"]{--fs:1.25}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:calc(17px * var(--fs))/1.8 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;z-index:10;background:var(--surface);padding:.3rem .6rem}
+header.site{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;
+  padding:.6rem max(16px,5%);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--text);text-decoration:none}
+nav.pages{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
+nav.pages a{white-space:nowrap;padding:.15rem .55rem;border-radius:999px;text-decoration:none;color:var(--muted);font-size:.92rem}
+nav.pages a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fontsize{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.fontsize button{border:0;background:transparent;color:var(--muted);cursor:pointer;height:2.2rem;min-width:2rem;padding:0 .45rem;line-height:1;font-weight:600}
+.fontsize button+button{border-left:1px solid var(--line)}
+.fontsize button[data-fs="normal"]{font-size:13px}
+.fontsize button[data-fs="medium"]{font-size:16px}
+.fontsize button[data-fs="large"]{font-size:19px}
+.fontsize button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+button.sidebar-hide,button.sidebar-show{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:.2rem .8rem;cursor:pointer;font-size:.82rem;line-height:1.5}
+button.sidebar-hide:hover,button.sidebar-show:hover{color:var(--accent);border-color:var(--accent)}
+.sidebar-bar{position:sticky;top:-1.5rem;z-index:2;display:flex;justify-content:flex-end;
+  margin:-1.5rem 0 .6rem;padding:1.5rem 0 .5rem;background:var(--bg);border-bottom:1px solid var(--line)}
+button.sidebar-show{display:none;position:fixed;left:.8rem;top:4.6rem;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+:root[data-sidebar="hidden"] button.sidebar-show{display:inline-block}
+@media (max-width:960px){.sidebar-bar{position:static;margin:0;padding:0;border:0}
+  button.sidebar-hide,button.sidebar-show{position:fixed;left:auto;right:1rem;top:auto;bottom:1rem;z-index:6;
+  margin:0;padding:.45rem .95rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}}
+button.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  width:2.2rem;height:2.2rem;cursor:pointer;font-size:1rem}
+.layout{display:grid;grid-template-columns:clamp(240px,22vw,340px) minmax(0,1fr);gap:clamp(1.5rem,2.4vw,2.5rem);width:90%;margin:0 auto}
+.layout.single{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .layout{grid-template-columns:minmax(0,1fr)}
+:root[data-sidebar="hidden"] .toc{display:none}
+@media (min-width:961px){:root[data-sidebar="hidden"] .layout{width:80%}}
+main{min-width:0;padding-block:1.5rem 4rem}
+.toc{position:sticky;top:4.5rem;align-self:start;max-height:calc(100vh - 5.5rem);overflow:auto;padding-block:1.5rem;font-size:.9rem}
+.toc-title{font-weight:700;margin:0 0 .4rem;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:.25rem .65rem;color:var(--muted);text-decoration:none;line-height:1.5;margin-left:-2px;border-left:2px solid transparent}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr);gap:0;width:92%}
+  .brand{flex:1;white-space:nowrap}
+  nav.pages{order:3;flex-basis:100%;justify-content:center;gap:.1rem .4rem}
+  header.site{padding-inline:4%}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:1rem;margin-top:1.2rem}}
+@media (max-width:640px){body{font-size:calc(16px * var(--fs))}
+  nav.pages a{padding:.25rem .15rem;font-size:.85rem}
+  .layout{width:94%}
+  header.site{padding-inline:3%}
+  main{padding-block:1rem 3rem}
+  h2{margin:2.4rem 0 .8rem;font-size:1.35rem}
+  .toc{font-size:.88rem}}
+h1{font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1.35;margin:.5rem 0 .6rem}
+h2{font-size:1.5rem;line-height:1.4;margin:3.2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1.18rem;margin:2rem 0 .6rem}
+p,li{max-width:none}
+.lead{font-size:1.08rem;color:var(--muted)}
+.step-badge{display:inline-block;min-width:1.8rem;padding:0 .45rem;margin-right:.4rem;border-radius:6px;background:var(--accent);color:#fff;
+  text-align:center;font-size:.95rem;line-height:1.8rem;vertical-align:.15em}
+code,kbd{font-family:var(--mono);font-size:.9em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05rem .35rem;border-radius:5px;overflow-wrap:anywhere}
+main{overflow-wrap:break-word}
+@media screen{
+  /* The main grid column is the viewing area, excluding any side-by-side navigation. */
+  :root .layout.project,:root[data-sidebar="hidden"] .layout.project{width:100%;gap:0}
+  .project main > :not(.showing,.sidebar-show,style,script,.proto-viewer){width:90%;margin-inline:auto}
+  .project .sidebar-show{position:static;margin-left:5%}
+  /* Use the reading column as the reference, regardless of sidebar visibility. */
+  .project #deck:not(.showing){
+    width:95%;border:0;background:transparent;overflow:visible;border-radius:0
+  }
+  .project #deck:not(.showing) .controls{border-radius:var(--radius)}
+  .project #deck:not(.showing) section{gap:clamp(24px,3.5vw,52px)}
+  .project #deck:not(.showing) section+section{border:0;margin-top:2rem}
+  .project #deck:not(.showing) h2{margin:1.3rem 0 calc(-1 * clamp(10px,1.7vw,24px));padding:0;font-size:1.32em}
+  .project #deck:not(.showing) .handout-slide{
+    min-width:0;background:var(--surface);border-radius:14px;overflow:hidden;
+    box-shadow:0 0 0 1px var(--line),0 5px 16px rgb(0 0 0 / .065)
+  }
+  .project #deck:not(.showing) .handout-slide .podcast{
+    margin:0;border-width:1px 0;border-radius:0;background:var(--surface-2);
+    padding:.75em 3%
+  }
+  .project #deck:not(.showing) .reading{margin-block:1.2em 1.7em;width:90%;max-width:none;margin-inline:auto}
+  .project #deck.showing .handout-slide{display:contents}
+  .layout:not(.project) main > .inline-slide{width:90%;margin-inline:auto}
+  /* The guide box is already 90% wide: its 圖解 run edge to edge inside it. */
+  .project .guide-body > .inline-slide{width:auto;margin-inline:-1.1rem;border-inline:0;border-radius:0}
+  @media(min-width:961px){.project .toc{padding-left:2vw}}
+  @media(max-width:960px){
+    .project .toc{width:90%;margin-inline:auto}
+    .project .sidebar-hide{position:static}
+  }
+  #deck .brief{line-height:1.4}
+  #deck.showing .brief{display:none}
+  header.site #present{flex:none;margin-left:auto;min-height:44px;padding:0 14px;border:1px solid #fff;
+    border-radius:9px;background:#095eb5;color:white;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  header.site #present:hover{background:#064b93}
+  @media(max-width:640px){
+    header.site:has(#present){gap:.35rem .5rem}
+    header.site #present{font-size:14px;padding:0 9px}
+  }
+  @media(max-width:640px){#deck .brief span{display:none}}
+}
+.tip{--c:var(--tip);--cs:var(--tip-soft)}
+.key{--c:var(--key);--cs:var(--key-soft)}
+.try{--c:var(--accent);--cs:var(--accent-soft)}
+.warn{--c:var(--warn);--cs:var(--warn-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
+a.card{display:flex;flex-direction:column;position:relative;overflow:hidden;
+  border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--cs),var(--surface) 70%);padding:1rem 1.1rem;color:var(--text);text-decoration:none;
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 22%,transparent)}
+a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.card h3{margin:0 0 .4rem;color:var(--c);line-height:1.5}
+.card p{margin:.3rem 0}
+.card .go{margin-top:auto;padding-top:.5rem;font-weight:700;color:var(--c)}
+a.card:hover .go{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+blockquote{margin:1rem 0;padding:.4rem 1.1rem;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0}
+.shots{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1rem 0}
+figure.shot{margin:0;flex:0 1 250px;text-align:center}
+figure.shot img{display:block;width:100%;height:auto;border:6px solid #30353b;border-radius:18px}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:.4rem}
+.podcast{display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;margin:0 0 1rem;padding:.5rem 1rem;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.podcast-title{margin:0;font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.podcast-time{font-size:.78rem;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:999px;font-family:var(--mono);font-weight:600}
+.podcast audio{flex:1;min-width:14rem;height:2.4rem}
+.guide{margin:1rem 0 1.5rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.guide-tabs{display:flex;flex-wrap:wrap;background:var(--surface-2)}
+.guide-tabs button{flex:1 1 auto;min-height:44px;padding:.5rem .6rem;border:0;border-bottom:3px solid transparent;
+  background:transparent;color:var(--text);font:inherit;font-weight:700;line-height:1.5;cursor:pointer}
+.guide-tabs button+button{border-left:1px solid var(--line)}
+.guide-tabs button::after{content:"▾" / "";margin-left:.35rem;color:var(--accent)}
+.guide-tabs button[aria-expanded="true"]::after{content:"▴" / ""}
+.guide-tabs button:hover{color:var(--accent)}
+.guide-tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.guide-tabs button[aria-expanded="true"]{background:var(--surface);color:var(--accent);border-bottom-color:var(--accent)}
+.guide-body{padding:.3rem 1.1rem .6rem}
+.guide-body h3{margin:1.2rem 0 .4rem}
+svg.diagram{max-width:100%;height:auto;display:block;margin:1rem auto;color:var(--text)}
+footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:1.2rem 16px;text-align:center}
+@media print{header.site,.podcast,.toc,button.copy,button.theme,.fontsize,button.sidebar-hide,button.sidebar-show{display:none !important}
+  details{border:none}details>summary{display:none}details>*{display:block!important}
+  .guide-tabs{display:none}.guide-body[hidden]{display:block}.guide-body::before{content:attr(data-title);font-weight:700}
+  .layout{display:block}body{font-size:12pt}}
+.toc-qr{margin-top:1.3rem;padding-top:.9rem;border-top:1px solid var(--line);text-align:center}
+.toc-qr-title{font-size:.8rem;font-weight:700;color:var(--text);margin:0 0 .55rem}
+.toc-qr-code{display:inline-block;background:#fff;padding:.4rem;border-radius:6px;line-height:0}
+.toc-qr-code svg{display:block;width:124px;height:124px}
+.toc-qr-hint{font-size:.72rem;color:var(--muted);margin:.5rem 0 0;line-height:1.5}
+@media (max-width:960px){.toc-qr{display:none}}
+header.site .brand{flex:1}
+#deck .reading{width:min(94%,44em);margin:0 auto 2em;line-height:1.85}
+#deck .reading h3{margin:.7em 0;color:var(--accent)}
+#deck .reading summary{color:var(--tip);font-weight:700;cursor:pointer;padding:.5em 0}
+#deck .reading details{border-top:1px solid var(--line)}
+.orientation li{margin:.75em 0}
+@media screen{
+ #deck.showing .reading{display:none}
+ :root[data-theme="dark"] #deck figure.shot img{filter:invert(.92) hue-rotate(180deg) saturate(.85)}
+ :root[data-theme="dark"] audio{color-scheme:dark}
+ #deck.showing .controls:not([hidden]){padding-inline:4px;gap:5px;justify-content:center}
+ #deck.showing #exit-present{margin-left:0}
+ #deck.showing .slide-theme{font-size:16px;padding:0 6px}
+ @media(max-width:360px){#deck.showing .controls:not([hidden]){gap:2px}#deck.showing #exit-present{padding:0 3px}}
+}
+@media print{.reading details>p{display:block}.reading summary{display:none}}
+#episode{border-inline-start:5px solid var(--accent);padding:1em 1.2em;gap:.6em 1em}
+#episode .episode-heading{flex:1 1 auto;display:flex;gap:.45em;align-items:center;flex-wrap:wrap;font-size:1.15em}
+#episode audio{flex:1 1 100%;min-width:0;width:100%;height:44px}
+#episode .jump{display:flex;flex-wrap:wrap;gap:.2em 1.3em}
+#episode details{width:100%}
+#episode button{font:inherit;color:var(--accent);cursor:pointer;background:transparent;border:0;text-align:left;padding:.35em 0;min-height:42px}
+#episode button span{font:600 .9em var(--mono);margin-right:.25em;color:var(--text)}
+#episode button:hover{text-decoration:underline}
+#episode details button{display:block;width:100%;border-top:1px solid var(--line)}
+#episode summary,.guide-body summary{cursor:pointer;font-weight:650}
+#episode summary{color:var(--muted);padding:.25em 0}
+#episode + .podcast{margin-block:1em}
+.orientation ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2em;padding:0;list-style:none}
+.orientation li{border-top:3px solid var(--accent);padding-top:.65em;margin:0}
+.orientation li:last-child{border-color:var(--tip)}
+.orientation li strong{display:block;font-size:1.3em;color:var(--accent)}
+.orientation li:last-child strong{color:var(--tip)}
+.orientation li p{margin:.4em 0}
+.orientation b{font-weight:680}
+#deck .reading{max-width:39em;line-height:1.75;margin-block:1em 2.6em;overflow-wrap:anywhere}
+#deck .reading h3{font-size:1.35em;color:var(--text);line-height:1.42;margin:.5em 0}
+.reading h3 span{color:var(--accent);white-space:nowrap;margin-right:.3em;font-size:.84em}
+.reading p{margin:.55em 0}
+.reading .focus{font-size:1.1em;font-weight:700;color:var(--accent)}
+.reading dl{margin:1.1em 0}
+.reading dl>div{display:grid;grid-template-columns:9em 1fr;gap:1em;border-top:1px solid var(--line);padding:.65em 0}
+.reading dt{font-weight:700;color:var(--tip)}
+.reading dd{margin:0}
+.predict{background:var(--accent-soft);padding:.7em 1em;border-left:4px solid var(--accent)}
+.predict strong{display:block;color:var(--accent);font-size:1.06em}
+.reading .inline-explanation{margin:1.2em auto;text-align:center;break-inside:avoid}
+.reading .inline-explanation img{width:min(80%,26em);max-width:80%;height:auto;display:block;margin:auto;border-radius:6px}
+.reading .inline-explanation p{font-size:.94em;color:var(--muted);text-wrap:balance}
+@media(max-width:900px){.orientation ol{grid-template-columns:1fr;gap:.8em}.orientation li strong{display:inline;margin-right:.65em}.orientation li{border-top:1px solid var(--line)}}
+@media(max-width:640px){.reading dl>div{grid-template-columns:1fr;gap:.1em}#episode{padding:.75em;gap:.35em}#episode .episode-heading{font-size:1.02em}.podcast audio{min-width:0;width:100%;flex-basis:100%}}
+@media print{#episode{display:none}.reading dl>div,h3,.predict{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site">
+  <span class="brand">AI 輔助設計 實作練習</span>
+  <div class="fontsize" role="group" aria-label="文字大小">
+    <button type="button" data-fs="normal" aria-label="文字大小：標準" aria-pressed="true">A</button>
+    <button type="button" data-fs="medium" aria-label="文字大小：中" aria-pressed="false">A</button>
+    <button type="button" data-fs="large" aria-label="文字大小：大" aria-pressed="false">A</button>
+  </div>
+  <button class="theme" type="button" aria-label="切換深色／淺色模式">◐</button>
+  <button type="button" id="present" aria-controls="deck">全螢幕簡報</button>
+</header>
+<div class="layout project"><nav class="toc" aria-label="本頁目錄"><div class="sidebar-bar"><button class="sidebar-hide" type="button" aria-label="隱藏側欄">◀ 隱藏側欄</button></div><p class="toc-title">本頁目錄</p><ol><li><a href="#presentation">表達呈現型原型</a></li><li><a href="#simulation">互動模擬型原型</a></li></ol></nav><main id="main"><button class="sidebar-show" type="button" aria-label="顯示側欄">▶ 顯示側欄</button><h1>跨班交接與回覆追蹤系統</h1><div id="episode" class="podcast">
+<div class="episode-heading"><strong>本題完整導讀 Podcast</strong><span class="podcast-time">15:28</span></div>
+<a download="跨班交接與回覆追蹤系統－完整導讀.mp3" href="audio/full-episode.mp3">下載完整 MP3</a>
+<audio controls preload="metadata" aria-label="本題完整導讀：跨班交接與回覆追蹤系統－完整導讀" src="audio/full-episode.mp3"></audio>
+<div class="jump"><button type="button" data-jump="93.648000"><span>01:33</span> 表達呈現型原型</button><button type="button" data-jump="302.424000"><span>05:02</span> 互動模擬型原型</button></div>
+<details><summary>選聽全部 9 個章節</summary><button type="button" data-jump="0.000000"><span>00:00</span> 交班導讀｜一通電話，怎麼跟到家屬收到答覆？</button><button type="button" data-jump="93.648000"><span>01:33</span> 交班｜白班有十二件，為什麼只看得到六列？</button><button type="button" data-jump="198.264000"><span>03:18</span> 交班｜從來電原文分辨已知和待查</button><button type="button" data-jump="302.424000"><span>05:02</span> 交班｜便條只有「請回電」，接班者該查什麼？</button><button type="button" data-jump="402.552000"><span>06:42</span> 交班｜同一位住民，哪一件要改時間？</button><button type="button" data-jump="501.720000"><span>08:21</span> 交班｜已經讀過，為什麼負責人還是空白？</button><button type="button" data-jump="605.520000"><span>10:05</span> 交班｜哪一次操作才算親自接手？</button><button type="button" data-jump="711.864000"><span>11:51</span> 交班｜查到答案卻沒接通，下一班要接什麼？</button><button type="button" data-jump="819.720000"><span>13:39</span> 交班｜真正回覆後，怎麼證明事情辦完了？</button></details>
+<p aria-live="polite" hidden>無法跳轉時，請下載完整 MP3 後依時間選聽。</p>
+</div>
+<div class="podcast"><p class="podcast-title">🎧 本題簡介<span class="podcast-time">01:33</span></p><audio controls preload="none" src="audio/02-handover/intro.mp3" aria-label="練習解說：一通電話，怎麼跟到家屬收到答覆？"></audio></div>
+<p class="lead">家屬來電詢問住民今天有沒有參加活動。白班還沒查到紀錄就要交班，接下來由誰查、誰回電？請讓下一班找得到原始詢問，也看得出還有哪些事沒做完。</p>
+<p>從<strong>表達呈現型原型</strong>找出交班時能看到的資訊，再從<strong>互動模擬型原型</strong>觀察追問、澄清和換班後的變化。請用自己的話向 AI 代理人說明，做出能操作的<strong>功能整合型原型</strong>。清單排序、提醒方式和畫面配置由你決定。</p>
+<p><strong>僅供課堂模擬。使用合成資料，不連接機構系統，不讓 AI 代人承接或結案。</strong></p>
+<div class="orientation"><h2>第一次做原型，從哪裡開始？</h2>
+<p>原型是用來試驗想法的初步版本。<strong>前兩種圖由講義提供，第三種原型由你動手做。</strong></p>
+<p>白班 → 小夜班 → 大夜班，依序接手。<b>R</b> 代表住民，<b>E</b> 代表一件詢問，<b>T</b> 代表一項待辦。後續卡記錄了新消息，在「你要完成的任務」裡逐張打開。</p><ol><li><strong>看畫面</strong><b>表達呈現型原型</b><p>先從靜態畫面找出資訊和按鈕。打開 E001，分辨家屬的問題和接班者要做的工作。</p></li><li><strong>比前後</strong><b>互動模擬型原型</b><p>比較操作前後的畫面，找出操作後哪些資料會變，哪些要保留。觀察「已讀」「確認理解」「承接」三個動作。哪一步會改變負責人？</p></li><li><strong>親手試</strong><b>功能整合型原型</b><p>把畫面和規則做成別人能操作的作品。一人切換三個班別，檢查大夜班能否找回先前的回電紀錄。</p></li></ol>
+<p class="predict"><strong>從一筆開始</strong>用自己的話告訴 AI 代理人你要做的動作和預期結果。打開作品試一次，指出差異，修改後用同一筆資料重測。繳交作品時，附上依時間整理的提示詞紀錄。</p></div><p><strong>實作資料</strong>　<a download href="data/後續卡.txt">後續卡.txt</a>　<a download href="data/白班.csv">白班.csv</a></p>
+<p>開始之前，請先點選以下標籤，閱讀三項說明。</p>
+<div class="guide"><div class="guide-tabs"><button type="button" aria-expanded="false" aria-controls="guide-prototypes">認識兩種原型</button><button type="button" aria-expanded="false" aria-controls="guide-task">你要完成的任務</button><button type="button" aria-expanded="false" aria-controls="guide-handin">繳交項目</button></div>
+<div class="guide-body" id="guide-prototypes" data-title="認識兩種原型" hidden>
+<div class="podcast"><p class="podcast-title">🎧 語音解說<span class="podcast-time">01:44</span></p><audio controls preload="none" src="audio/index/prototypes.mp3" aria-label="語音解說：認識兩種原型"></audio></div>
+<p>原型是在正式製作之前，用來說明與討論構想的初步設計。以下兩種原型合起來，就是每個練習的題目。</p>
+<button type="button" data-toggle-inline-slides hidden>收合所有圖解</button>
+<h3>表達呈現型原型：使用者會看到什麼</h3>
+<details class="inline-slide" id="prototype-presentation" data-track="prototypes" open>
+<summary>圖解 01　點地鼠的三個畫面</summary>
+<figure class="proto-sheet">
+<figcaption><small>01 / 04　Visual prototype</small><b>表達呈現型原型</b>把點地鼠的畫面定格。每個時刻，玩家看得到什麼？能按哪裡？</figcaption>
+<div class="mole-screens">
+<div><strong>開局前</strong><div class="mole-panel"><img src="figures/index/presentation.webp" alt="地鼠從洞口探出頭"><span>開始</span></div>按「開始」進入遊戲。</div>
+<div><strong>遊戲中</strong><div class="mole-panel">剩餘 12 秒　1 分<div class="burrows"><i></i><img src="figures/index/presentation.webp" alt="六個洞口中，地鼠在上排中間"><i></i><i></i><i></i><i></i></div></div>看時間和分數，點選冒出地鼠的洞口。</div>
+<div><strong>一局結束</strong><div class="mole-panel">時間到<em>本局得分 1 分</em><span>再玩一次</span></div>查看本局得分，選擇是否再玩一次。</div>
+</div>
+<div class="proto-check"><strong>畫面上寫著「1 分」，就能確定點中一次加 1 分嗎？</strong>還不能。畫面只顯示目前的分數，還要比較點擊前後的分數。</div>
+<small>© 2026 楊榮林（南臺科大電子系） · CC BY-NC-SA 4.0</small>
+</figure>
+<button type="button" class="proto-show" hidden>投影這張圖解</button>
+</details>
+<p>這種原型以固定的畫面，呈現作品在重要時刻的版面、資訊和按鈕。讀圖時，請對每個畫面提出兩個問題：現在顯示哪些資訊？現在可以做哪些操作？同一個畫面的細節可能分散在不同的圖中，因此要把所有的圖合起來看。</p>
+<h3>互動模擬型原型：操作之後會發生什麼事</h3>
+<details class="inline-slide" id="prototype-interaction" data-track="prototypes" data-cue="67.6" open>
+<summary>圖解 02　點中地鼠和點到空洞有什麼不同？</summary>
+<figure class="proto-sheet">
+<figcaption><small>02 / 04　Interaction prototype</small><b>互動模擬型原型</b>把動作或事件和結果配成一對。當玩家點擊或時間到了，遊戲怎麼回應？</figcaption>
+<div class="mole-rules">
+<div><img src="figures/index/interaction.webp" alt="手指點中冒出洞口的地鼠"><strong>點中地鼠</strong><em>0 分 → 1 分</em>每點中一次，加 1 分。</div>
+<div><i></i><strong>點到空洞</strong><em>1 分 → 1 分</em>分數不變，不加分也不扣分。</div>
+<div><span>0 秒</span><strong>倒數歸零</strong><em>遊戲中 → 一局結束</em>停止計分，顯示本局得分 1 分。</div>
+<div><span>再玩一次</span><strong>按下「再玩一次」</strong><em>1 分 → 0 分</em>新的一局從 0 分開始。</div>
+</div>
+<div class="proto-check"><strong>點中地鼠後立刻出現結算畫面，是點中地鼠讓遊戲結束嗎？</strong>這一局結束的原因是倒數歸零。點中地鼠只會讓分數增加。</div>
+<small>© 2026 楊榮林（南臺科大電子系） · CC BY-NC-SA 4.0</small>
+</figure>
+<button type="button" class="proto-show" hidden>投影這張圖解</button>
+</details>
+<p>這種原型說明使用者的動作或特定事件，會讓畫面與資料產生什麼變化。讀圖時，請找出每個變化的原因和結果，並試著用「當某件事發生，作品就會有什麼反應」的句子說明。沒有產生變化的操作也是規則的一部分，同樣需要留意。</p>
+</div>
+<div class="guide-body" id="guide-task" data-title="你要完成的任務" hidden>
+<details class="inline-slide" id="prototype-task" data-track="task" open>
+<summary>圖解 03　把點地鼠做成可以操作的作品</summary>
+<figure class="proto-sheet">
+<figcaption><small>03 / 04　Building a working prototype</small><b>你要完成的任務</b>把畫面和規則結合起來，和 AI 代理人一起做出功能整合型原型。</figcaption>
+<div class="mole-guide">
+<img loading="lazy" width="640" height="640" src="figures/index/task.webp" alt="手指在手機上點中地鼠">
+<div class="mole-steps">
+<div><strong>① 理解題意</strong>用自己的話說明畫面和規則。點中地鼠加 1 分，點空洞分數不變。</div>
+<div><strong>② 補足細節</strong>討論連點規則後，決定每次冒出只計分一次。</div>
+<div><strong>③ 說明需求</strong>「請讓同一隻地鼠在縮回洞口前，只有第一次點擊能得分。」</div>
+<div><strong>④ 檢查與修正</strong>從 0 分連點兩下。若得到 2 分，請修正後再測。</div>
+</div>
+</div>
+<div class="proto-check"><strong>只說「計分有問題」，還缺什麼？</strong>說明你做了什麼、預期結果和實際結果。例如「連點同一隻兩下，應得 1 分，卻得到 2 分」。</div>
+<small>© 2026 楊榮林（南臺科大電子系） · CC BY-NC-SA 4.0</small>
+</figure>
+<button type="button" class="proto-show" hidden>投影這張圖解</button>
+</details>
+<div class="podcast"><p class="podcast-title">🎧 語音解說<span class="podcast-time">02:44</span></p><audio controls preload="none" src="audio/index/task.mp3" aria-label="語音解說：你要完成的任務"></audio></div>
+<p>請根據這兩種原型，與 AI 代理人合作完成<strong>功能整合型原型</strong>，也就是把畫面與規則結合起來，做成可以實際操作的作品。建議依照以下步驟進行：</p>
+<ol>
+<li><strong>理解題意</strong>：仔細讀圖，用自己的話說明作品有哪些畫面、遵守哪些規則。</li>
+<li><strong>補足細節</strong>：找出圖中沒有說明的地方，與 AI 代理人討論可行的做法，再由你做出決定。</li>
+<li><strong>說明需求</strong>：把畫面、規則和你的決定，清楚而具體地告訴 AI 代理人，請它協助實作。</li>
+<li><strong>檢查與修正</strong>：對照原型逐項檢查作品。若結果與題目不符，就具體指出差異，請 AI 代理人修正。</li>
+</ol>
+<p>圖中的「跨班交接與待辦追蹤」是本題原型的畫面名稱。從「白班.csv」開始，一人切換班別。用 A 卡補充回電目的，再用 B 卡改約。白班甲 14:55 交班，小夜丙 15:05 已讀，再依序讀 C、D、E 卡。D 卡後於 22:55 交給大夜丁。F 至 H 卡可另行挑戰。</p><details><summary>後續卡 A</summary>14:35 服務台補充 E004，家屬詢問雨傘是否留在大廳。請查詢失物櫃並回覆。</details><details><summary>後續卡 B</summary>14:48 R001 家屬再來電追問活動參與情形，希望改在 18:00 前回覆。更新 E001 的約定，保留原約定。不要動 E007。</details><details><summary>後續卡 C</summary>15:10 小夜丙問 E001「有簽到紀錄嗎？」白班甲回覆「目前只有活動名單，還沒拿到簽到表。」這是釐清資料現況，仍需查證。</details><details><summary>後續卡 D</summary>17:25 活動組回覆 E001，簽到表記載有參與。17:30 回電未接通。18:10 家屬留言希望大夜班接手後再聯絡。請記錄進度並交給下一班。</details><details><summary>後續卡 E</summary>23:12 大夜丁接通電話，已向家屬說明活動參與情形。由大夜丁手動完成 E001。</details><details><summary>後續卡 F</summary>15:20 櫃台核對 E008，原登記 16:00 已改為 16:30。補上確認來源，仍未回覆家屬。</details><details><summary>後續卡 G</summary>14:50 照服員林接到 R013 家屬來電，詢問寄送的相簿是否收到。待辦為核對收件簿並回覆，未約定時間。</details><details><summary>後續卡 H</summary>反例測試。把 G 的事件編號改成 E001 再送一次，舊資料不得被覆蓋。</details><p><strong>動手驗收</strong>　小夜丙只按已讀，能看到誰承接了嗎？大夜丁還沒承接，能直接結案嗎？把真正回覆前後的件數和兩次交班歷程留存下來。最後再查同一位住民的 E007，確認約定沒被改動。</p></div>
+<div class="guide-body" id="guide-handin" data-title="繳交項目" hidden>
+<details class="inline-slide" id="prototype-handin" data-track="handin" open>
+<summary>圖解 04　作品和提示詞紀錄要交什麼？</summary>
+<figure class="proto-sheet">
+<figcaption><small>04 / 04　Submission checklist</small><b>繳交項目</b>繳交兩項資料。作品要能操作，提示詞要按時間順序完整保留。</figcaption>
+<div class="mole-guide">
+<img loading="lazy" width="640" height="640" src="figures/index/handin.webp" alt="手機上的點地鼠作品和對話紀錄">
+<div class="mole-steps">
+<div><strong>作品｜可以實際操作</strong>只完成一部分也可以交。例如只做好開始和計分，就要能開局、點中地鼠並看到分數增加。</div>
+<div><strong>紀錄｜發想與理解</strong>保留釐清題意的提問，例如「連點同一隻地鼠，有哪些計分方式？」</div>
+<div><strong>紀錄｜實作要求（最重要）</strong>逐則保留實作和修正的提示詞，例如「請修正重複計分，讓同一隻地鼠每次冒出最多得 1 分。」</div>
+</div>
+</div>
+<div class="proto-check"><strong>改了三次才成功，只交最後一則提示詞可以嗎？</strong>三次都要保留，並依照實際順序和發想、釐清題意的提示詞一起整理。</div>
+<small>© 2026 楊榮林（南臺科大電子系） · CC BY-NC-SA 4.0</small>
+</figure>
+<button type="button" class="proto-show" hidden>投影這張圖解</button>
+</details>
+<div class="podcast"><p class="podcast-title">🎧 語音解說<span class="podcast-time">02:16</span></p><audio controls preload="none" src="audio/index/handin.mp3" aria-label="語音解說：繳交項目"></audio></div>
+<ol>
+<li><strong>可以執行的作品</strong>：全部完成或只完成一部分都可以交，但交出來的部分要能實際操作。</li>
+<li><strong>提示詞紀錄</strong>：依照時間順序，詳細記錄你對 AI 代理人下的提示詞，包含：
+<ul>
+<li><strong>發想與理解</strong>：腦力激盪、探索概念、釐清題意等過程中的提示詞。</li>
+<li><strong>實作要求（最重要）</strong>：為了做出題目要求的功能，你下的每一則詳細提示詞。</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+
+
+
+<div id="deck" role="region" aria-label="跨班交接投影片">
+<div class="controls" hidden>
+  <div class="brief"><strong>跨班交接</strong><span>　已讀後仍須親自承接。</span></div>
+  <button type="button" id="prev" aria-label="上一張">←</button>
+  <output aria-live="polite"></output>
+  <button type="button" id="next" aria-label="下一張">→</button>
+  <button type="button" class="slide-theme">深色</button>
+  <button type="button" id="exit-present">退出簡報</button>
+</div>
+<section>
+<h2 id="presentation">表達呈現型原型</h2>
+
+<div class="handout-slide" role="group" aria-labelledby="heading-slide1"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view1.webp" alt="白班共十二件，十件未完成，清單列出事件、住民與處理狀態。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:44</span></p><audio controls preload="none" src="audio/02-handover/slide1.mp3" aria-label="深入導讀：白班有十二件，為什麼只看得到六列？"></audio></div><div class="reading">
+<h3 id="heading-slide1">白班有十二件，為什麼只看得到六列？</h3>
+<p class="focus">先看總數，再找一件容易漏掉的事。</p><p>14:30，白班清單畫面只列出前 6 件。打開「白班.csv」才看得到全部 12 件。</p>
+<dl><div><dt>核對總數</dt><dd>E003、E010 已完成。12 件扣掉這 2 件，還有 10 件要追蹤。</dd></div><div><dt>追一筆 E006</dt><dd>白班乙查到外套的收件紀錄，回電卻沒人接。家屬還在等。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>只列出沒有負責人的事件，會看得到這件外套的詢問嗎？</p>
+<details><summary>展開解答與操作檢查</summary><p>會漏掉它。E006 有人承接，家屬仍在等回覆。請在作品裡切到未完成，確認有十件，並找得到 E006，再從明細核對未接通的紀錄。</p></details>
+</div></div>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide2"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view2.webp" alt="E001 留有照服員林的原始來電紀錄，待辦是查證活動參與情形並回電。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:44</span></p><audio controls preload="none" src="audio/02-handover/slide2.mp3" aria-label="深入導讀：從來電原文分辨已知和待查"></audio></div><div class="reading">
+<h3 id="heading-slide2">從來電原文分辨已知和待查</h3>
+<p class="focus">問過、約好、做完，分別要看哪一筆紀錄？</p><p>14:10，照服員林接到 R001 家屬的電話。從左邊的原文讀到右邊的待辦。</p>
+<dl><div><dt>E001 是詢問</dt><dd>家屬想知道住民今天有沒有參加活動。這句話只記錄了問題。</dd></div><div><dt>T001 是工作</dt><dd>先查紀錄，再回覆家屬。約定 17:00 回電，目前待交班，還沒有人承接。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>到了五點，系統能根據這段話自動填上已參加、已回覆嗎？</p>
+<details><summary>展開解答與操作檢查</summary><p>都不能。來電只證明家屬問過，約定時間也只能說明何時該回覆。請檢查你的畫面，讓接班者能分別找出原文、要查的事，以及目前尚未確認的結果。</p></details>
+</div></div>
+</section>
+<section>
+<h2 id="simulation">互動模擬型原型</h2>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide3"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view3.webp" alt="E004 缺待辦時無法交班。服務台補充後可交班，原便條保留。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:40</span></p><audio controls preload="none" src="audio/02-handover/slide3.mp3" aria-label="深入導讀：便條只有「請回電」，接班者該查什麼？"></audio></div><div class="reading">
+<h3 id="heading-slide3">便條只有「請回電」，接班者該查什麼？</h3>
+<p class="focus">先試著交班，再打開後續卡 A。</p><p>E004 的便條只寫「請回電」。如果你是接班的人，知道該去哪裡、查什麼嗎？</p>
+<dl><div><dt>14:30｜先試</dt><dd>工作內容還不清楚，不能確認交班。只把「請回電」複製到待辦欄，仍然不知道該查什麼。</dd></div><div><dt>14:35｜補充</dt><dd>服務台說家屬在找大廳遺失的雨傘。保留原便條，補上消息來源與「查詢失物櫃並回覆」。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>請暫停比較左右兩邊。現在可以確認交班，代表雨傘已經找到了嗎？</p>
+<details><summary>展開解答與操作檢查</summary><p>還沒有。補充資料只讓下一步變清楚。請核對原便條還在，補充後可以交班，而且沒有人被自動填成負責人。這次也沒有新增事件。</p></details>
+</div></div>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide4"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view4.webp" alt="家屬再來電，E001 約定從 17:00 改成 18:00，E007 洗衣袋不變。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:39</span></p><audio controls preload="none" src="audio/02-handover/slide4.mp3" aria-label="深入導讀：同一位住民，哪一件要改時間？"></audio></div><div class="reading">
+<h3 id="heading-slide4">同一位住民，哪一件要改時間？</h3>
+<p class="focus">同一位住民，可以有兩件不同的事。</p><p>讀後續卡 B。14:48，家屬來電更改活動詢問的回覆時間。先用 R001 找出兩筆紀錄，再核對事件編號。</p>
+<div class="inline-explanation" role="group" aria-label="輔助理解">
+            <img src="figures/resident-events.webp" alt="住民 R001 的活動詢問 E001 從 17:00 改到 18:00，洗衣袋詢問 E007 仍未約定。" width="1536" height="1024" loading="lazy">
+            <p>從 R001 往右看。家屬只改了上面那一筆，下面那一筆要維持原樣。</p></div><dl><div><dt>要改的 E001</dt><dd>活動參與情形改為 18:00 前回覆。歷程要留下原約定、改約時間和更動者。</dd></div><div><dt>要保留的 E007</dt><dd>洗衣袋是另一件事。家屬這次沒有替它約時間。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>如果只根據住民代碼修改，可能會發生什麼事？</p>
+<details><summary>展開解答與操作檢查</summary><p>同一位住民的洗衣袋詢問也可能被改到。請重新打開 E007，約定應該仍是未約定。再看全部清單，仍是十二件。這次是更新舊事件，所以不需要多出一筆。</p></details>
+</div></div>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide5"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view5.webp" alt="小夜丙已讀後詢問簽到紀錄，待澄清時仍無人承接。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:43</span></p><audio controls preload="none" src="audio/02-handover/slide5.mp3" aria-label="深入導讀：已經讀過，為什麼負責人還是空白？"></audio></div><div class="reading">
+<h3 id="heading-slide5">已經讀過，為什麼負責人還是空白？</h3>
+<p class="focus">換兩個角色，看誰在等誰。</p><p>14:55，白班甲將 E001 交給小夜丙。打開後續卡 C，先只讀提問的部分。</p>
+<dl><div><dt>15:05｜小夜丙</dt><dd>按下「已讀」。這個動作讓白班知道訊息已經送達，工作仍待承接。</dd></div><div><dt>15:10｜等白班甲</dt><dd>丙問「有簽到紀錄嗎？」畫面轉為待澄清。問題還沒答覆前，不能確認理解或承接。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>這時候能不能把小夜丙列為負責人？</p>
+<details><summary>展開解答與操作檢查</summary><p>還不能。請分別在已讀後、提問後查看負責人，兩次都應該顯示尚未確認。再看歷程，兩個動作都要有紀錄。下一步要切回白班甲，回答剛才的問題。</p></details>
+</div></div>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide6"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view6.webp" alt="白班答覆後，小夜丙先確認理解再承接，工作仍未完成。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:46</span></p><audio controls preload="none" src="audio/02-handover/slide6.mp3" aria-label="深入導讀：哪一次操作才算親自接手？"></audio></div><div class="reading">
+<h3 id="heading-slide6">哪一次操作才算親自接手？</h3>
+<p class="focus">只差一分鐘，責任人卻不同。</p><p>用後續卡 C 切回白班甲。15:11 回答「目前只有活動名單，還沒拿到簽到表」。名單不能證明實際出席。</p>
+<dl><div><dt>15:12｜確認理解</dt><dd>小夜丙知道還要查簽到表，再回覆家屬。負責人仍空白。</dd></div><div><dt>15:13｜親自承接</dt><dd>丙按下「承接」，負責人才顯示小夜丙。此時家屬還沒有收到答案。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>白班原本有十件未完成，小夜丙接下這一件後，會剩九件嗎？</p>
+<details><summary>展開解答與操作檢查</summary><p>還是十件。責任人變了，家屬還沒收到答覆。請從歷程核對答覆、確認理解和承接的先後順序，再切回白班甲，檢查能不能替丙結案。這個練習要由承接者本人確認完成。</p></details>
+</div></div>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide7"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view7.webp" alt="回電未接通，轉大夜班後同一件待辦保留進度，等候重新承接。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:47</span></p><audio controls preload="none" src="audio/02-handover/slide7.mp3" aria-label="深入導讀：查到答案卻沒接通，下一班要接什麼？"></audio></div><div class="reading">
+<h3 id="heading-slide7">查到答案卻沒接通，下一班要接什麼？</h3>
+<p class="focus">交給大夜班時，要留下哪三段進度？</p><p>讀後續卡 D。小夜丙要把 T001 交給大夜丁，讓接班的人知道哪些工作已經做過。</p>
+<dl><div><dt>17:25｜已查證</dt><dd>活動組回覆，簽到表記載有參與。</dd></div><div><dt>17:30｜未接通</dt><dd>回電沒有人接。找到答案，還要讓家屬知道。</dd></div><div><dt>18:10｜收到留言</dt><dd>家屬希望大夜班再聯絡。22:55 確認交班，切換成大夜丁。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>換班後，哪一項資料要留下，哪一項要等大夜丁確認？</p>
+<details><summary>展開解答與操作檢查</summary><p>小夜丙的承接紀錄、查到的結果和未接通的進度都要留下。現在的負責人則要等大夜丁承接。沿著 E001 找到原來的 T001，確認沒有另開一件，也沒有因為查到答案就自動完成。</p></details>
+</div></div>
+<div class="handout-slide" role="group" aria-labelledby="heading-slide8"><figure class="shot" style="--slide-ratio:1.77419"><img src="figures/view8.webp" alt="大夜丁承接並回覆後手動完成，尚餘九件，E001 歷程仍可查。" width="1980" height="1116" loading="lazy"></figure>
+<div class="podcast"><p class="podcast-title">🎧 深入導讀<span class="podcast-time">01:48</span></p><audio controls preload="none" src="audio/02-handover/slide8.mp3" aria-label="深入導讀：真正回覆後，怎麼證明事情辦完了？"></audio></div><div class="reading">
+<h3 id="heading-slide8">真正回覆後，怎麼證明事情辦完了？</h3>
+<p class="focus">從最後一通電話，倒著查回去。</p><p>大夜丁先看 E001 的前次回電紀錄，依序已讀、確認理解、親自承接。做到這裡再開後續卡 E。</p>
+<dl><div><dt>23:03｜接下工作</dt><dd>大夜丁已承接，這項待辦仍未完成。</dd></div><div><dt>23:12｜確認完成</dt><dd>電話接通，已向家屬說明活動參與情形。由大夜丁記下時間與結果，再親自確認完成。</dd></div></dl>
+<p class="predict"><strong>先想一想</strong>未完成從十件降到九件，全部清單應該剩幾件？</p>
+<details><summary>展開解答與操作檢查</summary><p>全部仍有十二件。請從全部紀錄打開 E001，依序指出白班的原始詢問、小夜班的未接通紀錄，以及大夜班真正回覆的時間。能說明兩次交班，而且找得到最後的回覆，才算通過這項測試。</p></details>
+</div></div>
+</section>
+</div>
+<style>
+#deck {border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+#deck .controls:not([hidden]) {display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface-2)}
+#deck button {font:inherit;font-weight:600;line-height:1;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer}
+#deck button:disabled {opacity:.4;cursor:default}
+#deck button:enabled:hover {box-shadow:inset 0 0 0 2px var(--accent)}
+#deck output {font:600 16px var(--mono);text-align:center;min-width:5ch}
+#deck #exit-present {margin-left:auto;background:#095eb5;color:white;padding:0 14px;font-size:16px}
+#deck section {display:flex;flex-direction:column}
+#deck h2 {border:0;padding:10px 16px;margin:0;font-size:1.15rem;scroll-margin-top:10rem}
+#deck .podcast {margin:10px}
+#deck .podcast audio {min-width:min(100%,240px)}
+@media (max-width:540px), (max-height:500px) {
+  #deck.showing .podcast-title {display:none}
+}
+#deck figure.shot {flex:none}
+#deck figure.shot img {object-fit:contain;border:0;border-radius:0}
+@media screen {
+  #deck.showing .inactive {display:none}
+  #deck:not(.showing) .controls > :not(.brief) {display:none}
+  #deck:not(.showing) .podcast + figure {margin-top:1rem}
+  #deck:not(.showing) section + section {border-top:1px solid var(--line)}
+  body:has(#deck.showing) {overflow:hidden}
+  #deck.showing {position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);border:0;border-radius:0;display:flex;flex-direction:column}
+  #deck.showing section {flex:1;min-height:0}
+  #deck.showing figure.shot {flex:1;min-height:0;position:relative}
+  #deck.showing figure.shot img {position:absolute;inset:2.5%;width:95%;height:95%;object-fit:contain}
+  #deck.showing .podcast {margin:0 auto;padding:3px 10px;width:min(100%,640px);color:var(--text);background:var(--surface)}
+  #deck.showing {
+    --label-size:clamp(48px,4.2vw,66px);
+    --label-space:calc(7 * var(--label-size) + 94px);
+  }
+  #deck.showing h2 {
+    position:absolute;left:16px;bottom:50px;transform:translateY(50%);
+    padding:10px 30px;border-radius:18px;font-size:var(--label-size);
+    background:var(--accent-soft);color:var(--accent);line-height:1.15;white-space:nowrap
+  }
+  #deck.showing #simulation {background:var(--tip-soft);color:var(--tip)}
+  @media (min-width:721px) {
+    #deck.showing section .podcast {
+      width:min(640px,100% - var(--label-space) - 10px);
+      margin-left:max(var(--label-space),50% - 320px)
+    }
+    #deck.showing .controls:not([hidden]) {
+      padding-left:max(10px,2 * var(--label-space) - 100% + 340px)
+    }
+  }
+  @media (min-width:721px) and (max-width:900px) {
+    #deck.showing {--label-size:36px}
+    #deck.showing section .podcast-title {display:none}
+  }
+  @media (max-width:720px) {
+    #deck.showing {--label-size:min(42px,12vw);padding-bottom:68px}
+    #deck.showing h2 {left:6px;bottom:34px;padding:6px 10px;border-radius:12px}
+    #deck.showing #exit-present {padding:0 6px;font-size:14px}
+  }
+  @media (min-width:641px) and (max-width:720px) {
+    #deck.showing {--label-size:48px;padding-bottom:74px}
+    #deck.showing h2 {bottom:37px}
+  }
+  #deck.showing .controls {order:2;background:var(--bg);justify-content:center;padding:5px 10px}
+  #deck.showing #exit-present {margin-left:8px}
+}
+@media print {
+  #deck .controls:not([hidden]) {display:none}
+  #deck section {display:block}
+  #deck figure {break-inside:avoid}
+}
+</style>
+<script>
+(() => {
+  const deck = document.querySelector('#deck');
+  const slides = [...deck.querySelectorAll('figure')];
+  const sections = [...deck.querySelectorAll('section')];
+  const prev = deck.querySelector('#prev');
+  const next = deck.querySelector('#next');
+  const present = document.querySelector('#present');
+  const exitPresent = deck.querySelector('#exit-present');
+  const tracks = slides.map(slide => slide.nextElementSibling.querySelector('audio'));
+  tracks.forEach(track => track.addEventListener('play', () => {
+    if (track.paused) return; // Ignore a delayed play event after rapid navigation.
+    tracks.forEach(other => { if (other !== track) other.pause(); });
+  }));
+  let index = 0;
+  let pendingPlayback = null;
+
+  tracks.forEach((track, n) => track.addEventListener('ended', () => {
+    if (!deck.classList.contains('showing') || n !== index || !track.ended) return;
+    if (n + 1 < tracks.length) show(n + 1, true);
+  }));
+
+  function show(i, autoplay = false) {
+    const previous = tracks[index];
+    index = Math.max(0, Math.min(i, slides.length - 1));
+    const current = tracks[index];
+    const continuePlaying = deck.classList.contains('showing') &&
+      (autoplay || pendingPlayback !== null || (previous !== current && !previous.paused && !previous.ended));
+    slides.forEach((slide, n) => slide.classList.toggle('inactive', n !== index));
+    sections.forEach(section => {
+      const active = section.contains(slides[index]);
+      section.classList.toggle('inactive', !active);
+    });
+    tracks.forEach((track, n) => {
+      track.closest('.podcast').classList.toggle('inactive', n !== index);
+      if (n !== index) track.pause();
+    });
+    if (continuePlaying) {
+      cancelAnimationFrame(pendingPlayback);
+      pendingPlayback = requestAnimationFrame(() => {
+        pendingPlayback = null;
+        if (!deck.classList.contains('showing') || current !== tracks[index]) return;
+        current.currentTime = 0;
+        current.play().catch(error => {
+          if (error.name !== 'AbortError' && current === tracks[index]) {
+            console.warn('請按播放鍵開始導讀。', error);
+          }
+        });
+      });
+    }
+    deck.querySelector('output').textContent = (index + 1) + ' / ' + slides.length;
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+  }
+
+  prev.onclick = () => show(index - 1);
+  next.onclick = () => show(index + 1);
+
+  function presenting(on) {
+    deck.classList.toggle('showing', on);
+    document.querySelector('header.site').inert = on;
+    document.querySelector('.toc').inert = on;
+    document.querySelector('footer.site').inert = on;
+    (on ? exitPresent : present).focus({preventScroll:true});
+  }
+  present.onclick = exitPresent.onclick = async () => {
+    if (document.fullscreenElement === deck) return document.exitFullscreen();
+    const on = !deck.classList.contains('showing');
+    if (on) {
+      const playing = tracks.findIndex(track => !track.paused);
+      if (playing >= 0) show(playing);
+    }
+    presenting(on);
+    if (on && deck.requestFullscreen) {
+      try { await deck.requestFullscreen(); }
+      catch { /* Keep the window-filling view where fullscreen is unavailable. */ }
+    }
+  };
+  document.addEventListener('fullscreenchange', () => presenting(document.fullscreenElement === deck));
+  document.addEventListener('keydown', event => {
+    if (!deck.classList.contains('showing')) return;
+    if (event.altKey || event.metaKey || event.ctrlKey || event.target.closest('audio,input,textarea,select')) return;
+    if (event.key === 'Escape') return exitPresent.click();
+    const step = {ArrowLeft:-1,PageUp:-1,ArrowRight:1,PageDown:1,Home:-slides.length,End:slides.length}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    show(index + step);
+  });
+  let start;
+  deck.addEventListener('touchstart', e => {
+    start = deck.classList.contains('showing') && e.touches.length === 1 && e.target.matches('img') ? e.touches[0] : null;
+  });
+  deck.addEventListener('touchend', e => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) show(index + Math.sign(-dx));
+    start = null;
+  });
+  deck.querySelector('.controls').hidden = false;
+  show(0);
+})();
+</script>
+<style>
+.inline-slide,.proto-viewer{container-type:inline-size;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.inline-slide summary,.proto-show,[data-toggle-inline-slides],.proto-viewer button{cursor:pointer;padding:.6rem .9rem;font:inherit;font-weight:600;background:var(--accent-soft);color:var(--accent);border:0;border-radius:9px}
+.inline-slide summary:focus-visible{outline-offset:-4px}
+.proto-show{margin:0 0 .8rem 1rem}
+.proto-sheet{margin:0;font-size:clamp(1rem,2.32cqi,2rem);line-height:1.55;break-inside:avoid}
+.proto-sheet figcaption{background:#103e43;color:white;padding:.8em 1.25em;border-bottom:4px solid #47c8ae}
+.proto-sheet figcaption small{color:#a9eddf;letter-spacing:.06em}
+.proto-sheet b{display:block;font-size:1.55em}
+
+.mole-screens,.mole-rules{display:grid;gap:.7em;padding:1em;grid-template-columns:repeat(3,1fr)}
+.mole-screens>div,.mole-rules>div{background:var(--tip-soft);padding:.7em;border-radius:.7em}
+.mole-screens>div:nth-child(2),.mole-rules>div:nth-child(2){background:var(--accent-soft)}
+.mole-screens>div:nth-child(3),.mole-rules>div:nth-child(3){background:var(--warn-soft)}
+.mole-panel{display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;background:#fffaf0;color:#13383b;border:2px solid #24464c;border-radius:.7em;height:10em;margin:.55em 0;font-weight:700;font-size:.94em}
+.mole-panel>img{width:5em}
+.mole-panel span,.mole-rules span{background:#096b65;color:white;border-radius:.45em;padding:.25em .8em}
+.burrows{width:90%;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:.8em .3em;padding-bottom:1em}
+.burrows img{width:100%}
+.proto-sheet i{display:block;background:#46251d;border:.22em solid #ce8840;border-radius:50%;height:1.2em}
+.mole-rules{grid-template-columns:1fr 1fr}
+.mole-rules img,.mole-rules i,.mole-rules span{float:right;width:4em;margin-left:.3em}
+.mole-rules i{margin-top:1.2em}
+.mole-rules span{width:auto;font-size:.8em;padding:.4em}
+.proto-sheet em{display:block;font-style:normal;font-weight:700;font-size:1.15em;color:var(--tip);margin:.25em 0}
+.mole-panel em{color:#095e56}
+.proto-check strong{display:block;color:var(--accent)}
+.proto-check{background:var(--surface-2);padding:.7em 1.25em;--ink:var(--accent)}
+.proto-sheet>small{display:block;font-size:.68em;color:var(--muted);padding:.7em 1.5em}
+.proto-viewer{width:min(95vw,108dvh);max-width:95vw;max-height:95dvh;padding:0;overflow:auto}
+.proto-viewer::backdrop{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.proto-bar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.4rem;background:var(--surface);position:sticky;top:0}
+.proto-bar audio{flex:1;min-width:145px;height:42px}
+.proto-bar button:disabled{opacity:.5;cursor:default}
+ .mole-guide{display:grid;grid-template-columns:25% 1fr;gap:1em;padding:1em;align-items:center}
+ .mole-guide img{width:100%;height:auto}
+ .mole-steps{display:grid;gap:.55em}
+ .mole-steps>div{padding:.38em .8em;background:var(--tip-soft);border-radius:.65em}
+ .mole-steps strong{display:block;color:var(--tip)}
+ .mole-steps>div:nth-child(2){background:var(--accent-soft)}
+ .mole-steps>div:nth-child(2) strong{color:var(--accent)}
+ .mole-steps>div:nth-child(3){background:var(--warn-soft)}
+ .mole-steps>div:nth-child(3) strong{color:var(--warn)}
+@container (max-width:580px){
+ .mole-guide{display:block;padding:.55em}
+ .mole-guide img{display:block;width:5em;margin:0 auto .4em}
+ .mole-steps>div{padding:.35em .6em}
+ .mole-screens,.mole-rules{grid-template-columns:1fr;gap:.45em;padding:.5em}
+ .mole-screens>div{display:grid;grid-template-columns:46% 1fr;column-gap:.75em;align-content:center}
+ .mole-screens strong{align-self:end}
+ .mole-panel{grid-row:1/3;grid-column:1;height:8em;margin:0;font-size:.85em}
+ .mole-panel>img{width:3.5em}
+ .burrows{max-width:9em;padding-bottom:.3em}
+ .mole-rules>div{padding:.45em .7em}
+ .mole-rules em{margin:0}
+ .proto-sheet>small{font-size:.74em}
+ .proto-check,.proto-sheet figcaption{padding:.55em .85em}
+
+ .proto-bar button{padding:.4em .5em}
+ .proto-sheet{line-height:1.42}
+}
+@media print{.proto-show,[data-toggle-inline-slides],.proto-viewer{display:none!important}}
+/* 全螢幕簡報: the same look as the exercise pages' #deck.showing. */
+@media screen{
+#show[hidden]{display:none}
+body:has(#show:not([hidden])){overflow:hidden}
+#show{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);display:flex;flex-direction:column;
+  --label-size:clamp(48px,4.2vw,66px);--label-space:calc(7 * var(--label-size) + 94px)}
+#show .show-stage{flex:1;min-height:0;position:relative}
+#show .show-stage figure.shot{position:absolute;inset:0;margin:0}
+#show .show-stage figure.shot img{position:absolute;inset:2.5%;width:95%;height:95%;object-fit:contain;border:0;border-radius:0}
+/* HTML 圖解 are laid out at up to 960px wide, then scaled to fit the stage like an image. */
+#show .show-fit{position:absolute;inset:2.5%;overflow:hidden}
+#show .show-sheet{position:absolute;left:50%;top:50%;container-type:inline-size}
+#show .show-sheet>.proto-sheet{background:var(--surface);color:var(--text);border-radius:14px;overflow:hidden}
+#show .show-label{position:absolute;left:16px;bottom:50px;transform:translateY(50%);margin:0;z-index:1;
+  padding:10px 30px;border-radius:18px;font-size:var(--label-size);font-weight:700;
+  background:var(--accent-soft);color:var(--accent);line-height:1.15;white-space:nowrap}
+#show .podcast{margin:0 auto;padding:3px 10px;width:min(100%,640px);color:var(--text);background:var(--surface)}
+#show .podcast audio{min-width:min(100%,240px)}
+#show .controls{display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 10px;background:var(--bg)}
+#show button{font:inherit;font-weight:600;line-height:1;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer}
+#show button:disabled{opacity:.4;cursor:default}
+#show button:enabled:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+#show output{font:600 16px var(--mono);text-align:center;min-width:5ch}
+#show .exit-present{margin-left:8px;background:#095eb5;color:white;padding:0 14px;font-size:16px}
+@media (max-width:540px),(max-height:500px){#show .podcast-title{display:none}}
+@media (min-width:721px){
+  #show .podcast{width:min(640px,100% - var(--label-space) - 10px);margin-left:max(var(--label-space),50% - 320px)}
+  #show .controls{padding-left:max(10px,2 * var(--label-space) - 100% + 292px)}
+}
+@media (min-width:721px) and (max-width:900px){#show .podcast-title{display:none}}
+@media (max-width:720px){
+  #show{--label-size:min(42px,12vw);padding-bottom:68px}
+  #show .show-label{left:6px;bottom:34px;padding:6px 10px;border-radius:12px}
+  #show .exit-present{padding:0 6px;font-size:14px}
+}
+@media (min-width:641px) and (max-width:720px){
+  #show{--label-size:48px;padding-bottom:74px}
+  #show .show-label{bottom:37px}
+}
+}
+@media print{#show{display:none!important}}
+</style>
+<dialog class="proto-viewer" aria-label="練習說明圖解">
+<div class="proto-bar">
+<button type="button">上一張</button><button type="button">下一張</button>
+<button type="button">關閉</button>
+<button type="button" class="proto-theme" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">◐</button>
+<audio controls preload="none" src="audio/index/prototypes.mp3" aria-label="練習說明語音解說"></audio>
+</div>
+<div class="proto-stage"></div>
+</dialog>
+<script>
+(()=>{
+ const slides=[...document.querySelectorAll('.inline-slide')];
+ const toggle=document.querySelector('[data-toggle-inline-slides]');
+ const viewer=document.querySelector('.proto-viewer');
+ const [prev,next,close,theme]=viewer.querySelectorAll('button');
+ theme.onclick=()=>document.querySelector('header.site button.theme').click();
+ const audio=viewer.querySelector('audio');
+ const stage=viewer.querySelector('.proto-stage');
+ const allOpen=()=>slides.every(s=>s.open);
+ const sync=()=>toggle.textContent=allOpen()?'收合所有圖解':'展開所有圖解';
+ toggle.hidden=false;
+ toggle.onclick=()=>{const open=!allOpen(); slides.forEach(s=>s.open=open);sync()};
+ let current=0;
+ function show(i,seek=true,playing=!audio.paused){
+   if(i<0 || i>=slides.length)return;
+   current=i;
+   const slide=slides[i];
+   stage.replaceChildren(slide.querySelector('figure').cloneNode(true));
+   prev.disabled=i===0;
+   next.disabled=i===slides.length-1;
+   viewer.scrollTop=0;
+   audio.setAttribute('aria-label',slide.querySelector('summary').textContent+'語音解說');
+   if(!seek)return;
+   const src=slide.dataset.audio || 'audio/index/'+slide.dataset.track+'.mp3';
+   if(audio.getAttribute('src')!==src)audio.src=src;
+   audio.currentTime=Number(slide.dataset.cue||0);
+   if(playing)audio.play().catch(()=>{});
+ }
+ slides.forEach((s,i)=>{
+   s.addEventListener('toggle',sync);
+   const btn=s.querySelector('.proto-show');
+   btn.hidden=false;
+   btn.onclick=()=>{
+     document.querySelectorAll('audio').forEach(a=>a.pause());
+     viewer.showModal();
+     show(i);
+     close.focus({preventScroll:true});
+   };
+ });
+ prev.onclick=()=>show(current-1);
+ next.onclick=()=>show(current+1);
+ close.onclick=()=>viewer.close();
+ viewer.onclose=()=>audio.pause();
+ audio.ontimeupdate=()=>{
+   if(audio.paused || slides[current].dataset.track!=='prototypes')return;
+   const i=Number(audio.currentTime>=Number(slides[1].dataset.cue));
+   if(i!==current)show(i,false);
+ };
+ audio.onended=()=>{
+   if(viewer.open && current+1<slides.length)show(current+1,true,true);
+ };
+ viewer.onkeydown=e=>{
+   if(e.target===audio)return;
+   const keys={Home:0,End:slides.length-1,ArrowLeft:current-1,ArrowRight:current+1};
+   if(Object.hasOwn(keys,e.key)){e.preventDefault();show(keys[e.key]);}
+ };
+})();
+</script>
+<script>
+// 全螢幕簡報 for pages without an exercise #deck: the page's 圖解 in order, with their narration.
+(()=>{
+ const present=document.querySelector('#present[aria-controls="show"]');
+ if(!present)return;
+ const slides=[...document.querySelectorAll('.inline-slide')];
+ const show=document.createElement('div');
+ show.id='show';show.hidden=true;show.setAttribute('role','region');
+ show.setAttribute('aria-label',document.querySelector('main h1').textContent+'投影片');
+ show.innerHTML='<div class="show-stage"></div><p class="show-label"></p>'+
+  '<div class="podcast"><p class="podcast-title"></p><audio controls preload="none"></audio></div>'+
+  '<div class="controls"><button type="button" aria-label="上一張">←</button><output aria-live="polite"></output>'+
+  '<button type="button" aria-label="下一張">→</button><button type="button" class="exit-present">退出簡報</button></div>';
+ document.querySelector('main').append(show);
+ const stage=show.querySelector('.show-stage'),label=show.querySelector('.show-label');
+ const audio=show.querySelector('audio'),title=show.querySelector('.podcast-title');
+ const [prev,next,exit]=show.querySelectorAll('button');
+ const pagePlayers=()=>[...document.querySelectorAll('main .podcast audio')].filter(a=>!show.contains(a));
+ const trackOf=s=>s.dataset.audio||'audio/index/'+s.dataset.track+'.mp3';
+ let current=0;
+ function render(i){
+   current=i;
+   const slide=slides[i],summary=slide.querySelector('summary').textContent;
+   const figure=slide.querySelector('figure').cloneNode(true);
+   figure.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+   figure.querySelectorAll('img').forEach(img=>img.loading='eager');
+   if(figure.classList.contains('shot'))stage.replaceChildren(figure);
+   else{
+     const fit=document.createElement('div'),sheet=document.createElement('div');
+     fit.className='show-fit';sheet.className='show-sheet';
+     sheet.append(figure);fit.append(sheet);stage.replaceChildren(fit);
+     fitSheet();
+   }
+   stage.setAttribute('aria-label',summary);
+   label.textContent=summary.split('　')[0];
+   show.querySelector('output').textContent=(i+1)+' / '+slides.length;
+   prev.disabled=i===0;next.disabled=i===slides.length-1;
+ }
+ function fitSheet(){
+   const fit=stage.querySelector('.show-fit');
+   if(!fit||show.hidden)return;
+   const sheet=fit.firstChild,box=fit.getBoundingClientRect();
+   sheet.style.width=Math.min(960,box.width)+'px';
+   sheet.style.transform='none';
+   const scale=Math.min(box.width/sheet.offsetWidth,box.height/sheet.offsetHeight);
+   sheet.style.transform='translate(-50%,-50%) scale('+scale+')';
+ }
+ if(window.ResizeObserver)new ResizeObserver(fitSheet).observe(stage);
+ else addEventListener('resize',fitSheet);
+ function go(i,autoplay=false){
+   if(i<0||i>=slides.length)return;
+   const playing=autoplay||(!audio.paused&&!audio.ended);
+   render(i);
+   const src=trackOf(slides[i]);
+   if(audio.getAttribute('src')!==src){
+     audio.src=src;
+     const twin=pagePlayers().find(a=>a.getAttribute('src')===src);
+     title.innerHTML=twin?twin.closest('.podcast').querySelector('.podcast-title').innerHTML:'🎧 語音解說';
+     audio.setAttribute('aria-label',slides[i].querySelector('summary').textContent+'語音解說');
+   }
+   audio.currentTime=Number(slides[i].dataset.cue||0);
+   if(playing)audio.play().catch(()=>{});
+ }
+ // Two 圖解 can share one track; data-cue marks where the second one starts.
+ audio.ontimeupdate=()=>{
+   if(audio.paused)return;
+   const src=audio.getAttribute('src');
+   let i=current;
+   slides.forEach((s,n)=>{if(trackOf(s)===src&&audio.currentTime>=Number(s.dataset.cue||0))i=n;});
+   if(i!==current)render(i);
+ };
+ audio.onended=()=>{if(!show.hidden&&current+1<slides.length)go(current+1,true);};
+ function presenting(on){
+   show.hidden=!on;
+   ['header.site','.toc','footer.site'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=on;});
+   if(!on)audio.pause();
+   (on?exit:present).focus({preventScroll:true});
+ }
+ present.onclick=async()=>{
+   const playing=pagePlayers().find(a=>!a.paused);
+   const start=playing?Math.max(0,slides.findIndex(s=>trackOf(s)===playing.getAttribute('src'))):0;
+   document.querySelectorAll('audio').forEach(a=>a.pause());
+   render(start);audio.removeAttribute('src');go(start);
+   presenting(true);fitSheet();
+   if(show.requestFullscreen){
+     try{await show.requestFullscreen();}
+     catch{/* Keep the window-filling view where fullscreen is unavailable. */}
+   }
+ };
+ exit.onclick=()=>{if(document.fullscreenElement===show)document.exitFullscreen();else presenting(false);};
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!show.hidden)presenting(false);});
+ prev.onclick=()=>go(current-1);
+ next.onclick=()=>go(current+1);
+ document.addEventListener('keydown',e=>{
+   if(show.hidden||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('audio,input,textarea,select'))return;
+   if(e.key==='Escape')return exit.click();
+   const step={ArrowLeft:-1,PageUp:-1,ArrowRight:1,PageDown:1,Home:-slides.length,End:slides.length}[e.key];
+   if(!step)return;
+   e.preventDefault();
+   go(Math.max(0,Math.min(current+step,slides.length-1)));
+ });
+ let start;
+ show.addEventListener('touchstart',e=>{start=e.touches.length===1&&e.target.closest('.show-stage')?e.touches[0]:null;});
+ show.addEventListener('touchend',e=>{
+   if(!start)return;
+   const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+   if(Math.abs(dx)>Math.max(45,Math.abs(dy)*1.5))go(current+Math.sign(-dx));
+   start=null;
+ });
+})();
+</script>
+</main></div>
+<footer class="site"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+<script>
+(function(){
+  var root=document.documentElement,key='stust-workshop-1217-theme';
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  const slideTheme=document.querySelector('.slide-theme');
+  const preference=matchMedia('(prefers-color-scheme: dark)');
+  function syncTheme(){
+    const dark=root.dataset.theme==='dark';
+    slideTheme.textContent=dark?'淺色':'深色';
+    slideTheme.setAttribute('aria-label','切換至'+slideTheme.textContent+'投影片');
+    document.querySelector('header button.theme').title='切換至'+slideTheme.textContent+'模式';
+  }
+  if(!root.dataset.theme)root.dataset.theme=preference.matches?'dark':'light';
+  syncTheme();
+  slideTheme.onclick=()=>document.querySelector('header button.theme').click();
+  document.querySelector('button.theme').addEventListener('click',function(){
+    var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark';
+    syncTheme();
+    try{localStorage.setItem(key,root.dataset.theme);}catch(e){}
+  });
+  const deck=document.querySelector('.project #deck');
+  if(deck){
+    const header=document.querySelector('header.site');
+    // The sticky header can wrap when the screen or the text size changes.
+    const measureHeader=()=>deck.style.setProperty('--header-height',header.getBoundingClientRect().height+'px');
+    measureHeader();
+    if(window.ResizeObserver) new ResizeObserver(measureHeader).observe(header);
+    else window.addEventListener('resize',measureHeader);
+  }
+  var sbKey='flutter-handout-sidebar',hasToc=!!document.querySelector('.toc');
+  function setSb(hidden){if(hidden)root.dataset.sidebar='hidden';else delete root.dataset.sidebar;}
+  try{if(hasToc&&localStorage.getItem(sbKey)==='hidden')setSb(true);}catch(e){}
+  [['button.sidebar-hide',true],['button.sidebar-show',false]].forEach(function(pair){
+    var b=document.querySelector(pair[0]);if(!b)return;
+    b.addEventListener('click',function(){
+      setSb(pair[1]);
+      try{localStorage.setItem(sbKey,pair[1]?'hidden':'shown');}catch(e){}
+      var other=document.querySelector(pair[1]?'button.sidebar-show':'button.sidebar-hide');if(other)other.focus();
+    });
+  });
+  var fsKey='flutter-handout-fontsize',fsBtns=document.querySelectorAll('.fontsize button');
+  function setFs(v){
+    if(v==='normal')delete root.dataset.fs;else root.dataset.fs=v;
+    fsBtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.fs===v));});
+  }
+  try{var fsSaved=localStorage.getItem(fsKey);if(fsSaved==='medium'||fsSaved==='large')setFs(fsSaved);}catch(e){}
+  fsBtns.forEach(function(b){b.addEventListener('click',function(){
+    setFs(b.dataset.fs);
+    try{localStorage.setItem(fsKey,b.dataset.fs);}catch(e){}
+  });});
+  document.querySelectorAll('.guide').forEach(function(box){
+    var tabs=box.querySelectorAll('.guide-tabs button');
+    tabs.forEach(function(tab){tab.addEventListener('click',function(){
+      var open=tab.getAttribute('aria-expanded')!=='true';
+      tabs.forEach(function(t){
+        var on=open&&t===tab;
+        t.setAttribute('aria-expanded',String(on));
+        var panel=document.getElementById(t.getAttribute('aria-controls'));
+        panel.hidden=!on;
+        // A closed tab hides its player, so stop the sound too.
+        if(!on)panel.querySelectorAll('audio').forEach(function(a){a.pause();});
+      });
+    });});
+  });
+  const episode=document.querySelector('#episode audio');
+  document.querySelectorAll('#episode [data-jump]').forEach(btn=>btn.onclick=()=>{
+    const start=Number(btn.dataset.jump);
+    const warning=document.querySelector('#episode [aria-live]');
+    warning.hidden=true;
+    episode.currentTime=start;
+    episode.play().catch(e=>{if(e.name!=='AbortError')warning.hidden=false});
+    episode.onseeked=()=>{warning.hidden=Math.abs(episode.currentTime-start)<2};
+  });
+  var players=document.querySelectorAll('.podcast audio');
+  players.forEach(function(a){a.addEventListener('play',function(){
+    if(a.paused)return;
+    players.forEach(function(b){if(b!==a)b.pause();});
+  });});
+  // The slide show covers the page, so stop the players it hides.
+  var present=document.querySelector('#present');
+  if(present)present.addEventListener('click',function(){
+    players.forEach(function(a){if(!a.closest('#deck'))a.pause();});
+  });
+  var links=document.querySelectorAll('.toc a');
+  if(links.length&&'IntersectionObserver' in window){
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+      if(en.isIntersecting){links.forEach(function(a){a.classList.remove('active');});
+        var a=map[en.target.id];if(a)a.classList.add('active');}
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('main h2[id]').forEach(function(h){io.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

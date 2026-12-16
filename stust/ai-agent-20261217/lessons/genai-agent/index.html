@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-slide-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生成式 AI 到 Agent｜簡報與講義</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../arkanoid-ml/styles.css?v=20261118-original-layout">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="layout.css?v=self-study-v2">
+<script defer src="content.js?v=self-study-v2"></script>
+<script defer src="demo.js"></script>
+<script defer src="audio/slides/podcasts.js?v=slide-podcast"></script>
+<script defer src="lesson.js?v=slide-podcast"></script>
+<link rel="stylesheet" href="page-layout.css?v=20261118-genai-only">
+</head>
+<body data-route="intro">
+<a class="skip-link" href="#page-intro">跳到教材內容</a>
+<div class="wrap">
+<header>
+ <h1 data-i18n-html="h1">生成式 AI <span>到 AGENT</span></h1>
+ <div class="head-r">
+  <p class="tag">從逐詞生成到工具操作：理解、交辦、親自驗收。</p>
+  <div class="page-tools">
+   <button class="btn ghost" data-theme type="button">深色教材</button>
+  <div class="intro-tools header-tools" id="intro-tools">
+   <button class="btn" id="slides-open" type="button">開始放映</button>
+  </div>
+  <div class="intro-tools header-tools" id="handout-tools" hidden>
+   <div class="text-size" role="group" aria-label="講義字級">
+    <span class="text-size-label">字級</span>
+    <button class="btn ghost" id="handout-smaller" type="button" aria-label="縮小字級">A−</button>
+    <button class="btn ghost text-size-value" id="handout-size" type="button" aria-label="重設字級">100%</button>
+    <button class="btn ghost" id="handout-larger" type="button" aria-label="放大字級">A+</button>
+   </div>
+   <button class="btn ghost" id="handout-print" type="button">列印</button>
+  </div>
+  </div>
+  <button class="lang" id="lang" hidden aria-label="Switch demo language / 切換示範語言">English</button>
+ </div>
+</header>
+<nav class="tabs" aria-label="教材與互動示範">
+ <a class="tab" href="#intro" data-route="intro">概念簡報</a>
+ <a class="tab" href="#handout" data-route="handout">文字講義</a>
+ <a class="tab" href="#generate" data-route="generate"><span class="num">1</span>逐詞生成</a>
+ <a class="tab" href="#reason" data-route="reason"><span class="num">2</span>推理比較</a>
+ <a class="tab" href="#agent" data-route="agent"><span class="num">3</span>Agent 迴圈</a>
+</nav>
+<main class="intro" id="page-intro" aria-label="五張概念投影片"></main>
+<main class="intro handout" id="page-handout" hidden aria-label="對應文字講義"></main>
+<main id="page-demo" hidden aria-label="互動示範">
+ <p class="demo-notice">教學模擬：詞序模型、推理劇本與工具操作都在瀏覽器內執行；沒有連接雲端 AI、讀取本機資料或寄信。</p>
+  <section class="card topbar" aria-label="Levels">
+    <div class="levels" hidden>
+      <button class="lvl" data-lvl="1" aria-pressed="true"><b>LV 1</b><span data-i18n="lv1"></span><small data-i18n="lv1Sub"></small></button>
+      <button class="lvl" data-lvl="2" aria-pressed="false"><b>LV 2</b><span data-i18n="lv2"></span><small data-i18n="lv2Sub"></small></button>
+      <button class="lvl" data-lvl="3" aria-pressed="false"><b>LV 3</b><span data-i18n="lv3"></span><small data-i18n="lv3Sub"></small></button>
+    </div>
+    <div class="slider">
+      <div class="slider-top"><label for="speed" data-i18n="speedL"></label><output id="speedOut" for="speed">1.00×</output></div>
+      <input type="range" id="speed" min="-2" max="3" step="0.25" value="0">
+      <div class="ticks" aria-hidden="true"><span>0.25×</span><span>1×</span><span>8×</span></div>
+    </div>
+  </section>
+
+  <!-- ===== LV1: next-token generation ===== -->
+  <section class="level" id="lv1">
+    <div class="main">
+      <div class="screen chatbox">
+        <div class="screen-top"><span>MINI-GPT</span><span id="chatState"></span></div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="seeds"><p class="label" data-i18n="seedsL"></p><div class="chips" id="seeds"></div></div>
+      </div>
+      <div class="side">
+        <section class="card" aria-labelledby="m1-h">
+          <p class="label" id="m1-h" data-i18n="modeH"></p>
+          <div class="modes">
+            <button class="mode" id="m1-manual" aria-pressed="true"><span data-i18n="manual"></span><small data-i18n="manualSub"></small></button>
+            <button class="mode" id="m1-auto" aria-pressed="false"><span data-i18n="auto"></span><small data-i18n="autoSub"></small></button>
+          </div>
+          <div class="slider">
+            <div class="slider-top"><label for="temp" data-i18n="tempL"></label><output id="tempOut" for="temp">1.0</output></div>
+            <input type="range" id="temp" min="0.1" max="2" step="0.1" value="1">
+            <div class="ticks" aria-hidden="true"><span data-i18n="tempLo"></span><span data-i18n="tempHi"></span></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="step1" data-i18n="btnStep1"></button>
+            <button class="btn ghost" id="clear1" data-i18n="btnClear"></button>
+          </div>
+          <p class="keys" id="hint1"></p>
+        </section>
+        <section class="card" aria-labelledby="p-h">
+          <p class="label" id="p-h" data-i18n="probH"></p>
+          <p class="ctx" id="ctx"></p>
+          <div class="bars" id="bars"></div>
+          <div class="legend"><span><i style="background:var(--fg)"></i><span data-i18n="legHi"></span></span><span><i style="background:var(--amber)"></i><span data-i18n="legMid"></span></span><span><i style="background:var(--coral)"></i><span data-i18n="legLo"></span></span></div>
+        </section>
+        <section class="card" aria-label="Stats">
+          <div class="stats">
+            <div class="stat"><b id="s1-tok">0</b><span data-i18n="s1Tok"></span></div>
+            <div class="stat"><b id="s1-avg">–</b><span data-i18n="s1Avg"></span></div>
+            <div class="stat"><b id="s1-ans">0</b><span data-i18n="s1Ans"></span></div>
+            <div class="stat"><b id="s1-novel">0</b><span data-i18n="s1Novel"></span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section class="card" aria-labelledby="corpus-h">
+      <p class="label" id="corpus-h" data-i18n="corpusH"></p>
+      <label for="dataset" data-i18n="datasetL"></label>
+      <select id="dataset">
+        <option value="expanded" data-i18n="expanded"></option>
+        <option value="original" data-i18n="original"></option>
+      </select>
+      <p class="note" id="dataset-score" aria-live="polite"></p>
+      <details>
+        <summary data-i18n="checksH"></summary>
+        <ul id="dataset-checks"></ul>
+        <p class="note" data-i18n="checksNote"></p>
+      </details>
+      <details>
+        <summary id="corpus-count"></summary>
+        <ol class="corpus" id="corpus"></ol>
+      </details>
+      <p class="note" data-i18n="corpusNote"></p>
+    </section>
+  </section>
+
+  <!-- ===== LV2: reasoning race ===== -->
+  <section class="level" id="lv2" hidden>
+    <section class="card" aria-labelledby="q-h">
+      <p class="label" id="q-h" data-i18n="qH"></p>
+      <div class="chips" id="qchips"></div>
+      <p class="qtext" id="qtext"></p>
+      <p class="label" data-i18n="guessH"></p>
+      <div class="chips" id="guesses"></div>
+      <div class="row">
+        <button class="btn" id="go2"></button>
+        <span class="keys" id="score2"></span>
+      </div>
+    </section>
+    <div class="race">
+      <section class="card lane fast" aria-labelledby="fast-h">
+        <div class="lane-head"><h3 id="fast-h"><span data-i18n="fastT"></span><small data-i18n="fastSub"></small></h3><span class="count" id="fastCount"></span></div>
+        <div class="track2"><i id="fastBar"></i></div>
+        <div id="fastOut" style="display:grid;gap:10px"></div>
+      </section>
+      <section class="card lane slow" aria-labelledby="slow-h">
+        <div class="lane-head"><h3 id="slow-h"><span data-i18n="slowT"></span><small data-i18n="slowSub"></small></h3><span class="count" id="slowCount"></span></div>
+        <div class="track2"><i id="slowBar"></i></div>
+        <div id="slowOut" style="display:grid;gap:10px"></div>
+      </section>
+    </div>
+    <section class="card result" id="result2" aria-live="polite" hidden></section>
+    <p class="note" data-i18n="lv2Note"></p>
+  </section>
+
+  <!-- ===== LV3: agent loop ===== -->
+  <section class="level" id="lv3" hidden>
+    <section class="card" aria-labelledby="task-h">
+      <p class="label" id="task-h" data-i18n="taskH"></p>
+      <p class="task" data-i18n="task"></p>
+    </section>
+    <div class="main">
+      <div class="screen">
+        <div class="screen-top"><span id="ringTitle"></span><span id="ringState"></span></div>
+        <canvas id="ring" aria-label="Think, act, observe loop"></canvas>
+        <div class="cap" id="cap" aria-live="polite"></div>
+      </div>
+      <div class="side">
+        <section class="card" aria-labelledby="m3-h">
+          <p class="label" id="m3-h" data-i18n="modeH"></p>
+          <div class="modes">
+            <button class="mode" id="m3-chat" aria-pressed="false"><span data-i18n="chatMode"></span><small data-i18n="chatModeSub"></small></button>
+            <button class="mode" id="m3-agent" aria-pressed="true"><span data-i18n="agentMode"></span><small data-i18n="agentModeSub"></small></button>
+          </div>
+          <div class="row">
+            <button class="btn" id="play3"></button>
+            <button class="btn ghost" id="step3" data-i18n="btnStep3"></button>
+            <button class="btn ghost" id="reset3" data-i18n="btnReset"></button>
+          </div>
+          <label class="check"><input type="checkbox" id="approve" checked> <span data-i18n="approveL"></span></label>
+          <p class="keys" id="hint3"></p>
+        </section>
+        <section class="card" aria-label="Stats">
+          <div class="stats">
+            <div class="stat"><b id="s3-loops">0</b><span data-i18n="s3Loops"></span></div>
+            <div class="stat"><b id="s3-tools">0</b><span data-i18n="s3Tools"></span></div>
+            <div class="stat"><b id="s3-fix">0</b><span data-i18n="s3Fix"></span></div>
+            <div class="stat"><b id="s3-ctx">0</b><span data-i18n="s3Ctx"></span></div>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="tools-h">
+          <p class="label" id="tools-h" data-i18n="toolsH"></p>
+          <div class="tools" id="tools"></div>
+        </section>
+        <section class="card" aria-labelledby="ws-h">
+          <p class="label" id="ws-h" data-i18n="wsH"></p>
+          <ul class="files" id="files"></ul>
+        </section>
+      </div>
+    </div>
+    <section class="card" aria-labelledby="log-h">
+      <p class="label" id="log-h" data-i18n="logH"></p>
+      <ol class="log" id="log"></ol>
+    </section>
+  </section>
+
+  <section class="card how" aria-labelledby="how-h">
+    <p class="label" id="how-h"></p>
+    <ol id="howList"></ol>
+    <p id="howNote"></p>
+  </section>
+
+  <section class="card how" aria-labelledby="cmp-h">
+    <p class="label" id="cmp-h" data-i18n="cmpH"></p>
+    <div class="cmp-wrap" data-i18n-html="cmpTable"></div>
+  </section>
+</main>
+<footer class="site-footer"><p>© 2026 楊榮林（南臺科技大學電子工程系） · <a href="../arkanoid-ml/index.html">回機器學習示範</a></p></footer>
+</div>
+<dialog class="slide-player" id="slide-player" aria-labelledby="slides-title">
+ <h2 class="sr-only" id="slides-title">生成式 AI 到 Agent 概念簡報</h2>
+ <div class="slide-stage" id="slide-stage"><div class="intro slide-canvas" id="slide-canvas"></div></div>
+ <div class="slide-controls">
+  <button class="btn ghost" id="slides-prev" type="button" aria-label="上一張">← 上一張</button>
+  <output id="slides-count" aria-live="polite">1 / 5</output>
+  <button class="btn ghost" id="slides-next" type="button" aria-label="下一張">下一張 →</button>
+  <button class="btn ghost" data-theme type="button">深色教材</button>
+  <span class="slide-key-hint">← → 換頁 · Home / End · Esc 離開</span>
+  <button class="btn" id="slides-close" type="button">離開放映</button>
+ </div>
+</dialog>
+<noscript><p>請啟用 JavaScript 以閱讀投影片與操作示範。<a href="resources/unit07.html">也可閱讀純文字參考摘錄。</a></p></noscript>
+</body>
+</html>

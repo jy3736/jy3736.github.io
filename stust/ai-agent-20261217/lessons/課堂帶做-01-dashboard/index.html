@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>照護待辦追蹤看板｜課堂帶做</title>
+<style>
+*{box-sizing:border-box}html{--paper:#f7f8f6;--bg:#fff;--ink:#132e43;--mid:#455d6b;--rule:#cedcd9;--teal:#00675f;--pale:#e9f6f1;--amber:#925012;--warm:#fff4df;--scale:1;scroll-padding-top:5.5rem}
+html[data-mode=dark]{color-scheme:dark;--paper:#111b22;--bg:#192830;--ink:#eef5f8;--mid:#c1d0d3;--rule:#3f555f;--teal:#80e1c8;--pale:#123c39;--amber:#ffd28b;--warm:#43331e}
+body{margin:0;color:var(--ink);background:var(--paper);font:calc(clamp(17px,1.32vw,22px)*var(--scale))/1.72 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}
+header,.tools,.prompt>div,.files,.controls,.stage{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:.55rem 3%;justify-content:space-between;z-index:2;font-size:16px}
+button,.primary,select{font:inherit;font-size:.9em;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.55em;padding:.42em .85em;min-height:42px;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),summary:hover{border-color:var(--teal);color:var(--teal)}
+.primary,.copy,#next,#mode[aria-pressed=true]{color:white;background:#006960;border-color:#006960;font-weight:650}
+button.copy:hover{color:white;background:#005048}
+.layout{width:95%;max-width:1550px;margin:1.5em auto;display:grid;grid-template-columns:11em minmax(0,1fr);gap:2vw}
+nav{position:sticky;top:5rem;align-self:start;max-height:80vh;overflow:auto}
+nav a{display:block;border-left:3px solid var(--rule);padding:.45em .65em;font-size:.96em;text-decoration:none;color:var(--mid)}
+nav span{font: .86em monospace;margin-right:.7em}nav a:hover,nav a[aria-current]{border-color:var(--teal);background:var(--pale);color:var(--teal);font-weight:700}
+section{padding:1.45em 5%;background:var(--bg);border:1px solid var(--rule);border-radius:16px;margin:0 0 1.7em}
+h1,h2,h3,p{margin:.55em 0}h1,h2{line-height:1.32;text-wrap:balance}h1{font-size:1.94em}h2{font-size:1.62em}
+.stage{font-size:.88em;font-weight:700;letter-spacing:.05em;color:var(--teal)}.stage span{font-family:monospace;letter-spacing:.08em}
+.ask{font-size:1.08em;font-weight:600}.ask b,.act b{color:var(--teal);font-size:.89em;margin-right:.9em;white-space:nowrap}
+.prompt{background:var(--pale);border-left:5px solid var(--teal);padding:.65em 1.1em .85em;margin:1em 0;border-radius:0 12px 12px 0}
+.prompt>div{justify-content:space-between;color:var(--teal);font-size:.92em}.prompt p{font-size:1.16em;font-weight:550;line-height:1.65;margin:.4em 0 0;user-select:text}
+details{border-top:1px solid var(--rule);margin-top:.75em}
+summary{font-weight:650;cursor:pointer;padding:.55em 0;color:var(--teal)}
+.coach summary{color:var(--amber)}.coach p,.note{background:var(--warm);padding:.7em 1em;border-radius:8px}
+small{color:var(--mid)}.visual{text-align:center;margin:1em 0}.visual small{display:block}
+.zoom{display:block;width:min(80%,40em);padding:0;overflow:hidden;margin:auto;cursor:zoom-in}.zoom img{display:block;width:100%;height:auto}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:14px;width:80vw;max-width:80vw;text-align:right}
+dialog::backdrop{background:#00131dcc}dialog img{display:block;width:100%;max-height:76vh;object-fit:contain;margin-top:.5em}
+.files{margin:1em 0}.files a:not(.primary){font-size:.9em}
+.controls{display:none}.single .controls{display:flex;justify-content:space-between;position:sticky;bottom:0;background:var(--bg);padding:.5em;border-top:1px solid var(--rule)}
+.single section:not(.active){display:none}.single section{margin-bottom:.5em}
+.single .layout{margin-top:.7em}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.45em;text-align:center;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{background:var(--pale)}
+label{display:block;padding:.45em 0}input{width:1.15em;height:1.15em;accent-color:var(--teal)}
+:focus-visible{outline:3px solid #ba7700;outline-offset:3px}#live:empty{display:none}#live{position:fixed;bottom:5em;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6em 1em;border-radius:.5em;z-index:5}
+.pod{border:1px solid var(--rule);border-radius:12px;padding:.55em 1em;margin:.8em 0;background:var(--paper)}
+.pod>div{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap}.pod b{color:var(--teal);font-size:.92em}
+.pod audio{display:block;width:100%;margin:.4em 0;height:44px}.pod details{margin-top:.3em}.pod details p{font-size:.95em;color:var(--mid)}
+.projecting .pod details{display:none}
+@media(max-width:950px){.layout{display:block;margin-top:1em}nav{position:static;display:flex;overflow-x:auto;margin-bottom:1em}nav a{flex:none;border-left:0;border-bottom:3px solid var(--rule)}}
+@media(max-width:650px){header{font-size:14px;padding:6px 2.5%}header>b{display:none}.tools{justify-content:space-between;width:100%;gap:3px}.tools button{padding:5px 8px}section{padding:1em 5%}.prompt{padding:.7em}.prompt p{font-size:1.04em}.controls{font-size:16px}h1{font-size:1.62em}h2{font-size:1.33em}table{font-size:.83em}th,td{padding:.25em}.layout{width:95%}}
+@media print{.pod audio,header,nav,.controls,.single .controls,.copy,dialog,.files,#live{display:none}body{font-size:12pt}.layout{display:block;width:100%}section,.single section:not(.active){display:block;break-before:page;border:0;padding:0}section:first-of-type{break-before:auto}.prompt,.visual{break-inside:avoid}}
+@media screen{
+.projecting nav,.projecting header>b{display:none}
+.projecting .layout{display:block;width:95%;max-width:none;margin-top:.75em}
+.projecting header{justify-content:flex-end}
+.projecting section{padding-block:1em}
+.projecting .prompt p{font-size:1.28em}
+}
+</style><style>html[data-mode=dark] :is(.visual,dialog) img{filter:invert(.94) hue-rotate(180deg) saturate(.8)}</style></head>
+<body>
+<header><b>AI 輔助設計　／　課堂帶做</b><div class="tools"><button id="font" aria-label="調整文字大小">字級 標準</button><button id="theme">深色</button><button id="mode" aria-pressed="false">逐步帶做</button><button id="full">全螢幕</button></div></header>
+<div class="layout"><nav aria-label="帶做進度"><a href="#start">課前準備</a><a href="#s1"><span>01</span>先做一版</a><a href="#s2"><span>02</span>看清單</a><a href="#s3"><span>03</span>開明細</a><a href="#s4"><span>04</span>自己換檔</a><a href="#s5"><span>05</span>切換篩選</a><a href="#s6"><span>06</span>試著改派</a><a href="#s7"><span>07</span>換人驗收</a><a href="#finish">總驗收與交件</a></nav>
+<main>
+<section id="start"><div class="stage">照護實作　／　教師帶做版</div>
+<h1>照護待辦追蹤看板</h1>
+<div class="pod"><div><b>🎧 先聽解說</b><small>今天要做什麼　·　約 1.7 分鐘</small></div><audio controls preload="none" src="audio/start.mp3"></audio><details><summary>逐字稿</summary><p>嗨，歡迎來到今天的課堂帶做。我們要一起做一個「照護待辦追蹤看板」。</p><p>先想像一個情境。家屬打電話來問：「我媽媽昨天有沒有去參加活動？」「活動照片什麼時候可以看？」這些詢問，會被記成一筆一筆的待辦，放在一個 CSV 檔裡。交班的人要很快知道：家屬問了什麼、誰在處理、處理到哪裡。</p><p>所以開始之前，我想先問你一句：「甲接手了，家屬就已經收到回覆了嗎？」不一定，對吧？接手，只代表有人負責；回覆了沒有，要看另一個欄位。今天整堂課，其實都在練習把這種差別看清楚。</p><p>準備的步驟很簡單。第一，下載學生實作資料，解壓縮，用 Codex 或 Claude Code 打開「照護看板實作」這個資料夾。只讓 AI 讀這個資料夾就好，原本的三份 CSV 不要改。第二，先用試算表打開「待辦.csv」，找到問照片的那一件，E002。另外兩份檔案，等測試的時候再打開。第三，全程在同一個對話裡接著做，一次只送一段提示，做好了就自己打開試試看，再把你說了什麼、看到什麼，記到紀錄表裡。</p><p>為什麼要一次一段？因為這樣你才知道，是哪一句話造成了哪一個改變。好，我們開始第一輪。</p></details></div>
+<p class="ask">「甲接手了，家屬就收到回覆了嗎？」</p>
+<p>請大家先說說看，回答這個問題要看哪一欄。今天我們會從一句很普通的話開始，做出第一版，再拿三份資料試它。最後，把作品交給旁邊的人操作。</p>
+<div class="files"><a class="primary" download href="dashboard-data.zip">下載學生實作資料</a><a href="#s1">直接開始第一輪</a></div>
+<details><summary>也可以分開下載三份資料和紀錄表</summary><div class="files"><a download href="data/待辦.csv">待辦.csv</a><a download href="data/改派測試.csv">改派測試.csv</a><a download href="data/全數完成.csv">全數完成.csv</a><a download href="data/提示與實測紀錄.md">提示與實測紀錄.md</a></div></details>
+<h3>每人先準備一個資料夾</h3>
+<ol><li>解壓縮「學生實作資料」，用 Codex 或 Claude Code 開啟裡面的「照護看板實作」。只讓代理人讀這個資料夾，保留三份 CSV 原檔。先不要把講義或所有提示一起交給它。</li>
+<li>用試算表打開「待辦.csv」，找到問照片的 E002。把「改派測試.csv」和「全數完成.csv」留到測試時再開。只用提供的合成資料，不連接機構系統，不輸入真實照護紀錄。</li>
+<li>全程在同一個對話接著做。每次只送一段提示，等它做好，打開作品試一次。把實際送出的話、結果和重測情形依序記到「提示與實測紀錄.md」。</li></ol>
+<p class="note"><b>老師操作</b>　按右上角「逐步帶做」或「全螢幕」，一次投影一輪。用左右方向鍵切換，按「全部顯示」可瀏覽整份講義。先念問題，等學生自己說，再試提示。每一輪都先看學生的作品，已經能用的地方就跳過，遇到不同問題就改用自己的話。</p>
+</section>
+<section id="s1"><div class="stage"><span>01 / 07</span>　先做出來</div>
+<h2>先讓它做一版，打開再說</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 1 步這樣想　·　約 1.9 分鐘</small></div><audio controls preload="none" src="audio/s1.mp3"></audio><details><summary>逐字稿</summary><p>第一步，我們先讓 AI 做出一版，打開再說。</p><p>你可能會想：是不是要先把需求寫得很完整、條列得很漂亮？其實不用。今天的提示，寫得像平常交代工作一樣，例如：「我這裡有一個待辦 CSV，每次交班都要一筆一筆看，有點麻煩。請幫我做一個簡單的看板。」</p><p>你會發現，我們不問「可不可以」「好不好」。因為我們是請 AI 直接幫忙解決問題，要它做什麼，就直接講清楚。只有真的想知道答案的時候，才用問句。</p><p>為什麼這樣做？因為真實工作裡，需求本來就是慢慢講清楚的。第一版一定不完美，這很正常。我們要練的，不是一次寫出完美的提示，而是看到結果之後，知道下一句該怎麼說。</p><p>做出來以後，先不要急著改。請你找到 AI 做的檔案，自己打開。如果要先選檔，就選待辦.csv。然後指給旁邊的同學看：哪一件是問活動照片的？應該是 E002。</p><p>有人做出表格，有人做出卡片，都沒關係，都可以繼續。但如果你只收到一段說明，找不到可以打開的東西，就直接跟它說：「請直接把檔案做好，放在這個資料夾，再告訴我要開哪一個。」</p><p>最後留一個問題給你：光看這個畫面，你分得出「有人接手」和「已經回覆」嗎？如果分不出來，那正好是下一步要處理的事。</p></details></div><p class="ask"><b>老師先問</b>如果明天換你接班，你打開這個檔案，最想先知道什麼？</p>
+
+<div class="prompt"><div><b>先試著說</b><button class="copy">複製提示</button></div><p>我這裡有一個待辦.csv，是家屬打電話來問的幾件事。每次交班我都要一筆一筆看，有點麻煩。請幫我做一個簡單的看板，讓我直接在這台電腦上打開來看。</p></div>
+<p class="act"><b>換你操作</b>請每個人找到 AI 做出的檔案，自己打開。先別急著改，指給旁邊的人看，哪一件是問活動照片的？</p>
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>能開啟自己的作品，並找到 E002「活動照片何時可查看」。如果要先選檔，就選待辦.csv。有人做出表格，有人做出卡片，都可以繼續。</p></div></details>
+<details><summary>如果遇到　｜　只收到一段說明，找不到可以開的作品</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>我只看到你寫的說明，沒看到可以打開的看板。請直接把檔案做好，放在這個資料夾，再告訴我要開哪一個。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>挑兩位同學說明第一版差在哪裡。問全班，光看這個畫面，能分得出「有人接手」和「已經回覆」嗎？</p></details></section>
+<section id="s2"><div class="stage"><span>02 / 07</span>　表達呈現型原型</div>
+<h2>讓接班的人一眼看懂清單</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 2 步這樣想　·　約 1.5 分鐘</small></div><audio controls preload="none" src="audio/s2.mp3"></audio><details><summary>逐字稿</summary><p>第二步，我們要讓接班的人，一眼看懂這份清單。</p><p>先回到剛剛的問題：甲接了照片這一件，家屬已經收到回覆了嗎？你是看哪裡知道的？如果畫面上只有「甲」這個名字，你其實沒辦法回答。因為責任人只回答「誰」，狀態才回答「做到哪裡」。這兩件事不一樣，所以要分成兩欄。</p><p>這一輪的提示，就是把交班時真正想看的東西說出來：家屬問什麼、誰在處理、做到哪裡，再加上事件編號。為什麼要留事件編號？因為等一下我們要拿畫面去對原始資料，沒有編號，就很難核對。</p><p>做好以後，請你用手指沿著 E002這一列讀，再跟 E003比一比。正確的樣子是：E001，未指派、待確認；E002，甲、已承接；E003，乙、已完成。</p><p>如果你發現只看得到名字，看不到狀態，就跟它說：「我知道是甲在處理，可是看不出他回了沒，請把狀態放在名字旁邊。」</p><p>另外提醒一下，上面的篩選和件數，我們後面才做。這一步先把「看得懂」做好就好。</p></details></div><p class="ask"><b>老師先問</b>甲接了照片這一件。家屬已經收到回覆了嗎？你是看哪裡知道的？</p>
+
+<div class="prompt"><div><b>還缺這個功能，再說這句</b><button class="copy">複製提示</button></div><p>我看了一下，交班的時候我要先看家屬問什麼、現在誰在處理，還有這件事做到哪裡了。請把這幾個放在一起顯示，前面的事件編號也留著，我等一下要對資料。</p></div>
+<p class="act"><b>換你操作</b>載入待辦.csv。用手指沿著 E002 這一列讀，再跟 E003 比一比。請同學只看清單，說出兩件事差在哪裡。</p>
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>E001 顯示未指派、待確認。E002 顯示甲、已承接。E003 顯示乙、已完成。每一筆都能對回家屬詢問和事件編號。上方的篩選和件數留到後面再做。</p><div class="visual"><button class="zoom" title="放大對照" aria-label="放大對照"><img src="images/view1.webp" alt="清單同時顯示事件編號、家屬詢問、責任人和狀態。"></button><small>原講義對照　·　點圖放大</small></div></div></details>
+<details><summary>如果遇到　｜　只看得到甲的名字，分不出接手和完成</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>像 E002 那件，我知道是甲在處理，可是看不出來他到底回了沒。請把檔案裡的狀態放在名字旁邊，我就不用再去翻原檔了。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>請學生指出畫面上兩個不同欄位。責任人回答「誰」，狀態回答「做到哪裡」。兩欄都有就不用再下這輪提示。</p></details></section>
+<section id="s3"><div class="stage"><span>03 / 07</span>　表達呈現型原型</div>
+<h2>點進去看，還要做什麼？</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 3 步這樣想　·　約 1.7 分鐘</small></div><audio controls preload="none" src="audio/s3.mp3"></audio><details><summary>逐字稿</summary><p>第三步，我們要點進去，看看每一件事接下來要做什麼。</p><p>先問你：第一件寫的是「當日活動參與情形」。光看這幾個字，你敢跟家屬說，他有去參加嗎？不敢吧。因為清單上的一句話，只是摘要。真正要做事的時候，你需要知道是哪一位住民、家屬原本怎麼問、以及下一步該做什麼。這就是「明細」的用途。</p><p>所以這一輪，我們請 AI 在點某一件的時候，顯示這些內容，而且看完要能回到清單。為什麼返回這麼重要？因為交班不是只看一件，你要一件一件往下看，卡在某一頁出不來，就沒辦法用了。</p><p>請你打開 E001，念出住民代碼 R001和待辦內容，然後返回，再打開 E002。注意看，畫面上有哪些地方跟著換了？E002應該換成 R002、照片詢問、責任人甲、已承接。</p><p>常見的問題是：換到第二件，明細還留著第一件的資料。這時候就把你看到的直接講出來：「我點 E002，畫面還是顯示 R001，請修正成我點哪一筆，就顯示那一筆。」</p><p>還有一件事很重要：AI 不可以自己幫你補上「有出席」這種結果。家屬的問題，和工作人員要去查的事，都要原原本本保留。</p></details></div><p class="ask"><b>老師先問</b>第一件寫「當日活動參與情形」。光看這幾個字，你敢回答家屬說他有去嗎？</p>
+
+<div class="prompt"><div><b>還缺這個功能，再說這句</b><button class="copy">複製提示</button></div><p>剛剛那個清單先留著。我點第一件的時候，要顯示是哪位住民、家屬問了什麼，還有接下來我要做什麼。看完要能回到清單看別件，不然交班的時候會卡住。</p></div>
+<p class="act"><b>換你操作</b>打開 E001，讀出住民代碼和待辦。返回清單，再打開 E002，留意畫面上哪幾個地方跟著換了。</p>
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>E001 對應 R001，待辦是確認活動紀錄並回覆家屬，責任人未指派、狀態待確認。E002 應換成 R002、照片詢問、確認照片公告時間並回覆家屬、甲、已承接。兩筆都看得到各自的編號，並能返回清單。</p><div class="visual"><button class="zoom" title="放大對照" aria-label="放大對照"><img src="images/view2.webp" alt="E001 的明細列出 R001、活動詢問、待辦、未指派、待確認與返回清單。"></button><small>原講義對照　·　點圖放大</small></div></div></details>
+<details><summary>如果遇到　｜　換到第二件，明細還留著第一件的資料</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>我剛剛點 E001，看完回去再點 E002，畫面還是顯示 R001。請修正成我點哪一筆，就顯示那一筆的內容。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>把清單和明細稱為兩個「停下來看的畫面」。提醒學生，家屬的問題和工作人員要查的事都要保留，不能自己補上出席結果。</p></details></section>
+<section id="s4"><div class="stage"><span>04 / 07</span>　互動模擬型原型</div>
+<h2>明天換一份檔案，還能用嗎？</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 4 步這樣想　·　約 1.6 分鐘</small></div><audio controls preload="none" src="audio/s4.mp3"></audio><details><summary>逐字稿</summary><p>第四步，我們來問一個很關鍵的問題：明天換一份檔案，這個看板還能用嗎？</p><p>現在畫面上有三筆資料。可是，它是真的讀了檔案，還是把這三筆直接寫死在畫面裡？光看是分不出來的。怎麼證明？最簡單的方法，就是換一份檔案試試看。</p><p>這也是「表達呈現」跟「互動模擬」的差別。前面三步，我們在確認畫面看不看得懂；從這一步開始，我們要確認它是不是真的會動、會跟著資料改變。</p><p>所以這一輪的提示，是請 AI 讓你自己選今天那份 CSV，而且畫面要告訴你，現在看的是哪一個檔案。</p><p>接著請你照順序操作：先不選檔，看它會不會告訴你還在等資料；再選待辦.csv，應該有 E001到 E003；換成全數完成.csv，應該只剩 E004和 E005；最後再選回待辦，要恢復原本三筆。每次都念出檔名和第一個事件編號。</p><p>如果檔名換了，清單卻還是舊的，就直接告訴它：「我選的是全數完成，第一筆應該是 E004，請修正換檔功能。」</p><p>最後想一想：「還沒選檔」和「選了檔，剛好全部做完」，看起來都可能沒有待辦，但意思完全不同喔。</p></details></div><p class="ask"><b>老師先問</b>現在看到三筆，是因為它讀了檔案，還是因為它把這三筆直接寫在畫面裡？怎麼證明？</p>
+
+<div class="prompt"><div><b>還缺這個功能，再說這句</b><button class="copy">複製提示</button></div><p>每天的待辦都不一樣。明天拿到新的檔案，我不想再請你做一次。請改成打開看板後讓我自己選今天那份 CSV，畫面上也要顯示現在看的是哪個檔案。</p></div>
+<p class="act"><b>換你操作</b>重新開啟看板，先不選檔，再選待辦.csv。接著換全數完成.csv，最後選回待辦.csv。每次都念出檔名和第一個事件編號。</p>
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>尚未選檔時看得出仍在等資料。第一次有 E001 到 E003，換檔後只有 E004、E005，再換回來恢復原本三筆。畫面顯示目前檔名，清單和明細都對得上。統計件數下一輪再核對。</p><div class="visual"><button class="zoom" title="放大對照" aria-label="放大對照"><img src="images/view3.webp" alt="選擇檔案前顯示尚未載入，選檔後才顯示檔名和統計。"></button><small>原講義對照　·　點圖放大</small></div></div></details>
+<details><summary>如果遇到　｜　檔名換了，清單卻還是舊的三件</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>我剛選的是全數完成.csv，檔名有換，可是第一筆還是 E001。那個檔案的第一筆應該是 E004。請修正換檔功能，換檔時把上一份的資料清掉。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>請學生說出「還沒選檔」和「選了檔、剛好都做完」的差別。兩者都可能沒有待辦，只有後者能查到已完成的事件。</p></details></section>
+<section id="s5"><div class="stage"><span>05 / 07</span>　互動模擬型原型</div>
+<h2>把「還沒做完」和「沒人接」分開</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 5 步這樣想　·　約 1.6 分鐘</small></div><audio controls preload="none" src="audio/s5.mp3"></audio><details><summary>逐字稿</summary><p>第五步，我們要把「還沒做完」和「沒人接」分開。</p><p>為什麼要分開？因為這是兩個不同的問題。「沒人接」，代表要趕快找人負責；「還沒做完」，代表有人在處理，但家屬還在等。如果你只看沒人接的，就會漏掉那些還在等照片的家屬。</p><p>先猜猜看：E002會出現在哪幾個清單裡？它有甲接手，所以不在「未指派」；但它還沒完成，所以要在「未完成」裡面。</p><p>用待辦.csv，依序點全部、未完成、未指派，再回到全部。正確答案是：全部三件；未完成兩件，是 E001和 E002；未指派一件，只有 E001。</p><p>這裡有一個常見的思考陷阱：E001同時符合兩個條件，所以這三個數字不能加起來。它們是三種不同的看法，不是三個互相分開的盒子。</p><p>另外，就算畫面顯示三、二、一，也先不要急著說過關。請你念出未完成裡的兩個編號。因為數字對了，挑出來的人也可能是錯的。</p><p>如果你發現未完成只剩 E001，就跟 AI 講清楚理由和要求：「E002雖然甲接了，可是還沒回覆家屬，請把這件留在未完成。」</p></details></div><p class="ask"><b>老師先問</b>只看沒人接的事，會不會漏掉還在等照片的家屬？先猜 E002 會在哪幾個清單裡。</p>
+
+<div class="prompt"><div><b>還缺這個功能，再說這句</b><button class="copy">複製提示</button></div><p>我交班的時候，常常先看還沒做完的，再找哪一件根本沒人接。請把這兩種分開做成可以點的篩選，旁邊顯示各有幾件，也要能切回來看全部。</p></div>
+<p class="act"><b>換你操作</b>用待辦.csv，依序點「全部 → 未完成 → 未指派 → 全部」。每次先報件數，再念出事件編號。點開一次 E002，確認明細還能用。</p>
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>全部 3 件是 E001、E002、E003。未完成 2 件是 E001、E002。未指派 1 件只有 E001。切回全部，E003 仍是已完成。E001 同時符合兩個條件，不能把三個數字加起來。</p><div class="visual"><button class="zoom" title="放大對照" aria-label="放大對照"><img src="images/view4.webp" alt="全部、未完成和未指派的清單各有三、二、一件。"></button><small>原講義對照　·　點圖放大</small></div></div></details>
+<details><summary>如果遇到　｜　未完成只剩 E001，漏了 E002</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>我點未完成，只剩下一件。E002 雖然甲接了，可是照片什麼時候能看，他還沒回覆家屬。請把這件留在未完成裡面，只有找沒人接的時候才不用列它。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>如果畫面顯示 3、2、1，先不要宣布過關。請同學念出中間那兩個編號，件數正確也可能挑錯人。</p></details></section>
+<section id="s6"><div class="stage"><span>06 / 07</span>　互動模擬型原型</div>
+<h2>只改責任人，哪個數字該變？</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 6 步這樣想　·　約 1.7 分鐘</small></div><audio controls preload="none" src="audio/s6.mp3"></audio><details><summary>逐字稿</summary><p>第六步，換個方式。這一次，我們先動手測，再決定要不要問 AI。</p><p>情境是這樣：我們把第一件交給丙，其他欄位都不動。你覺得哪一個數字會少一？請先寫下你的預測，再去看結果。為什麼要先預測？因為如果你不先想，看到什麼都會覺得「喔，好像對」。先有預測，你才有能力判斷它對不對。</p><p>我們一起推理一下。改的是責任人，不是狀態。所以，全部還是三件；未完成看的是狀態，也還是兩件；只有未指派，從一件變成零件。打開 E001，責任人變成丙，狀態還是待確認。</p><p>現在請你選改派測試.csv，記下三個件數，跟你的預測比一比。</p><p>如果結果跟預測一樣，那很好，這一輪不用改程式。請你試著跟旁邊的人解釋為什麼。如果看不懂差異，可以請 AI 幫你比較兩份檔案裡的 E001，但要交代清楚「先說明就好，程式先不要改」。</p><p>如果你發現改派之後，未完成也少了一件，那就是它把「有人負責」當成「已經做完」了。這時候直接請它修正，同時交代，剛剛點明細的功能要留著。修完以後，記得把原本成功的測試再跑一次。</p></details></div><p class="ask"><b>老師先問</b>現在把第一件交給丙，其他欄位都不動。你覺得哪一個數字會少一？先寫下來，別急著問 AI。</p>
+<p class="act"><b>先動手</b>先自己選改派測試.csv，記下三個件數。打開 E001，核對責任人和狀態。看不懂差異，再用上面那句請 AI 陪你查。</p>
+<div class="prompt"><div><b>看不懂結果，再問這句</b><button class="copy">複製提示</button></div><p>我想弄清楚剛才這個結果。請比對待辦.csv 跟改派測試.csv 裡的 E001，告訴我哪些欄位不一樣。先說明就好，程式先不要改。</p></div>
+
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>全部仍是 3，未完成仍是 2，未指派從 1 降到 0。E001 的責任人變成丙，狀態還是待確認。未完成的名單仍須包含 E001 和 E002。</p><div class="visual"><button class="zoom" title="放大對照" aria-label="放大對照"><img src="images/task-sets.webp" alt="原始待辦資料中，E001 在未指派與未完成兩組內，E002 在未完成內，E003 已完成。"></button><small>原講義對照　·　點圖放大</small></div></div></details>
+<details><summary>如果遇到　｜　改派後，未完成從兩件變成一件</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>我把第一件交給丙，他還沒回電話，未完成卻少了一件。這件只該從未指派那邊消失，未完成要保留。請修正，剛才點進去看明細的功能要留著。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>這輪先測再問。若結果正確，請一位同學扮演接班者解釋為什麼，不必為了用提示而改程式。</p></details></section>
+<section id="s7"><div class="stage"><span>07 / 07</span>　功能整合型原型</div>
+<h2>換人驗收，再把問題說清楚</h2><div class="pod"><div><b>🎧 先聽解說</b><small>第 7 步這樣想　·　約 1.7 分鐘</small></div><audio controls preload="none" src="audio/s7.mp3"></audio><details><summary>逐字稿</summary><p>第七步，最後一輪：換人驗收，再把問題說清楚。</p><p>請你把滑鼠交給旁邊的同學，而且不要提示他按哪裡。為什麼要換人？因為你自己做的東西，你都知道要按哪裡；可是明天接班的人，不會知道。換一個人來用，才看得出畫面到底清不清楚。</p><p>請他照順序操作：待辦、改派測試、全數完成，最後再回到待辦。每換一次檔，就切換篩選，點開一筆明細，再返回。</p><p>這裡有一個很容易被忽略的狀況：選了全數完成，再點未完成，畫面一片空白。看的人會疑惑：是沒讀到檔案，還是真的都做完了？如果真的分不出來，就直接請 AI 在畫面上把這兩種情況分清楚。但如果畫面已經說得很清楚，這一句就不用說。</p><p>正確的結果是：全數完成.csv，二、零、零；換回待辦.csv，恢復三、二、一，E001也回到未指派。</p><p>還有一個問題要注意：換回待辦以後，旁邊如果還殘留上一個檔案 E004的明細，那也要修。</p><p>到了這一步，請你試著不要照抄示範提示。用你自己的話說清楚三件事：我做了什麼操作、我看到什麼結果、我希望保留哪些功能。這就是今天最想讓你帶走的能力。</p></details></div><p class="ask"><b>老師先問</b>把滑鼠交給旁邊的人。你先不要提示他按哪裡。他怎麼知道目前沒有未完成的事，還是根本沒讀到檔案？</p>
+<p class="act"><b>先動手</b>請同學操作「待辦 → 改派測試 → 全數完成 → 待辦」。每次換檔都切換篩選，點一筆明細再返回。只有畫面真的讓人看不懂，才需要上面這句。</p>
+<div class="prompt"><div><b>只有空白畫面看不懂時才用</b><button class="copy">複製提示</button></div><p>我剛才換成全數完成.csv，點未完成，整個地方空空的。我分不出是沒讀到檔案，還是真的都做完了。請在畫面上把這兩種情況分清楚。切回全部的時候，那兩筆還是要看得到。</p></div>
+
+<details class="check"><summary>做完再看　｜　怎樣才算過關？</summary>
+<div class="result"><p>全數完成.csv 應顯示 2、0、0，全部只有 E004、E005。換回待辦.csv 後恢復 3、2、1，E001 也回到未指派。原本的清單、明細、返回都能使用。</p><div class="visual"><button class="zoom" title="放大對照" aria-label="放大對照"><img src="images/view5.webp" alt="三份 CSV 的全部、未完成和未指派件數依序為 3、2、1，3、2、0 和 2、0、0。"></button><small>原講義對照　·　點圖放大</small></div></div></details>
+<details><summary>如果遇到　｜　切回待辦.csv，還殘留上一個檔案的明細</summary>
+<p>只在你也遇到這個狀況時使用。畫面不同，就把例子換成自己看到的情形。</p>
+<div class="prompt"><div><b>可以這樣接著說</b><button class="copy">複製提示</button></div><p>我先看 E004，再選回待辦.csv，清單是換回來了，可是旁邊還在顯示 E004 的明細。請在換檔時先把明細收起來，等我再點的時候才顯示新的那一筆。</p></div><p><b>修完再試</b>　回到剛才那一步，重新操作一次，再試一個原本能用的功能。</p></details>
+<details class="coach"><summary>給老師的帶法</summary><p>最後收起示範提示。讓學生自己舉一個反例，用自己的話描述操作、看到的結果和希望保留的功能。修完要再跑一次原本成功的測試。</p></details></section>
+<section id="finish"><div class="stage">下課前　／　同學互測</div><h2>能不能換人、換檔，還是做得對？</h2>
+<div class="pod"><div><b>🎧 先聽解說</b><small>總驗收怎麼想　·　約 1.7 分鐘</small></div><audio controls preload="none" src="audio/finish.mp3"></audio><details><summary>逐字稿</summary><p>恭喜你走到最後。下課前，我們來做一次總驗收。</p><p>請同學在你不提示的情況下，從打開看板開始操作。檢查分成兩部分。第一部分是表達呈現：清單看不看得到檔名、事件編號、家屬詢問、責任人和狀態；點 E001，看不看得到 R001和詢問內容；返回再點 E002，資料有沒有跟著換。第二部分是互動模擬：還沒選檔時有沒有提示；三份檔案換來換去，件數是不是分別是三二一、三二零、二零零；換回原檔能不能還原。</p><p>接著，換你出題。把待辦.csv另存一份，E002的責任人還是甲，只把狀態改成已完成。先寫下你的預測，再載入看看。</p><p>我們一起想：這次改的是狀態，不是責任人。所以全部還是三件；未完成少一件，變成一件；未指派不變，還是一件。剛好跟第六步相反，對吧？如果結果不一樣，這一次請你自己說明，是哪一筆出了什麼問題。</p><p>最後交兩樣東西：一個能打開操作的作品，以及依時間整理的提示與實測紀錄。挑一次修正，說說是哪個測試，讓你改變了原本的想法。</p><p>記得，好的提示不是一次寫完美，而是一邊測試、一邊說清楚。我們下次見。</p></details></div>
+<p>請同學不用你提示，從打開看板開始操作。每通過一項再勾選。勾選只保留在目前頁面，測試結果請寫進紀錄表。</p>
+<h3>表達呈現型原型　｜　看得到什麼？</h3>
+<label><input type="checkbox"> 清單看得出檔名、事件編號、家屬詢問、責任人和狀態。三種篩選都能看到件數。</label>
+<label><input type="checkbox"> 選 E001 看得到 R001、詢問原文、待辦、責任人和狀態。返回後改點 E002，資料會跟著換。</label>
+<h3>互動模擬型原型　｜　怎麼知道真的會動？</h3>
+<label><input type="checkbox"> 還沒選檔時有提示。選檔後能切換三種篩選，切回全部仍找得到已完成的事。</label>
+<label><input type="checkbox"> 換檔後，逐筆核對事件編號與件數。空清單能跟尚未載入區分。換回原檔也能還原。</label>
+<table><thead><tr><th>載入檔案</th><th>全部</th><th>未完成</th><th>未指派</th></tr></thead><tbody>
+<tr><td>待辦.csv</td><td>3</td><td>2</td><td>1</td></tr><tr><td>改派測試.csv</td><td>3</td><td>2</td><td>0</td></tr><tr><td>全數完成.csv</td><td>2</td><td>0</td><td>0</td></tr></tbody></table>
+<h3>換你出題　｜　這次自己說</h3>
+<p>把「待辦.csv」另存一份，保留 E002 的責任人甲，只把狀態改為「已完成」。先寫下預測，再載入副本。假如結果不同，這一次請自己說明哪一筆出了什麼問題。</p>
+<details><summary>做完再核對新題目</summary><p>全部 3 件，未完成 1 件，未指派 1 件。後兩個清單都只有 E001。切回原檔，未完成恢復 2 件。這次只改狀態，跟剛才只改責任人正好相反。</p></details>
+<h3>功能整合型原型　｜　交兩樣東西</h3>
+<p>交能打開操作的作品，附開啟方式和還沒完成的部分。再交依時間整理的提示與實測紀錄。挑一次修正，說明哪個測試讓你改變了原來的想法。如果第一版就能通過，也請留下你怎麼驗證的證據。</p>
+</section>
+<div class="controls"><button id="prev">← 上一步</button><output></output><button id="next">下一步 →</button></div>
+</main></div>
+<dialog><button id="close">關閉</button><img alt=""></dialog><div role="status" id="live"></div>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),root=document.documentElement,sections=all('main section'),tabs=all('nav a')
+let current=0, timer
+function announce(msg){q('#live').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>q('#live').textContent='',2600)}
+function show(n,scroll=true){
+ current=Math.max(0,Math.min(n,sections.length-1))
+ all('audio').forEach(a=>{if(!sections[current].contains(a))a.pause()})
+ sections.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')})
+ const last=sections.length-1
+ q('output').textContent=current===0?'準備':current===last?'驗收':current+' / '+(last-1)
+ q('#prev').disabled=current===0;q('#next').disabled=current===last
+ if(scroll){try{history.replaceState(null,'','#'+sections[current].id)}catch{}tabs[current].scrollIntoView({block:'nearest',inline:'nearest'});if(document.body.classList.contains('single'))window.scrollTo(0,0);else sections[current].scrollIntoView()}
+}
+all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();show(sections.findIndex(s=>s.id===a.hash.slice(1)))})
+q('#mode').onclick=()=>{const on=document.body.classList.toggle('single');q('#mode').setAttribute('aria-pressed',String(on));q('#mode').textContent=on?'全部顯示':'逐步帶做';show(current)}
+q('#prev').onclick=()=>show(current-1);q('#next').onclick=()=>show(current+1)
+const dialog=q('dialog')
+all('audio').forEach(a=>a.onplay=()=>all('audio').forEach(o=>o!==a&&o.pause()))
+document.addEventListener('keydown',e=>{if(dialog.open||!document.body.classList.contains('single')||e.altKey||e.metaKey||e.ctrlKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}})
+all('.zoom').forEach(b=>b.onclick=()=>{const im=b.querySelector('img');q('dialog img').src=im.src;q('dialog img').alt=im.alt;dialog.showModal()})
+q('#close').onclick=()=>dialog.close()
+all('.copy').forEach(b=>b.onclick=async()=>{const p=b.closest('.prompt').querySelector('p');const select=()=>{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r)}
+try{await navigator.clipboard.writeText(p.textContent)}catch{select();if(!document.execCommand('copy')){announce('已選取文字，請手動複製');return}}
+announce('已複製這段提示')})
+let size=0
+q('#font').onclick=()=>{size=(size+1)%3;root.style.setProperty('--scale',[1,1.13,1.26][size]);q('#font').textContent='字級 '+['標準','中','大'][size]}
+function theme(d){root.dataset.mode=d?'dark':'light';q('#theme').textContent=d?'淺色':'深色'}
+theme(matchMedia('(prefers-color-scheme: dark)').matches)
+try{const mode=localStorage.getItem('stust-workshop-1217-theme');if(mode)theme(mode==='dark')}catch{}
+q('#theme').onclick=()=>{theme(root.dataset.mode!=='dark');try{localStorage.setItem('stust-workshop-1217-theme',root.dataset.mode)}catch{}}
+function projection(on){
+ document.body.classList.toggle('projecting',on)
+ q('#full').textContent=on?'退出投影':'全螢幕'
+ if(on&&!document.body.classList.contains('single'))q('#mode').click()
+}
+q('#full').onclick=async()=>{
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(document.body.classList.contains('projecting')){projection(false);return}
+ projection(true)
+ try{await root.requestFullscreen()}catch{announce('已切換為滿版投影，可再用瀏覽器的全螢幕功能')}
+}
+document.onfullscreenchange=()=>projection(!!document.fullscreenElement)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!document.fullscreenElement)projection(false)})
+show(sections.findIndex(s=>s.id===location.hash.slice(1)),false)
+</script></body></html>
