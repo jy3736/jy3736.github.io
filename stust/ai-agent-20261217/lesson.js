@@ -24,6 +24,14 @@ for(const [time,title,dir,intro,task,slides,links] of stops){
  slides.forEach(([,t],i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=t;b.onclick=()=>select(i);s.querySelector('.thumbs').append(b)});
  select(0);$('stations').append(s);
 }
+// Reuse the reading text in projection mode, in the same order.
+for (const guide of document.querySelectorAll('#project-guide .guide')) {
+ const button=document.createElement('button');
+ button.dataset.slide=deck.push({guide:guide.cloneNode(true)})-1;
+ button.textContent='放映這一張　⛶';
+ button.setAttribute('aria-label','放映：'+guide.querySelector('h4').textContent);
+ guide.append(button);
+}
 function pair(id,dir,list){
  $(id).innerHTML=list.map(([file,title])=>picture(dir+'/figures/'+dir+'/'+file,title)).join('');
 }
@@ -37,7 +45,13 @@ for(const [id,t,desc,file] of [['01-dashboard','照護待辦追蹤看板','先�
 let pos=0;
 const screenBox=$('screen');
 function show(i){
- pos=Math.min(deck.length-1,Math.max(i,0));$('large').src=deck[pos].src;$('large').alt=deck[pos].title;$('counter').textContent=(pos+1)+' / '+deck.length;
+ pos=Math.min(deck.length-1,Math.max(i,0));
+ const {guide,src,title}=deck[pos];
+ $('large').hidden=Boolean(guide);
+ $('guide-slide').hidden=!guide;
+ if(guide) $('guide-slide').replaceChildren(guide);
+ else { $('large').src=src; $('large').alt=title; }
+ $('counter').textContent=(pos+1)+' / '+deck.length;
  $('prev').disabled=!pos;$('next').disabled=pos===deck.length-1;
  if(!screenBox.open){screenBox.showModal();document.documentElement.requestFullscreen?.().catch(()=>{})}
 }
