@@ -1,8 +1,34 @@
-const $=id=>document.getElementById(id), deck=[];
-function picture(src,title){
- const i=deck.push({src:'lessons/'+src,title})-1;
- return '<button class="pic" data-slide="'+i+'"><img loading="lazy" src="lessons/'+src+'" alt="'+title+'">'+title+'　⛶</button>';
+const $=id=>document.getElementById(id);
+const decks = {
+  first:{label:'12/17', slides:[]},
+  second:{label:'12/24', slides:[]},
+  extra:{label:'延伸', slides:[]}
+};
+function register(key,item) {
+  return decks[key].slides.push(item)-1;
 }
+function picture(src,title,key='first'){
+ const i=register(key,{src,title});
+ return '<button class="pic" data-session="'+key+'" data-slide="'+i+'"><img loading="lazy" src="'+src+'" alt="'+title+'">'+title+'　⛶</button>';
+}
+function overview(key,day){
+ const name=key==='first'?'AI 怎麼學、怎麼答':'問答 AI 小工具實作';
+ $(key+'-cover').innerHTML=picture('slides/'+day+'/start.webp',decks[key].label+'　'+name,key);
+}
+function teachingSlide(key,target,heading,rows,task){
+ const item=document.createElement('article');
+ item.className='guide';
+ item.innerHTML='<small>智慧雨林學生專題工作坊　／　'+decks[key].label+'</small><h4>'+heading+'</h4><dl>'+
+ rows.map(([term,body])=>'<dt>'+term+'</dt><dd>'+body+'</dd>').join('')+'</dl><p>'+task+'</p>';
+ const button=document.createElement('button');
+ button.className='project-step';
+ button.dataset.session=key;
+ button.dataset.slide=register(key,{guide:item,title:heading});
+ button.textContent='放映這一步　⛶';
+ button.setAttribute('aria-label','放映：'+heading);
+ target.append(button);
+}
+overview('first','1217');
 const stops=[
 ['00 – 18','機器學習｜球會落在哪裡？','arkanoid-ml',
 '機器學習（ML）從例子找規律。先用滑鼠移動球拍，按空白鍵發球，試接三球。手動模式記錄你把球拍放在哪裡，AI 自學則用真正的落點修正預測。','切到「AI 學習」，按「開始學習」，調到 16 倍速。比較前後兩段各 20 球的誤差中位數。AI 能快速反覆練習，這次有變準嗎？加速和學得準要分開看。',
@@ -18,22 +44,78 @@ const stops=[
 [[1,'檢索、組合與生成'],[4,'跟著一題走完 RAG']],[['simulation','操作 RAG 示範']]]];
 for(const [time,title,dir,intro,task,slides,links] of stops){
  const s=document.createElement('article');s.className='station';
- const pics=slides.map(([n,t])=>picture(dir+'/slide-images/self-study-v2/'+String(n).padStart(2,'0')+'-zh.png',t));
+ const pics=slides.map(([n,t])=>picture('slides/1217/'+dir+'-'+n+'.webp',t));
  s.innerHTML='<div><small>'+time+' 分鐘</small><h3>'+title+'</h3><p>'+intro+'</p><p><b>換你試試　</b>'+task+'</p><div class="actions">'+links.map(([hash,t])=>'<a class="btn" target="_blank" href="lessons/'+dir+'/index.html#'+hash+'">'+t+' ↗</a>').join('')+'<a class="line" target="_blank" href="lessons/'+dir+'/index.html#handout">完整講義 ↗</a></div></div><div><div class="preview"></div><div class="thumbs"></div></div>';
  const select=i=>{s.querySelector('.preview').innerHTML=pics[i];s.querySelectorAll('.thumbs button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})};
  slides.forEach(([,t],i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=t;b.onclick=()=>select(i);s.querySelector('.thumbs').append(b)});
  select(0);$('stations').append(s);
 }
+teachingSlide('first',$('skill-slide'),'編寫 AI 技能：留下檢查方法',[
+ ['讀檔','列出來源、日期、欄位和單位。'],
+ ['抽查','選一筆原始紀錄，說明畫面應該顯示什麼。'],
+ ['試缺值','原始欄位留空時，顯示缺值，不要填成零。']
+],'請加入自己的規則，存成「資料檢查.md」。');
 // Reuse the reading text in projection mode, in the same order.
 for (const guide of document.querySelectorAll('#project-guide .guide')) {
  const button=document.createElement('button');
- button.dataset.slide=deck.push({guide:guide.cloneNode(true)})-1;
+ button.dataset.session='first';
+ button.dataset.slide=register('first',{guide:guide.cloneNode(true),title:guide.querySelector('h4').textContent});
  button.textContent='放映這一張　⛶';
  button.setAttribute('aria-label','放映：'+guide.querySelector('h4').textContent);
  guide.append(button);
 }
+$('lab-map').innerHTML=picture('slides/1217/lab.webp','三輪對話：找資料、做第一版、試用再改版');
+$('lab-gallery').innerHTML=[
+ ['compare','06:00｜哪個數字是實測？'],
+ ['low','08:29｜為什麼實測欄是空的？'],
+ ['gap','缺值｜沒有量到，曲線怎麼畫？'],
+ ['odd','異常｜保留原值，提醒使用者'],
+ ['theme2','改版驗收｜換了主題，讀值變了嗎？']
+].map(([file,title])=>picture('slides/1217/'+file+'.webp',title)).join('');
+teachingSlide('first',$('prepare').querySelector('h2'),'帶一句你聽過的 AI 說法來查證',[
+ ['說法','只要 AI 回答附上連結，內容就一定正確嗎？'],
+ ['資料','找出發布單位與原文。也可以用講義的資料包。'],
+ ['再問','這份文件沒有告訴你什麼？']
+],'12/24 用查證過的資料替「AI 熟不熟」出題。');
+overview('second','1224');
+const steps=document.querySelectorAll('#week2 > h3');
+teachingSlide('second',steps[0],'AI 說得很肯定，就查過資料了嗎？',[
+ ['先判斷','選是、否或還不確定。'],
+ ['說理由','找出這句話最需要查證的詞。'],
+ ['換個說法','把「一定」換成「可能」，答案會改變嗎？']
+],'先寫自己的判斷，再開 AI 對話。');
+teachingSlide('second',steps[1],'文件放在哪裡？誰訂的？',[
+ ['看標題','D20 是南臺科大轉知的資安宣導。'],
+ ['看原文','行政院訂定指引，對象是所屬機關。'],
+ ['問範圍','能據此判斷某門課允許 AI 代寫嗎？']
+],'把網站、制定者和適用對象分開記錄。');
+teachingSlide('second',steps[2],'讓查詢網頁找回證據',[
+ ['索引','只讀 sources 的 20 張資料卡。'],
+ ['查找','輸入「引文」，看看哪張卡談到虛構引用。'],
+ ['檢查','對照文件代號、段落與原始連結。']
+],'claims.csv 裡有故意寫錯的句子，不能當證據。');
+teachingSlide('second',steps[3],'RAG｜把問題和證據交給 AI',[
+ ['檢索','找出能判斷這句話的段落。'],
+ ['生成','請 AI 說明是、否或資料不足，附上依據。'],
+ ['追問','哪一句支持判斷？換個情境還成立嗎？']
+],'人要打開原文，確認模型沒有擴大解釋。');
+teachingSlide('second',steps[4],'從一張資料卡出兩題',[
+ ['正確題','保留適用條件，用自己的話重述。'],
+ ['錯誤題','只改一個關鍵條件，讓同學指出錯在哪裡。'],
+ ['退回題','文件沒提到，不能就此判成錯誤。']
+],'兩人交換審題，確認能用原文判斷。');
+teachingSlide('second',$('review-slide'),'AI 熟不熟？把題庫交給主持人',[
+ ['100 題','20 張卡，每張 5 題。新題從 101 開始。'],
+ ['開題','主持人抽題，只傳題號和說法給玩家。'],
+ ['結算','公布是非、解析、文件代號和原文網址。']
+],'資料不足的問題留在審題表，不進入二選一遊戲。');
+teachingSlide('second',steps[5],'讓同學追問「答案從哪來？」',[
+ ['一題可判斷','示範查詢、生成、核對原文。'],
+ ['一題資料不足','說出缺哪一份文件，為什麼不能猜。'],
+ ['展示成果','查詢網頁、審題紀錄與遊戲 CSV。']
+],'兩組各展示 5 分鐘，最後 5 分鐘整理成果。');
 function pair(id,dir,list){
- $(id).innerHTML=list.map(([file,title])=>picture(dir+'/figures/'+dir+'/'+file,title)).join('');
+ $(id).innerHTML=list.map(([file,title])=>picture('lessons/'+dir+'/figures/'+dir+'/'+file,title,'extra')).join('');
 }
 pair('tidePics','08-anping-tides',[['drag.svg','時間移動，哪些數字要跟著變？'],['gap.svg','沒查到時，畫面怎麼說？']]);
 pair('protoPics','01-whack-a-mole',[['presentation-prototype.webp','表達呈現型原型｜看得到什麼？'],['interaction-prototype.webp','互動模擬型原型｜點下去之後呢？']]);
@@ -42,21 +124,29 @@ $('extras').className='readings';
 for(const [id,t,desc,file] of [['01-dashboard','照護待辦追蹤看板','先載入「待辦.csv」，未完成 2 件，未指派 1 件。換成「改派測試.csv」，未完成仍是 2 件，未指派應變成 0 件。','dashboard'],['02-handover','跨班交接與回覆追蹤','讀「白班.csv」，再翻後續卡 B。把 E001 約定改到 18:00，保留原約定 17:00。確認同一位住民的 E007 沒被改到。','handover']]){
  $('extras').insertAdjacentHTML('beforeend','<article><h3>'+t+'</h3><p>'+desc+'</p><div class="actions"><a target="_blank" href="lessons/智慧照護實作-'+id+'/index.html">原型教案 ↗</a><a target="_blank" href="lessons/課堂帶做-'+id+'/index.html">逐步帶做 ↗</a><a download href="lessons/課堂帶做-'+id+'/'+file+'-data.zip">練習資料 ↓</a></div></article>');
 }
-let pos=0;
+let pos=0,session='first';
 const screenBox=$('screen');
-function show(i){
+function show(i,key=session){
+ session=key;
+ const deck=decks[key].slides;
+ screenBox.setAttribute('aria-label',decks[key].label+' 簡報');
  pos=Math.min(deck.length-1,Math.max(i,0));
  const {guide,src,title}=deck[pos];
  $('large').hidden=Boolean(guide);
  $('guide-slide').hidden=!guide;
  if(guide) $('guide-slide').replaceChildren(guide);
  else { $('large').src=src; $('large').alt=title; }
- $('counter').textContent=(pos+1)+' / '+deck.length;
+ $('counter').textContent=decks[key].label+'　'+(pos+1)+' / '+deck.length;
  $('prev').disabled=!pos;$('next').disabled=pos===deck.length-1;
  if(!screenBox.open){screenBox.showModal();document.documentElement.requestFullscreen?.().catch(()=>{})}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-slide]');if(b)show(+b.dataset.slide)});
-$('project').onclick=()=>show(0);$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1);$('close').onclick=()=>screenBox.close();
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-slide],[data-play]');
+ if(!b)return;
+ if(b.dataset.play)show(Number(b.dataset.start||0),b.dataset.play);
+ else show(Number(b.dataset.slide),b.dataset.session);
+});
+$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1);$('close').onclick=()=>screenBox.close();
 screenBox.onclose=()=>{if(document.fullscreenElement)document.exitFullscreen()};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&screenBox.open)screenBox.close()});
 screenBox.onkeydown=e=>{if(e.key==='ArrowLeft')show(pos-1);if(e.key==='ArrowRight')show(pos+1)};
@@ -93,41 +183,25 @@ function start(){score=0;bag=[...questions];ask()}
 function ask(){
  const q=bag.splice(Math.floor(Math.random()*bag.length),1)[0];locked=false;
  let end=Date.now()+15000;
- $('question').textContent=q.題目;$('feedback').textContent='';$('answers').replaceChildren();
+ $('question').textContent='#'+q.題號+'　'+q.題目;$('feedback').textContent='';$('answers').replaceChildren();
  function status(t){$('status').textContent='第 '+(questions.length-bag.length)+' / '+questions.length+' 題　累計 '+score+' 分　'+t}
  function judge(a){
   if(locked)return;locked=true;clearInterval(timer);if(Date.now()>=end)a='';
   const ok=a===q.答案;score+=ok?1:-1;status(ok?'答對 +1':a?'答錯 −1':'逾時 −1');
-  $('feedback').textContent='答案是「'+q.答案+'」。'+q.解析;$('answers').replaceChildren();action(bag.length?'下一題':'再玩一次',bag.length?ask:start)
+  $('feedback').textContent='答案是「'+q.答案+'」。'+q.解析;const link=document.createElement('a');link.href=q.網址;link.textContent=q.文件+' · '+q.來源+' · '+q.位置+' ↗';link.target='_blank';link.rel='noopener';$('feedback').append(document.createElement('br'),link);$('answers').replaceChildren();action(bag.length?'下一題':'再玩一次',bag.length?ask:start)
  }
  for(const a of ['是','否'])action(a,()=>judge(a));
  const tick=()=>{const left=Math.ceil((end-Date.now())/1000);if(left<=0)judge('');else status('剩 '+left+' 秒')};
  timer=setInterval(tick,250);tick();
 }
 action('開始試玩',start);
-const links=[...document.querySelectorAll('nav a')];
-function highlight(){const current=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<150).pop();links.forEach(a=>a.classList.toggle('active',a===current))}
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+function highlight(){const current=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<document.querySelector('.site-head').offsetHeight+30).pop();links.forEach(a=>a.classList.toggle('active',a===current))}
 addEventListener('scroll',highlight);highlight();
 
-// The handout and projector share one preference, including across lesson tabs.
-const switches = document.querySelectorAll('button.theme');
-function applyTheme(mode) {
-  document.documentElement.dataset.theme = mode;
-  const dark = mode === 'dark';
-  for (const button of switches) {
-    button.textContent = dark ? '☀ 淺色' : '☾ 深色';
-    button.setAttribute('aria-label', dark ? '切換為淺色' : '切換為深色');
-  }
+
+const requestedDeck=new URLSearchParams(location.search).get('play');
+if(requestedDeck==='first'||requestedDeck==='second'){
+  history.replaceState(null,'',location.pathname+location.hash);
+  show(0,requestedDeck);
 }
-for (const button of switches) {
-  button.onclick = () => {
-    const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(mode);
-    try { localStorage.setItem(themeKey, mode); } catch {}
-  };
-}
-applyTheme(document.documentElement.dataset.theme);
-systemTheme.addEventListener('change', () => applyTheme(readTheme()));
-addEventListener('storage', event => {
-  if (event.key === themeKey || event.key === null) applyTheme(readTheme());
-});

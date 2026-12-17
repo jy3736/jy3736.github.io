@@ -592,7 +592,7 @@ function renderReferences() {
   }, 'CC BY-NC-SA 4.0');
   $('copyright').replaceChildren(
     chinese
-      ? '© 2026 楊榮林（南臺科技大學電子工程系）。本網站內容採用 '
+      ? '© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 '
       : '© 2026 楊榮林 (Department of Electronic Engineering, Southern Taiwan University of Science and Technology). This site is licensed under ',
     license,
     chinese
