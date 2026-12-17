@@ -77,6 +77,12 @@ teachingSlide('first',$('prepare').querySelector('h2'),'帶一句你聽過的 AI
  ['資料','找出發布單位與原文。也可以用講義的資料包。'],
  ['再問','這份文件沒有告訴你什麼？']
 ],'12/24 用查證過的資料替「AI 熟不熟」出題。');
+function dayTwoFigures(target,items){
+ const row=document.createElement('div');
+ row.className='frames day-two-figures';
+ row.innerHTML=items.map(([id,title])=>picture('slides/1224/ai-'+id+'.webp',title,'second')).join('');
+ target.before(row);
+}
 overview('second','1224');
 const steps=document.querySelectorAll('#week2 > h3');
 teachingSlide('second',steps[0],'AI 說得很肯定，就查過資料了嗎？',[
@@ -84,26 +90,32 @@ teachingSlide('second',steps[0],'AI 說得很肯定，就查過資料了嗎？',
  ['說理由','找出這句話最需要查證的詞。'],
  ['換個說法','把「一定」換成「可能」，答案會改變嗎？']
 ],'先寫自己的判斷，再開 AI 對話。');
+dayTwoFigures(steps[1],[["03", "AI 的知識從哪裡來？"]]);
 teachingSlide('second',steps[1],'文件放在哪裡？誰訂的？',[
  ['看標題','D20 是南臺科大轉知的資安宣導。'],
  ['看原文','行政院訂定指引，對象是所屬機關。'],
  ['問範圍','能據此判斷某門課允許 AI 代寫嗎？']
 ],'把網站、制定者和適用對象分開記錄。');
+dayTwoFigures(steps[2],[["05", "南臺網站上的文件，就是南臺訂的嗎？"]]);
 teachingSlide('second',steps[2],'讓查詢網頁找回證據',[
  ['索引','只讀 sources 的 20 張資料卡。'],
  ['查找','輸入「引文」，看看哪張卡談到虛構引用。'],
  ['檢查','對照文件代號、段落與原始連結。']
 ],'claims.csv 裡有故意寫錯的句子，不能當證據。');
+dayTwoFigures($('rag-tool'),[["06", "從一堆文件到可以搜尋的知識庫"], ["09", "我們要做的問答工具長什麼樣子？"]]);
 teachingSlide('second',steps[3],'RAG｜把問題和證據交給 AI',[
  ['檢索','找出能判斷這句話的段落。'],
  ['生成','請 AI 說明是、否或資料不足，附上依據。'],
  ['追問','哪一句支持判斷？換個情境還成立嗎？']
 ],'人要打開原文，確認模型沒有擴大解釋。');
+dayTwoFigures($('claim-solution'),[["10", "直接問 AI，和帶著資料問 AI，有什麼不同？"], ["11", "RAG 到底是怎麼運作的？"]]);
+dayTwoFigures(steps[4],[["13", "是、否，還是資料不足？"]]);
 teachingSlide('second',steps[4],'從一張資料卡出兩題',[
  ['正確題','保留適用條件，用自己的話重述。'],
  ['錯誤題','只改一個關鍵條件，讓同學指出錯在哪裡。'],
  ['退回題','文件沒提到，不能就此判成錯誤。']
 ],'兩人交換審題，確認能用原文判斷。');
+dayTwoFigures($('review-slide'),[["14", "如何從一段文件產生兩道是非題？"], ["16", "從 20 張資料卡到 100 道是非題"]]);
 teachingSlide('second',$('review-slide'),'AI 熟不熟？把題庫交給主持人',[
  ['100 題','20 張卡，每張 5 題。新題從 101 開始。'],
  ['開題','主持人抽題，只傳題號和說法給玩家。'],
@@ -114,6 +126,7 @@ teachingSlide('second',steps[5],'讓同學追問「答案從哪來？」',[
  ['一題資料不足','說出缺哪一份文件，為什麼不能猜。'],
  ['展示成果','查詢網頁、審題紀錄與遊戲 CSV。']
 ],'兩組各展示 5 分鐘，最後 5 分鐘整理成果。');
+dayTwoFigures($('survey'),[["17", "從 RAG 知識庫到「AI 熟不熟」網路 PK"]]);
 function pair(id,dir,list){
  $(id).innerHTML=list.map(([file,title])=>picture('lessons/'+dir+'/figures/'+dir+'/'+file,title,'extra')).join('');
 }
