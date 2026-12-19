@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13-arduino-i2c-20Q4p1 · 應用實務專題（一）</title>
+<style>
+  :root { color-scheme: light; --page-bg: #f4f7fb; --surface: #fff; --text: #172033; --muted: #4a5568; --border: #d0d7de; --accent: #0550ae; --code-bg: #f6f8fa; --code-text: #24292f; --code-border: #d0d7de; --inline-bg: #eef4ff; --inline-border: #b6d5ff; }
+  html[data-theme="dark"] { color-scheme: dark; --page-bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #9aa4b2; --border: #334155; --accent: #82aaff; --code-bg: #0d2538; --code-text: #d6deeb; --code-border: #334155; --inline-bg: #172a45; --inline-border: #36557a; }
+  body { background: var(--page-bg); color: var(--text); margin: 0; padding: 2rem 1rem 4rem; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.75; }
+  .assessment { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; border-bottom: 2px solid var(--accent); padding-bottom: .5rem; }
+  .lead { color: var(--muted); }
+  .question { background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .question h2 { font-size: 1.05rem; line-height: 1.7; margin: 0 0 .5rem; }
+  .options { margin: .5rem 0; padding-left: 1.6rem; }
+  .option { margin: .3rem 0; }
+  .answer-key { display: block; margin: .75rem 0 0; padding-top: .5rem; border-top: 1px dashed var(--border); color: var(--accent); font-weight: 600; }
+  .theme-toggle { position: fixed; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: #0550ae; cursor: pointer; font-size: 1.2rem; }
+  html[data-theme="dark"] .theme-toggle { color: #82aaff; }
+  .code-block { background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; border-radius: .4rem; padding: .75rem 1rem; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92rem; line-height: 1.55; }
+  .syntax-keyword { color: #8250df; }
+  .syntax-type { color: #0550ae; }
+  .syntax-function { color: #0550ae; }
+  .syntax-string { color: #0a6a32; }
+  .syntax-number { color: #953800; }
+  .syntax-comment { color: #57606a; }
+  .syntax-operator { color: #cf222e; }
+  .syntax-variable { color: #1f2328; }
+  .inline-code { color: #24292f; background: #eef4ff; border: 1px solid #b6d5ff; border-radius: .2em; padding: .05em .22em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  html[data-theme="dark"] .code-block { background: var(--code-bg); color: var(--code-text); border-color: var(--code-border); }
+  html[data-theme="dark"] .inline-code { color: var(--code-text); background: var(--inline-bg); border-color: var(--inline-border); }
+  html[data-theme="dark"] .syntax-keyword, html[data-theme="dark"] .syntax-operator { color: #c792ea; }
+  html[data-theme="dark"] .syntax-type, html[data-theme="dark"] .syntax-function { color: #82aaff; }
+  html[data-theme="dark"] .syntax-string { color: #addb67; }
+  html[data-theme="dark"] .syntax-number { color: #f78c6c; }
+  html[data-theme="dark"] .syntax-comment { color: #a6accd; }
+  html[data-theme="dark"] .syntax-variable { color: #e6edf3; }
+</style>
+
+<style>
+  :root { --docs-accent: var(--accent, #0550ae); --ok: #1a7f37; --ok-bg: #dafbe1; --bad: #cf222e; --bad-bg: #ffebe9; }
+  html[data-theme="dark"] { --docs-accent: var(--accent, #82aaff); --ok: #3fb950; --ok-bg: #12261a; --bad: #f85149; --bad-bg: #2d1416; }
+  .back-link { display: inline-block; margin-bottom: .5rem; color: var(--docs-accent); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .subtitle { font-weight: 700; color: var(--muted); margin: 0 0 .25rem; }
+  .how-to { color: var(--muted); margin: .25rem 0 .75rem; }
+  .notice-callout { display: flex; align-items: center; gap: .9rem; margin: .5rem 0 .9rem; padding: .7rem 1rem .7rem .7rem; background: color-mix(in srgb, var(--docs-accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--docs-accent) 35%, var(--border)); border-left: 4px solid var(--docs-accent); border-radius: .6rem; }
+  .notice-callout img { flex: none; width: 5.5rem; height: auto; }
+  .notice-callout p { margin: 0; font-weight: 600; line-height: 1.6; color: var(--text); }
+  @media (max-width: 30rem) { .notice-callout img { width: 4rem; } }
+  h1 .course-name { display: table; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: .4rem; font-size: .95rem; background: color-mix(in srgb, var(--docs-accent) 14%, transparent); color: var(--docs-accent); }
+  .copyright-footer { max-width: 52rem; margin: 2.5rem auto 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+  .copyright-footer a { color: var(--docs-accent); }
+  .scoreboard { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .5rem 0 1rem; padding: .6rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; font-size: .92rem; }
+  .scoreboard strong { color: var(--docs-accent); }
+  .question .option { cursor: pointer; border-radius: .4rem; padding: .1rem .4rem; }
+  .question .option:hover { background: color-mix(in srgb, var(--docs-accent) 8%, transparent); }
+  .question .option input { margin: 0 .5rem 0 0; accent-color: var(--docs-accent); cursor: pointer; }
+  .question .option.chosen { background: color-mix(in srgb, var(--docs-accent) 12%, transparent); }
+  .question.done .option { cursor: default; }
+  .question.done .option.is-answer { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+  .question.correct { border-color: var(--ok); }
+  .question.revealed { border-color: var(--bad); }
+  .quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .quiz-btn { font: inherit; font-size: .9rem; padding: .25rem .9rem; border: 1px solid var(--docs-accent); border-radius: 999px; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .quiz-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .feedback { font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.bad { color: var(--bad); }
+  .download-hint { font-size: .85rem; color: var(--muted); }
+  .mode-switch { display: inline-flex; border: 1px solid var(--docs-accent); border-radius: 999px; overflow: hidden; }
+  .mode-btn { font: inherit; font-size: .88rem; padding: .2rem .8rem; border: 0; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .mode-btn[aria-pressed="true"] { background: var(--docs-accent); color: var(--surface); font-weight: 700; }
+  .check-all-btn, .batch-summary { display: none; }
+  .check-all .check-all-btn { display: inline-block; font-weight: 700; }
+  .check-all .batch-summary { display: inline; font-weight: 600; color: var(--docs-accent); }
+  .check-all .quiz-btn.check { display: none; }
+  .check-all-footer { text-align: center; margin: 1.5rem 0 0; }
+  .question { position: relative; }
+  .question h2 { padding-right: 2.6rem; }
+  .copy-q { position: absolute; top: .75rem; right: .75rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); color: var(--muted); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1; }
+  .copy-q:hover, .copy-q:focus-visible { color: var(--docs-accent); border-color: var(--docs-accent); }
+  .copy-q svg { width: 1.05rem; height: 1.05rem; }
+  .copy-q .copied { display: none; }
+  .copy-q[hidden] { display: none; }
+  .copy-q.done { color: var(--ok); border-color: var(--ok); }
+  .assessment { max-width: none; width: 70%; }
+  .assessment :not(pre) > code { overflow-wrap: anywhere; }  /* long names like chat.agentHost.codexAgent.enabled must not widen a phone screen */
+  @media (max-width: 60rem) { .assessment { width: auto; } }
+  .copy-q.done .copied { display: block; position: absolute; top: calc(100% + .25rem); right: 0; padding: .15rem .45rem; border: 1px solid var(--ok); border-radius: .35rem; background: var(--surface); white-space: nowrap; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="切換為深色主題"
+  title="切換為深色主題" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+<main class="assessment" data-assessment-title="13-arduino-i2c-20Q4p1">
+  <a class="back-link" href="index.html">← 回評量列表</a>
+  <h1><span class="course-name">應用實務專題（一）</span>13-arduino-i2c-20Q4p1</h1>
+  <p class="subtitle">課前前測：認識 I2C，一條匯流排串起多塊板子</p>
+  <p class="how-to">每題請選出一個答案。可選「逐題檢查」，每題選好就按「檢查答案」；或選「全部一次檢查」，全部作答後按「全部檢查」一次批改。答錯可以再試，試過 2 個不同的錯誤答案後才能看答案。</p>
+  <aside class="notice-callout"><img src="assets/yang28.png" alt="" width="240" height="203"><p>答對 60% 以上的題目（看答案的不算）後，可以下載含答案的 HTML 檔。作答紀錄不會保存，重新整理或離開頁面後會從頭開始。</p></aside>
+  <div class="scoreboard"><span class="mode-switch" role="group" aria-label="檢查方式"><button type="button" class="mode-btn" data-mode="one" aria-pressed="true">逐題檢查</button><button type="button" class="mode-btn" data-mode="all" aria-pressed="false">全部一次檢查</button></span><span class="progress"></span><button type="button" class="quiz-btn check-all-btn">全部檢查</button><span class="batch-summary" aria-live="polite"></span><button type="button" class="quiz-btn reset">重新作答</button><button type="button" class="quiz-btn download" disabled>下載含答案</button><span class="download-hint"></span></div>
+  <section class="questions" aria-label="選擇題">
+    <article class="question" data-question-id="q01">
+      <div class="problem-statement stem">
+        <h2>01 匯流排上有三個正常運作的裝置，位址分別是 0x17、0x2A、0x32（十六進位的 A 代表 10）。函式 <code class="inline-code language-cpp"><span class="syntax-function">answered</span>()</code> 會對指定的位址點名，有回應時回傳 1，沒有回應時回傳 0。下面的程式會找到哪些裝置？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">for</span> (<span class="syntax-type">int</span> <span class="syntax-variable">who</span> <span class="syntax-operator">=</span> <span class="syntax-number">8</span>; <span class="syntax-variable">who</span> <span class="syntax-operator">&lt;=</span> <span class="syntax-number">119</span>; <span class="syntax-variable">who</span> <span class="syntax-operator">=</span> <span class="syntax-variable">who</span> <span class="syntax-operator">+</span> <span class="syntax-number">3</span>) {
+  <span class="syntax-keyword">if</span> (<span class="syntax-function">answered</span>(<span class="syntax-variable">who</span>) <span class="syntax-operator">==</span> <span class="syntax-number">1</span>) {
+    <span class="syntax-variable">Serial</span>.<span class="syntax-function">println</span>(<span class="syntax-variable">who</span>, <span class="syntax-number">HEX</span>);
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">只有 0x17 與 0x32</li>
+        <li class="option" data-option="B">只有 0x17 與 0x2A</li>
+        <li class="option" data-option="C">只有 0x2A 與 0x32</li>
+        <li class="option" data-option="D">三個裝置都找得到</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q02">
+      <div class="problem-statement stem">
+        <h2>02 控制端的全域變數 v 宣告為 <code class="inline-code language-cpp"><span class="syntax-type">byte</span> <span class="syntax-variable">v</span> <span class="syntax-operator">=</span> <span class="syntax-number">40</span>;</code>，每次成功送出 v 之後，都執行下面這一行。第四次送出的數值是多少？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-variable">v</span> <span class="syntax-operator">=</span> <span class="syntax-variable">v</span> <span class="syntax-operator">*</span> <span class="syntax-number">3</span>;</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">104</li>
+        <li class="option" data-option="B">56</li>
+        <li class="option" data-option="C">1080</li>
+        <li class="option" data-option="D">255</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q03">
+      <div class="problem-statement stem">
+        <h2>03 控制端的 mark 一開始是 5，每一輪 <code class="inline-code language-cpp"><span class="syntax-function">loop</span>()</code> 都送出 mark，把結果代碼存進 reply，再執行下面的程式。前五輪的 reply 依序是 0、2、0、2、0，周邊端只收到成功送達的資料。周邊端依序收到哪些數值？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">if</span> (<span class="syntax-variable">reply</span> <span class="syntax-operator">==</span> <span class="syntax-number">0</span>) {
+  <span class="syntax-variable">mark</span> <span class="syntax-operator">=</span> <span class="syntax-variable">mark</span> <span class="syntax-operator">+</span> <span class="syntax-number">10</span>;
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">5、15、35</li>
+        <li class="option" data-option="B">5、25、45</li>
+        <li class="option" data-option="C">5、15、15、25、25</li>
+        <li class="option" data-option="D">5、15、25</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q04">
+      <div class="problem-statement stem">
+        <h2>04 周邊端收到資料時會自動執行下面的函式。控制端第一次傳輸依序送出 10、20、30、40，第二次傳輸依序送出 5、6。周邊端依序印出哪些數值？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">void</span> <span class="syntax-function">addPairs</span>(<span class="syntax-type">int</span> <span class="syntax-variable">size</span>) {
+  <span class="syntax-keyword">for</span> (<span class="syntax-type">int</span> <span class="syntax-variable">p</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>; <span class="syntax-variable">p</span> <span class="syntax-operator">&lt;</span> <span class="syntax-variable">size</span>; <span class="syntax-variable">p</span> <span class="syntax-operator">=</span> <span class="syntax-variable">p</span> <span class="syntax-operator">+</span> <span class="syntax-number">2</span>) {
+    <span class="syntax-type">int</span> <span class="syntax-variable">first</span> <span class="syntax-operator">=</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>();
+    <span class="syntax-type">int</span> <span class="syntax-variable">second</span> <span class="syntax-operator">=</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>();
+    <span class="syntax-variable">Serial</span>.<span class="syntax-function">println</span>(<span class="syntax-variable">first</span> <span class="syntax-operator">+</span> <span class="syntax-variable">second</span>);
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">70、11</li>
+        <li class="option" data-option="B">30、50、70、11</li>
+        <li class="option" data-option="C">100、11</li>
+        <li class="option" data-option="D">30、70、11</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q05">
+      <div class="problem-statement stem">
+        <h2>05 周邊端的全域變數 glow 是 int，初值是 0，收到資料時會自動執行下面的函式。控制端分三次傳輸，內容依序是「U、U、D」、「U、Z、U」、「U、D」。三次呼叫 <code class="inline-code language-cpp"><span class="syntax-function">analogWrite</span>()</code> 時，glow 依序是多少？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">void</span> <span class="syntax-function">tune</span>(<span class="syntax-type">int</span> <span class="syntax-variable">amount</span>) {
+  <span class="syntax-keyword">for</span> (<span class="syntax-type">int</span> <span class="syntax-variable">j</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>; <span class="syntax-variable">j</span> <span class="syntax-operator">&lt;</span> <span class="syntax-variable">amount</span>; <span class="syntax-variable">j</span><span class="syntax-operator">+</span><span class="syntax-operator">+</span>) {
+    <span class="syntax-type">char</span> <span class="syntax-variable">key</span> <span class="syntax-operator">=</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>();
+    <span class="syntax-keyword">if</span> (<span class="syntax-variable">key</span> <span class="syntax-operator">==</span> <span class="syntax-string">'U'</span>) {
+      <span class="syntax-variable">glow</span> <span class="syntax-operator">=</span> <span class="syntax-variable">glow</span> <span class="syntax-operator">+</span> <span class="syntax-number">50</span>;
+    } <span class="syntax-keyword">else</span> <span class="syntax-keyword">if</span> (<span class="syntax-variable">key</span> <span class="syntax-operator">==</span> <span class="syntax-string">'D'</span>) {
+      <span class="syntax-variable">glow</span> <span class="syntax-operator">=</span> <span class="syntax-variable">glow</span> <span class="syntax-operator">-</span> <span class="syntax-number">30</span>;
+    } <span class="syntax-keyword">else</span> <span class="syntax-keyword">if</span> (<span class="syntax-variable">key</span> <span class="syntax-operator">==</span> <span class="syntax-string">'Z'</span>) {
+      <span class="syntax-variable">glow</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>;
+    }
+  }
+  <span class="syntax-function">analogWrite</span>(<span class="syntax-number">6</span>, <span class="syntax-variable">glow</span>);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">70、170、190</li>
+        <li class="option" data-option="B">70、50、70</li>
+        <li class="option" data-option="C">100、50、100</li>
+        <li class="option" data-option="D">70、50、20</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q06">
+      <div class="problem-statement stem">
+        <h2>06 周邊端在第 0、4、8、12 秒讀取旋鈕並存進變數，被控制端詢問時只回傳變數裡的數值。控制端在第 1、3、5、7、9、11 秒詢問，過程中通訊都正常。旋鈕在第 4.5 秒轉到新位置，之後不再移動。控制端第一次收到新位置的數值是在第幾秒？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">第 7 秒</li>
+        <li class="option" data-option="B">第 5 秒</li>
+        <li class="option" data-option="C">第 9 秒</li>
+        <li class="option" data-option="D">第 8 秒</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q07">
+      <div class="problem-statement stem">
+        <h2>07 周邊端把 0 到 1023 的旋鈕讀值除以 4，取整數後回傳。控制端只有在收到的數值大於 128 時才點亮 LED。能點亮 LED 的最小旋鈕讀值是多少？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">513</li>
+        <li class="option" data-option="B">129</li>
+        <li class="option" data-option="C">516</li>
+        <li class="option" data-option="D">512</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q08">
+      <div class="problem-statement stem">
+        <h2>08 讀值的高位元組是除以 256 的商，低位元組是除以 256 的餘數。周邊端先送高位元組、再送低位元組，控制端卻把第一個當成低位元組、第二個當成高位元組，還原後印出 770。真正的讀值是多少？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">515</li>
+        <li class="option" data-option="B">770</li>
+        <li class="option" data-option="C">773</li>
+        <li class="option" data-option="D">5</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q09">
+      <div class="problem-statement stem">
+        <h2>09 周邊端每次被詢問時，只回傳旋鈕讀值的低位元組，也就是讀值除以 256 的餘數。旋鈕從 0 慢慢轉到 1023，而且控制端收到了每一個讀值的低位元組。控制端看到的數值會怎麼變化？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">從 0 一路增加到 1023</li>
+        <li class="option" data-option="B">從 0 增加到 255，只有一輪，之後固定在 255</li>
+        <li class="option" data-option="C">每轉過 256 個讀值，數值才增加 1</li>
+        <li class="option" data-option="D">從 0 增加到 255，總共重複四輪</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q10">
+      <div class="problem-statement stem">
+        <h2>10 位址 31 的周邊端每次回傳 40，位址 33 的周邊端每次回傳 25，兩者通訊都正常；位址 32 沒有任何裝置。下面的程式執行後，total 是多少？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-type">int</span> <span class="syntax-variable">total</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>;
+<span class="syntax-keyword">for</span> (<span class="syntax-type">int</span> <span class="syntax-variable">node</span> <span class="syntax-operator">=</span> <span class="syntax-number">31</span>; <span class="syntax-variable">node</span> <span class="syntax-operator">&lt;=</span> <span class="syntax-number">33</span>; <span class="syntax-variable">node</span><span class="syntax-operator">+</span><span class="syntax-operator">+</span>) {
+  <span class="syntax-type">byte</span> <span class="syntax-variable">size</span> <span class="syntax-operator">=</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">requestFrom</span>(<span class="syntax-variable">node</span>, <span class="syntax-number">1</span>);
+  <span class="syntax-keyword">if</span> (<span class="syntax-variable">size</span> <span class="syntax-operator">==</span> <span class="syntax-number">1</span>) {
+    <span class="syntax-variable">total</span> <span class="syntax-operator">=</span> <span class="syntax-variable">total</span> <span class="syntax-operator">+</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>();
+  } <span class="syntax-keyword">else</span> {
+    <span class="syntax-variable">total</span> <span class="syntax-operator">=</span> <span class="syntax-variable">total</span> <span class="syntax-operator">+</span> <span class="syntax-number">100</span>;
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">100</li>
+        <li class="option" data-option="B">140</li>
+        <li class="option" data-option="C">65</li>
+        <li class="option" data-option="D">165</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q11">
+      <div class="problem-statement stem">
+        <h2>11 控制端每次向周邊端要資料後，把收到的個數存進 num，再執行下面的程式；miss 的初值是 0。前六次的 num 依序是 1、0、0、1、0、0，其中第一次收到的內容是 120，第四次是 80。第六次執行完後，第 3 號腳位最後設定的亮度值是多少？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">if</span> (<span class="syntax-variable">num</span> <span class="syntax-operator">==</span> <span class="syntax-number">1</span>) {
+  <span class="syntax-variable">miss</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>;
+  <span class="syntax-function">analogWrite</span>(<span class="syntax-number">3</span>, <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>());
+} <span class="syntax-keyword">else</span> {
+  <span class="syntax-variable">miss</span> <span class="syntax-operator">=</span> <span class="syntax-variable">miss</span> <span class="syntax-operator">+</span> <span class="syntax-number">1</span>;
+  <span class="syntax-keyword">if</span> (<span class="syntax-variable">miss</span> <span class="syntax-operator">==</span> <span class="syntax-number">3</span>) {
+    <span class="syntax-function">analogWrite</span>(<span class="syntax-number">3</span>, <span class="syntax-number">0</span>);
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">80</li>
+        <li class="option" data-option="B">200</li>
+        <li class="option" data-option="C">120</li>
+        <li class="option" data-option="D">0</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q12">
+      <div class="problem-statement stem">
+        <h2>12 周邊端每次被要求資料時，都會從頭執行一次事件函式：先算出讀值 600 的高位元組 2 與低位元組 88，再依「高、低」的順序放進回覆。控制端執行下面的程式，所有通訊都正常，sum 是多少？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-variable">Wire</span>.<span class="syntax-function">requestFrom</span>(<span class="syntax-number">18</span>, <span class="syntax-number">1</span>);
+<span class="syntax-type">int</span> <span class="syntax-variable">big</span> <span class="syntax-operator">=</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>();
+<span class="syntax-variable">Wire</span>.<span class="syntax-function">requestFrom</span>(<span class="syntax-number">18</span>, <span class="syntax-number">1</span>);
+<span class="syntax-type">int</span> <span class="syntax-variable">small</span> <span class="syntax-operator">=</span> <span class="syntax-variable">Wire</span>.<span class="syntax-function">read</span>();
+<span class="syntax-type">int</span> <span class="syntax-variable">sum</span> <span class="syntax-operator">=</span> <span class="syntax-variable">big</span> <span class="syntax-operator">*</span> <span class="syntax-number">256</span> <span class="syntax-operator">+</span> <span class="syntax-variable">small</span>;</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">600</li>
+        <li class="option" data-option="B">22616</li>
+        <li class="option" data-option="C">514</li>
+        <li class="option" data-option="D">90</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q13">
+      <div class="problem-statement stem">
+        <h2>13 控制端的紅色按鈕每按一次，就送一個 T 給位址 8；綠色按鈕每按一次，就送一個 T 給位址 9。UNO B 的位址是 9，UNO C 的位址是 8，兩者收到 T 就切換自己的 LED，開機或重置後 LED 都從滅開始。依序按紅、綠、紅、紅，接著只重置 C，等 C 重新啟動完成後，再依序按綠、紅、紅、綠。所有傳輸都成功，最後兩顆 LED 是什麼狀態？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">B 亮、C 滅</li>
+        <li class="option" data-option="B">B 滅、C 滅</li>
+        <li class="option" data-option="C">B 亮、C 亮</li>
+        <li class="option" data-option="D">B 滅、C 亮</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q14">
+      <div class="problem-statement stem">
+        <h2>14 按鈕使用 <code class="inline-code language-cpp"><span class="syntax-number">INPUT_PULLUP</span></code>，before 的初值是 HIGH。<code class="inline-code language-cpp"><span class="syntax-function">sendT</span>()</code> 會透過 I2C 成功送出一個 T。程式如下，不考慮按鈕彈跳。把按鈕「按下再放開」完整操作三次，總共會送出幾個 T？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">void</span> <span class="syntax-function">loop</span>() {
+  <span class="syntax-type">int</span> <span class="syntax-variable">now</span> <span class="syntax-operator">=</span> <span class="syntax-function">digitalRead</span>(<span class="syntax-number">2</span>);
+  <span class="syntax-keyword">if</span> (<span class="syntax-variable">now</span> !<span class="syntax-operator">=</span> <span class="syntax-variable">before</span>) {
+    <span class="syntax-keyword">if</span> (<span class="syntax-variable">now</span> <span class="syntax-operator">==</span> <span class="syntax-number">LOW</span>) {
+      <span class="syntax-function">sendT</span>();
+      <span class="syntax-variable">before</span> <span class="syntax-operator">=</span> <span class="syntax-variable">now</span>;
+    }
+    <span class="syntax-function">delay</span>(<span class="syntax-number">50</span>);
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">1 個</li>
+        <li class="option" data-option="B">0 個</li>
+        <li class="option" data-option="C">3 個</li>
+        <li class="option" data-option="D">6 個</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q15">
+      <div class="problem-statement stem">
+        <h2>15 掃描程式印出的位址是 0x18，這也是匯流排上唯一的周邊端。某同學在控制端寫了 <code class="inline-code language-cpp"><span class="syntax-variable">Wire</span>.<span class="syntax-function">beginTransmission</span>(<span class="syntax-number">18</span>)</code>，送出後的結果代碼一直是 2。只修改括號裡的數字，應該改成多少？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">0x12</li>
+        <li class="option" data-option="B">0x24</li>
+        <li class="option" data-option="C">24</li>
+        <li class="option" data-option="D">12</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q16">
+      <div class="problem-statement stem">
+        <h2>16 UNO B 與 UNO C 的位址不同，各有一組連到控制端的訊號線與 GND 線。每次測試只接一塊板子，並重新執行掃描：用 B 的線接 B，找得到；用 C 的線接 C，找不到。接著交換測試：用 C 的線接 B，找得到；用 B 的線接 C，找不到。每次都有把線插好。最應該先檢查什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">B 與 C 的程式是否使用相同的位址</li>
+        <li class="option" data-option="B">C 的供電與程式</li>
+        <li class="option" data-option="C">C 那一組線的 SDA 是否斷線</li>
+        <li class="option" data-option="D">控制端的 SDA 與 SCL 是否接反</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q17">
+      <div class="problem-statement stem">
+        <h2>17 周邊端把讀值 406 除以 4，取整數後回傳。控制端把收到的數值存進 knob，再用下面的程式讓亮度變化的方向相反。dim 是多少？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-type">int</span> <span class="syntax-variable">dim</span> <span class="syntax-operator">=</span> <span class="syntax-function">map</span>(<span class="syntax-variable">knob</span>, <span class="syntax-number">0</span>, <span class="syntax-number">255</span>, <span class="syntax-number">255</span>, <span class="syntax-number">0</span>);</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">101</li>
+        <li class="option" data-option="B">154</li>
+        <li class="option" data-option="C">153</li>
+        <li class="option" data-option="D">156</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q18">
+      <div class="problem-statement stem">
+        <h2>18 每筆資料固定占 5 個位元組，而且同一筆資料不能拆到兩次傳輸。控制端使用 Wire 程式庫，要完整送出 19 筆資料，至少需要傳輸幾次？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">5 次</li>
+        <li class="option" data-option="B">3 次</li>
+        <li class="option" data-option="C">4 次</li>
+        <li class="option" data-option="D">19 次</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q19">
+      <div class="problem-statement stem">
+        <h2>19 某同學想用一個位元組同時表示燈號與亮度等級：控制端計算 <code class="inline-code language-cpp"><span class="syntax-variable">lamp</span> <span class="syntax-operator">*</span> <span class="syntax-number">100</span> <span class="syntax-operator">+</span> <span class="syntax-variable">grade</span></code> 後，直接用 Wire 送出一個位元組。周邊端把收到的數值除以 100，商當作燈號，餘數當作等級。控制端的 lamp 是 2、grade 是 70 時，周邊端會解讀成什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">第 2 號燈、等級 70</li>
+        <li class="option" data-option="B">第 0 號燈、等級 14</li>
+        <li class="option" data-option="C">第 1 號燈、等級 14</li>
+        <li class="option" data-option="D">第 2 號燈、等級 55</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q20">
+      <div class="problem-statement stem">
+        <h2>20 周邊端的 pressed 初值是 0，<code class="inline-code language-cpp"><span class="syntax-function">loop</span>()</code> 每偵測到按鈕剛按下，就把 pressed 設為 1。周邊端每次被詢問時，會執行下面的函式。控制端第一次詢問時還沒有人按過按鈕；第一次與第二次詢問之間，按鈕按了 3 下並已放開，之後不再按。第二次與第三次詢問依序會收到什麼？</h2>
+        <pre class="code-block"><code class="language-cpp"><span class="syntax-keyword">void</span> <span class="syntax-function">report</span>() {
+  <span class="syntax-variable">Wire</span>.<span class="syntax-function">write</span>(<span class="syntax-variable">pressed</span>);
+  <span class="syntax-variable">pressed</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>;
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">1、1</li>
+        <li class="option" data-option="B">0、1</li>
+        <li class="option" data-option="C">3、0</li>
+        <li class="option" data-option="D">1、0</li>
+      </ol>
+    </article>
+  </section>
+  <p class="check-all-footer"><button type="button" class="quiz-btn check-all-btn">全部檢查</button></p>
+</main>
+<footer class="copyright-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.querySelector(".theme-toggle");
+  const icon = button.querySelector("[aria-hidden='true']");
+  const setTheme = (theme) => {
+    const dark = theme === "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
+    button.title = button.getAttribute("aria-label");
+    button.setAttribute("aria-pressed", String(dark));
+    icon.textContent = dark ? "☀" : "☾";
+    try { localStorage.setItem("assessment-theme", root.dataset.theme); } catch (e) {}
+  };
+  let saved = "light";
+  try { saved = localStorage.getItem("assessment-theme") === "dark" ? "dark" : "light"; } catch (e) {}
+  setTheme(saved);
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
+<script>
+(() => {
+  const TAG = "13-arduino-i2c-20Q4p1", MULTI = false, REVEAL_AFTER = 2;
+  const CONTEXT = "應用實務專題（一） · 課前前測：認識 I2C，一條匯流排串起多塊板子", COPYRIGHT = "© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。", PASS_RATIO = 0.6;
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="copied">已複製</span>';
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  };
+  const KEY = atob("eMxAOrdFBsGCFew18URL2w==").split("").map((c) => c.charCodeAt(0));
+  const answers = JSON.parse(String.fromCharCode(...atob("I+4BGJtlJIOgOcwXtWZn+1qIYhaXZ0TjrjXOdtNoa/k77mwalQQk7aI3qBfdZGmfWuBgGPZnKuGgVs4Z0WYK+VTsYnuVaSbjwTfAFdMGafdY7gIYm2UkgqA5zBezZmf7WohiZw==").split("").map((c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length])));
+  // Progress lives only while the page is open; nothing is saved (the site is static and
+  // shared computers reset), so every visit starts fresh.
+  const state = {};
+  const qs = [...document.querySelectorAll(".question")];
+  const board = document.querySelector(".scoreboard");
+
+  const refresh = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const first = vals.filter((v) => v.result === "correct" && v.tries === 1).length;
+    const shown = vals.filter((v) => v.result === "revealed").length;
+    board.querySelector(".progress").innerHTML =
+      `完成 <strong>${correct + shown}</strong>／${qs.length} 題　答對 <strong>${correct}</strong>（一次就對 ${first}）　看答案 ${shown}`;
+    // The answer sheet unlocks once enough questions are answered correctly (看答案 does not count).
+    const need = Math.ceil(qs.length * PASS_RATIO);
+    const dl = board.querySelector(".download");
+    dl.disabled = correct < need;
+    dl.title = dl.disabled
+      ? `答對 ${need} 題（${Math.round(PASS_RATIO * 100)}%）以上才能下載，目前答對 ${correct} 題`
+      : "下載題目與答案（HTML 檔）";
+    board.querySelector(".download-hint").textContent = dl.disabled ? `答對 ${correct}／${need} 題後可下載` : "";
+  };
+
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const downloadSheet = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const blocks = items.map(({ q, rec, opts }, n) => {
+      const stem = q.querySelector(".stem").cloneNode(true);
+      stem.querySelectorAll("img").forEach((img) => img.setAttribute("src", img.src));
+      const ans = answers[n];
+      const status = rec.result === "correct" ? `答對（第 ${rec.tries} 次）`
+        : rec.result === "revealed" ? "看過答案" : rec.tries ? "尚未答對" : "未作答";
+      const lis = opts.map((li) => {
+        const L = li.dataset.option, hit = ans.includes(L);
+        return `<li class="${hit ? "ans" : ""}"><b>${L}.</b> ${esc(li.textContent.trim())}${hit ? " ✓" : ""}</li>`;
+      }).join("");
+      return `<article><div class="stem">${stem.innerHTML}</div><ul>${lis}</ul>` +
+        `<p class="key">答案：${ans.split("").join("、")}<span class="st">我的結果：${status}</span></p></article>`;
+    }).join("");
+    const when = new Date().toLocaleString("zh-TW", { hour12: false });
+    const doc = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(TAG)}（含答案）</title><style>` +
+      `:root{color-scheme:light dark;--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#4a5568;--line:#d0d7de;--ok:#1a7f37;--ok-bg:#dafbe1;--code:#f6f8fa}` +
+      `@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4b2;--line:#334155;--ok:#3fb950;--ok-bg:#12261a;--code:#0d2538}}` +
+      `body{margin:0;padding:1.5rem 1rem 3rem;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}` +
+      `main{max-width:52rem;margin:0 auto}h1{font-size:1.4rem;margin:0 0 .25rem}.meta{color:var(--muted);margin:0 0 1rem}` +
+      `article{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.1rem;margin:.8rem 0}` +
+      `.stem h2{font-size:1rem;margin:0 0 .4rem}pre{background:var(--code);padding:.6rem .8rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}img{max-width:100%}` +
+      `ul{list-style:none;margin:.4rem 0;padding:0}li{padding:.1rem .4rem;border-radius:.3rem}li.ans{background:var(--ok-bg);color:var(--ok);font-weight:600}` +
+      `.key{margin:.5rem 0 0;padding-top:.4rem;border-top:1px dashed var(--line);font-weight:700;color:var(--ok);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}` +
+      `.st{font-weight:400;color:var(--muted)}footer{max-width:52rem;margin:2rem auto 0;color:var(--muted);font-size:.8rem;text-align:center}` +
+      `</style></head><body><main><h1>${esc(TAG)}（含答案）</h1>` +
+      `<p class="meta">${esc(CONTEXT)}<br>下載時間：${esc(when)}　答對 ${correct}／${qs.length} 題</p>${blocks}</main>` +
+      `<footer>${COPYRIGHT}</footer></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${TAG}-answers.html` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const finish = (q, ans, result, tries, msg) => {
+    q.classList.add("done", result);
+    q.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+    q.querySelectorAll(".option").forEach((li) => li.classList.toggle("is-answer", ans.includes(li.dataset.option)));
+    q.querySelectorAll(".quiz-btn").forEach((b) => b.remove());
+    const fb = q.querySelector(".feedback");
+    fb.className = "feedback " + (result === "correct" ? "ok" : "bad");
+    fb.textContent = msg || (result === "correct"
+      ? (tries === 1 ? "答對了！一次就答對。" : `答對了！（第 ${tries} 次）`)
+      : `正確答案：${ans.split("").join("、")}`);
+  };
+
+  const items = qs.map((q, n) => {
+    const id = q.dataset.questionId || String(n + 1);
+    const ans = answers[n];
+    const opts = [...q.querySelectorAll(".option")];
+    opts.forEach((li) => {
+      const input = document.createElement("input");
+      input.type = MULTI ? "checkbox" : "radio";
+      input.name = "q-" + id;
+      input.value = li.dataset.option;
+      li.prepend(input);
+      li.addEventListener("click", (e) => {
+        if (input.disabled) return;
+        if (e.target !== input) input.checked = MULTI ? !input.checked : true;
+        input.dispatchEvent(new Event("change"));
+      });
+      input.addEventListener("change", () => {
+        opts.forEach((o) => o.classList.toggle("chosen", o.querySelector("input").checked));
+        check.disabled = !q.querySelector("input:checked");
+        if (!q.classList.contains("done")) { fb.textContent = ""; fb.className = "feedback"; }
+      });
+    });
+    const bar = document.createElement("div");
+    bar.className = "quiz-actions";
+    bar.innerHTML = '<button type="button" class="quiz-btn check" disabled>檢查答案</button>' +
+      '<button type="button" class="quiz-btn show" hidden>看答案</button><span class="feedback" aria-live="polite"></span>';
+    q.querySelector(".options").after(bar);
+    const check = bar.querySelector(".check"), show = bar.querySelector(".show"), fb = bar.querySelector(".feedback");
+    const rec = state[id] || (state[id] = { tries: 0 });
+    // Returns "done" (already finished), "empty" (nothing picked, no try counted), "correct" or "wrong".
+    const grade = () => {
+      if (rec.result) return "done";
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).sort().join("");
+      if (!picked) {
+        fb.className = "feedback bad";
+        fb.textContent = "尚未作答";
+        return "empty";
+      }
+      // Only a new wrong answer counts as a try, so re-checking the same one cannot unlock 看答案.
+      rec.wrong = rec.wrong || [];
+      if (picked !== ans && rec.wrong.includes(picked)) {
+        fb.className = "feedback bad";
+        fb.textContent = `這個答案試過了，換個想法再試。已試 ${rec.tries} 次`;
+        return "wrong";
+      }
+      rec.tries += 1;
+      copy.hidden = false;
+      if (picked !== ans) rec.wrong.push(picked);
+      if (picked === ans) {
+        rec.result = "correct";
+        finish(q, ans, "correct", rec.tries);
+        return "correct";
+      }
+      fb.className = "feedback bad";
+      fb.textContent = MULTI ? `還不對（有選錯或漏選），再想想。已試 ${rec.tries} 次` : `還不對，再想想。已試 ${rec.tries} 次`;
+      if (rec.tries >= REVEAL_AFTER) show.hidden = false;
+      return "wrong";
+    };
+    check.addEventListener("click", () => { grade(); refresh(); });
+    show.addEventListener("click", () => {
+      rec.result = "revealed";
+      finish(q, ans, "revealed", rec.tries);
+      refresh();
+    });
+    // Copy the question as a ready-to-paste prompt for an AI tutor. The button appears only after
+    // the question has been checked once, and the answer is included only after it is finished.
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-q";
+    copy.hidden = true;
+    copy.title = "複製題目，貼給 AI 請它引導你";
+    copy.setAttribute("aria-label", copy.title);
+    copy.innerHTML = COPY_ICON;
+    q.prepend(copy);
+    copy.addEventListener("click", async () => {
+      const stem = q.querySelector(".stem").innerText.trim();
+      const lines = opts.map((li) => `${li.dataset.option}. ${li.textContent.trim()}`);
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).join("、");
+      const tried = (rec.wrong || []).map((w) => w.split("").join("、")).join("；");
+      const mine = [];
+      if (picked && !rec.result) mine.push(`我目前選的是：${picked}`);
+      if (tried) mine.push(`我試過但不對的答案：${tried}`);
+      if (rec.result) mine.push(`正確答案是：${ans.split("").join("、")}`);
+      const ask = rec.result
+        ? "請當我的家教，用提問一步步引導我理解這一題為什麼是這個答案，以及其他選項錯在哪裡。"
+        : "請當我的家教，用提問一步步引導我想通這一題，先不要直接告訴我答案。";
+      const text = [ask,
+        `（${CONTEXT}；${MULTI ? "複選題，可能有 1 個以上正確選項" : "單選題"}）`, "", stem, ...lines,
+        ...(mine.length ? ["", ...mine] : [])].join("\n");
+      if (await copyText(text)) {
+        copy.classList.add("done");
+        setTimeout(() => copy.classList.remove("done"), 1600);
+      }
+    });
+    return { q, grade, rec, opts };
+  });
+
+  // 檢查方式: one question at a time, or all answered questions at once.
+  const summary = board.querySelector(".batch-summary");
+  const setMode = (mode) => {
+    document.body.classList.toggle("check-all", mode === "all");
+    board.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    summary.textContent = "";
+  };
+  setMode("one");
+  board.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  const checkAll = () => {
+    const count = { correct: 0, wrong: 0, empty: 0 };
+    let first = null;
+    items.forEach(({ q, grade }) => {
+      const r = grade();
+      if (r in count) count[r] += 1;
+      if (!first && (r === "wrong" || r === "empty")) first = q;
+    });
+    refresh();
+    summary.textContent = count.correct + count.wrong + count.empty === 0
+      ? "全部完成了！"
+      : `本次：答對 ${count.correct} 題，還不對 ${count.wrong} 題，未作答 ${count.empty} 題`;
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.querySelectorAll(".check-all-btn").forEach((b) => b.addEventListener("click", checkAll));
+
+  board.querySelector(".download").addEventListener("click", downloadSheet);
+  board.querySelector(".reset").addEventListener("click", () => {
+    location.reload();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

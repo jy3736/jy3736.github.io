@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11-rag-genai-agent-20Q4p1 · 人工智慧輔助應用開發實務</title>
+<style>
+  :root { color-scheme: light; --page-bg: #f4f7fb; --surface: #fff; --text: #172033; --muted: #4a5568; --border: #d0d7de; --accent: #0550ae; --code-bg: #f6f8fa; --code-text: #24292f; --code-border: #d0d7de; --inline-bg: #eef4ff; --inline-border: #b6d5ff; }
+  html[data-theme="dark"] { color-scheme: dark; --page-bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #9aa4b2; --border: #334155; --accent: #82aaff; --code-bg: #0d2538; --code-text: #d6deeb; --code-border: #334155; --inline-bg: #172a45; --inline-border: #36557a; }
+  body { background: var(--page-bg); color: var(--text); margin: 0; padding: 2rem 1rem 4rem; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.75; }
+  .assessment { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; border-bottom: 2px solid var(--accent); padding-bottom: .5rem; }
+  .lead { color: var(--muted); }
+  .question { background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .question h2 { font-size: 1.05rem; line-height: 1.7; margin: 0 0 .5rem; }
+  .options { margin: .5rem 0; padding-left: 1.6rem; }
+  .option { margin: .3rem 0; }
+  .answer-key { display: block; margin: .75rem 0 0; padding-top: .5rem; border-top: 1px dashed var(--border); color: var(--accent); font-weight: 600; }
+  .theme-toggle { position: fixed; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: #0550ae; cursor: pointer; font-size: 1.2rem; }
+  html[data-theme="dark"] .theme-toggle { color: #82aaff; }
+  .code-block { background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; border-radius: .4rem; padding: .75rem 1rem; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92rem; line-height: 1.55; }
+  .syntax-keyword { color: #8250df; }
+  .syntax-type { color: #0550ae; }
+  .syntax-function { color: #0550ae; }
+  .syntax-string { color: #0a6a32; }
+  .syntax-number { color: #953800; }
+  .syntax-comment { color: #57606a; }
+  .syntax-operator { color: #cf222e; }
+  .syntax-variable { color: #1f2328; }
+  .inline-code { color: #24292f; background: #eef4ff; border: 1px solid #b6d5ff; border-radius: .2em; padding: .05em .22em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  html[data-theme="dark"] .code-block { background: var(--code-bg); color: var(--code-text); border-color: var(--code-border); }
+  html[data-theme="dark"] .inline-code { color: var(--code-text); background: var(--inline-bg); border-color: var(--inline-border); }
+  html[data-theme="dark"] .syntax-keyword, html[data-theme="dark"] .syntax-operator { color: #c792ea; }
+  html[data-theme="dark"] .syntax-type, html[data-theme="dark"] .syntax-function { color: #82aaff; }
+  html[data-theme="dark"] .syntax-string { color: #addb67; }
+  html[data-theme="dark"] .syntax-number { color: #f78c6c; }
+  html[data-theme="dark"] .syntax-comment { color: #a6accd; }
+  html[data-theme="dark"] .syntax-variable { color: #e6edf3; }
+</style>
+
+<style>
+  :root { --docs-accent: var(--accent, #0550ae); --ok: #1a7f37; --ok-bg: #dafbe1; --bad: #cf222e; --bad-bg: #ffebe9; }
+  html[data-theme="dark"] { --docs-accent: var(--accent, #82aaff); --ok: #3fb950; --ok-bg: #12261a; --bad: #f85149; --bad-bg: #2d1416; }
+  .back-link { display: inline-block; margin-bottom: .5rem; color: var(--docs-accent); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .subtitle { font-weight: 700; color: var(--muted); margin: 0 0 .25rem; }
+  .how-to { color: var(--muted); margin: .25rem 0 .75rem; }
+  .notice-callout { display: flex; align-items: center; gap: .9rem; margin: .5rem 0 .9rem; padding: .7rem 1rem .7rem .7rem; background: color-mix(in srgb, var(--docs-accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--docs-accent) 35%, var(--border)); border-left: 4px solid var(--docs-accent); border-radius: .6rem; }
+  .notice-callout img { flex: none; width: 5.5rem; height: auto; }
+  .notice-callout p { margin: 0; font-weight: 600; line-height: 1.6; color: var(--text); }
+  @media (max-width: 30rem) { .notice-callout img { width: 4rem; } }
+  h1 .course-name { display: table; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: .4rem; font-size: .95rem; background: color-mix(in srgb, var(--docs-accent) 14%, transparent); color: var(--docs-accent); }
+  .copyright-footer { max-width: 52rem; margin: 2.5rem auto 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+  .copyright-footer a { color: var(--docs-accent); }
+  .scoreboard { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .5rem 0 1rem; padding: .6rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; font-size: .92rem; }
+  .scoreboard strong { color: var(--docs-accent); }
+  .question .option { cursor: pointer; border-radius: .4rem; padding: .1rem .4rem; }
+  .question .option:hover { background: color-mix(in srgb, var(--docs-accent) 8%, transparent); }
+  .question .option input { margin: 0 .5rem 0 0; accent-color: var(--docs-accent); cursor: pointer; }
+  .question .option.chosen { background: color-mix(in srgb, var(--docs-accent) 12%, transparent); }
+  .question.done .option { cursor: default; }
+  .question.done .option.is-answer { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+  .question.correct { border-color: var(--ok); }
+  .question.revealed { border-color: var(--bad); }
+  .quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .quiz-btn { font: inherit; font-size: .9rem; padding: .25rem .9rem; border: 1px solid var(--docs-accent); border-radius: 999px; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .quiz-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .feedback { font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.bad { color: var(--bad); }
+  .download-hint { font-size: .85rem; color: var(--muted); }
+  .mode-switch { display: inline-flex; border: 1px solid var(--docs-accent); border-radius: 999px; overflow: hidden; }
+  .mode-btn { font: inherit; font-size: .88rem; padding: .2rem .8rem; border: 0; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .mode-btn[aria-pressed="true"] { background: var(--docs-accent); color: var(--surface); font-weight: 700; }
+  .check-all-btn, .batch-summary { display: none; }
+  .check-all .check-all-btn { display: inline-block; font-weight: 700; }
+  .check-all .batch-summary { display: inline; font-weight: 600; color: var(--docs-accent); }
+  .check-all .quiz-btn.check { display: none; }
+  .check-all-footer { text-align: center; margin: 1.5rem 0 0; }
+  .question { position: relative; }
+  .question h2 { padding-right: 2.6rem; }
+  .copy-q { position: absolute; top: .75rem; right: .75rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); color: var(--muted); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1; }
+  .copy-q:hover, .copy-q:focus-visible { color: var(--docs-accent); border-color: var(--docs-accent); }
+  .copy-q svg { width: 1.05rem; height: 1.05rem; }
+  .copy-q .copied { display: none; }
+  .copy-q[hidden] { display: none; }
+  .copy-q.done { color: var(--ok); border-color: var(--ok); }
+  .assessment { max-width: none; width: 70%; }
+  .assessment :not(pre) > code { overflow-wrap: anywhere; }  /* long names like chat.agentHost.codexAgent.enabled must not widen a phone screen */
+  @media (max-width: 60rem) { .assessment { width: auto; } }
+  .copy-q.done .copied { display: block; position: absolute; top: calc(100% + .25rem); right: 0; padding: .15rem .45rem; border: 1px solid var(--ok); border-radius: .35rem; background: var(--surface); white-space: nowrap; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="切換為深色主題"
+  title="切換為深色主題" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+
+<main class="assessment" data-assessment-title="11-rag-genai-agent-20Q4p1">
+  <a class="back-link" href="index.html">← 回評量列表</a>
+  <h1><span class="course-name">人工智慧輔助應用開發實務</span>11-rag-genai-agent-20Q4p1</h1>
+  <p class="subtitle">課前前測：RAG 檢索增強生成</p>
+  <p class="how-to">每題請選出一個答案。可選「逐題檢查」，每題選好就按「檢查答案」；或選「全部一次檢查」，全部作答後按「全部檢查」一次批改。答錯可以再試，試過 2 個不同的錯誤答案後才能看答案。</p>
+  <aside class="notice-callout"><img src="assets/yang28.png" alt="" width="240" height="203"><p>答對 60% 以上的題目（看答案的不算）後，可以下載含答案的 HTML 檔。作答紀錄不會保存，重新整理或離開頁面後會從頭開始。</p></aside>
+  <div class="scoreboard"><span class="mode-switch" role="group" aria-label="檢查方式"><button type="button" class="mode-btn" data-mode="one" aria-pressed="true">逐題檢查</button><button type="button" class="mode-btn" data-mode="all" aria-pressed="false">全部一次檢查</button></span><span class="progress"></span><button type="button" class="quiz-btn check-all-btn">全部檢查</button><span class="batch-summary" aria-live="polite"></span><button type="button" class="quiz-btn reset">重新作答</button><button type="button" class="quiz-btn download" disabled>下載含答案</button><span class="download-hint"></span></div>
+  <section class="questions" aria-label="選擇題">
+    <article class="question" data-question-id="q01">
+      <div class="problem-statement stem">
+        <h2>01 某位同學直接詢問聊天機器人學校今年新公布的選課規定，沒有提供任何資料，得到一段流暢但沒有出處的回答。關於這段回答，下列敘述何者最適當？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">回答越詳細，代表模型越有把握，可以直接採用</li>
+        <li class="option" data-option="B">聊天機器人能自動讀取學校內部文件，所以內容一定是最新版</li>
+        <li class="option" data-option="C">模型讀完資料之後才公布的規定，它可能不知道，又說不出出處，所以需要另外查證</li>
+        <li class="option" data-option="D">再問一次得到相同答案，就能證明內容正確</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q02">
+      <div class="problem-statement stem">
+        <h2>02 RAG（檢索增強生成）的 A（Augment，加入提示）步驟主要在做什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">把作答規則、原始問題與找到的片段組合成交給模型的內容</li>
+        <li class="option" data-option="B">從資料庫中找出和問題相關的片段</li>
+        <li class="option" data-option="C">依照片段寫出附有出處的回答</li>
+        <li class="option" data-option="D">把回答翻譯成使用者慣用的語言</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q03">
+      <div class="problem-statement stem">
+        <h2>03 系上把 RAG 資料庫中的課程時序表換成新版本。下一次有人提問時，會發生什麼事？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">必須先重新訓練語言模型，新版本才會生效</li>
+        <li class="option" data-option="B">模型會同時記住新舊兩版，並自動挑較新的那一版</li>
+        <li class="option" data-option="C">新版本要等到語言模型下一次改版之後才查得到</li>
+        <li class="option" data-option="D">系統重新檢索時會查到新版本的片段，不需要重新訓練語言模型</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q04">
+      <div class="problem-statement stem">
+        <h2>04 關於 GPTs 與 Gems，下列敘述何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">GPTs 與 Gems 是同一家公司推出的兩種付費方案</li>
+        <li class="option" data-option="B">GPTs 是 OpenAI・ChatGPT 的自訂助理，Gems 是 Google・Gemini 的自訂助理</li>
+        <li class="option" data-option="C">Gems 只能放知識檔案，無法設定任何回答指示</li>
+        <li class="option" data-option="D">GPTs 是一種檢索方法，Gems 是一種生成方法</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q05">
+      <div class="problem-statement stem">
+        <h2>05 老師想建立一個自訂助理並分享給全班使用。下列哪一份檔案最不應該放進這個助理的知識檔案？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">系上已公開的課程時序表</li>
+        <li class="option" data-option="B">列有學生姓名與尚未公開成績的試算表</li>
+        <li class="option" data-option="C">系網已公告的選課須知</li>
+        <li class="option" data-option="D">衛福部公開的長照申請說明</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q06">
+      <div class="problem-statement stem">
+        <h2>06 有人問：「GPTs 和 RAG 哪個比較好？」下列哪一個回應最恰當？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">GPTs 推出得比較晚，所以一定比 RAG 好</li>
+        <li class="option" data-option="B">RAG 是 Google 的產品，和 GPTs 互相競爭市場</li>
+        <li class="option" data-option="C">兩者完全相同，只是不同公司取的名字</li>
+        <li class="option" data-option="D">這是把不同層次放在一起比：GPTs 是平台工具，RAG 是先檢索、加入提示、再生成的方法，工具可以採用這個方法</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q07">
+      <div class="problem-statement stem">
+        <h2>07 系上決定自己實作 RAG，而不使用 GPTs 或 Gems。下列哪一項是自己實作需要多付出的代價？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">要自己維護資料的索引、文件的存取權限，以及文件的新舊版本</li>
+        <li class="option" data-option="B">無法檢查系統每一步找到了哪些片段</li>
+        <li class="option" data-option="C">不能自己決定每次要挑幾段片段</li>
+        <li class="option" data-option="D">回答一定無法附上任何出處</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q08">
+      <div class="problem-statement stem">
+        <h2>08 某 RAG 系統用 BM25 替片段計分。問題中有「1966」與「服務」兩個詞；「1966」只出現在少數片段，「服務」幾乎每段都有。下列敘述何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">對到「服務」加分較多，因為它出現在比較多片段裡</li>
+        <li class="option" data-option="B">兩個詞不論多常見，加分一定相同</li>
+        <li class="option" data-option="C">對到少見的「1966」，比對到常見的「服務」加分更多</li>
+        <li class="option" data-option="D">兩個詞都不影響分數，BM25 只看片段長度</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q09">
+      <div class="problem-statement stem">
+        <h2>09 某次檢索中，一個片段的 BM25 分數是 7.92，另一個是 4.77。下列解讀何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">分數用來替片段排序，反映用字的接近程度，不是百分比，也不是答案的正確率</li>
+        <li class="option" data-option="B">7.92 分代表這段有 79.2% 的機率是正確答案</li>
+        <li class="option" data-option="C">分數較高的片段，一定能直接支持最後的回答</li>
+        <li class="option" data-option="D">分數低於 5 的片段，不可能被選進提示</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q10">
+      <div class="problem-statement stem">
+        <h2>10 使用者問「怎麼叫車帶阿嬤去看醫生？」，資料庫的文件寫的卻是「交通接送」「就醫」，只比對字面的檢索可能找不到這段。實際的系統常加上哪一種做法來改善？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">把每次挑選的片段數改成只挑 1 段</li>
+        <li class="option" data-option="B">把每個片段前面的編號全部拿掉</li>
+        <li class="option" data-option="C">要求語言模型把回答寫得更流暢</li>
+        <li class="option" data-option="D">語意搜尋：比較意思而不是比較字，用詞不同也找得到</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q11">
+      <div class="problem-statement stem">
+        <h2>11 關於生成式 AI 逐步產生文字的方式，下列敘述何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">模型一次把整篇答案從資料庫原封不動地複製出來</li>
+        <li class="option" data-option="B">每個 token 一定剛好等於一個中文字</li>
+        <li class="option" data-option="C">模型依前文估計下一個 token 的機率，選出一個接回前文，再計算下一步</li>
+        <li class="option" data-option="D">模型只替第一個字計算機率，之後依文法規則填完</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q12">
+      <div class="problem-statement stem">
+        <h2>12 一位同學說：「模型每次都選機率最高的詞，所以它寫出的句子一定符合事實。」下列回應何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">說得對，機率最高的詞一定是事實</li>
+        <li class="option" data-option="B">機率描述的是模型如何接續文字，事實是否正確仍要回到可靠來源查證</li>
+        <li class="option" data-option="C">只要把溫度調高，句子就會更符合事實</li>
+        <li class="option" data-option="D">只要句子沒有逐字出現在訓練資料中，就一定是幻覺</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q13">
+      <div class="problem-statement stem">
+        <h2>13 請 AI 計算：買 3 本筆記本，每本 120 元，另加運費 80 元，總共要付多少錢？下列哪一個是正確總額，並附有恰當的獨立驗算？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">360 元；3×120＝360 就是總額</li>
+        <li class="option" data-option="B">440 元；AI 的說明寫得很長，所以不必驗算</li>
+        <li class="option" data-option="C">600 元；用 (120＋80)×3 計算</li>
+        <li class="option" data-option="D">440 元；再用 120＋120＋120＋80 加一次驗算</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q14">
+      <div class="problem-statement stem">
+        <h2>14 某教學網站用動畫比較「直接回答」與「分步推理」，畫面顯示分步推理那一邊答對。為什麼不能用這個動畫證明推理模式一定比較準？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">因為動畫播放的速度太快，看不清楚</li>
+        <li class="option" data-option="B">題目、回答與時間都是預先寫好的劇本，沒有實際呼叫不同模型，也沒有代表性的評測資料</li>
+        <li class="option" data-option="C">因為直接回答的方式一定比較準</li>
+        <li class="option" data-option="D">因為分步推理只能用在數學題</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q15">
+      <div class="problem-statement stem">
+        <h2>15 Agent 依任務要讀取 reports.csv，工具卻回報找不到檔案。下列哪一個是最恰當的下一步？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">直接回覆使用者任務已經完成</li>
+        <li class="option" data-option="B">憑印象自行編出一份報告內容</li>
+        <li class="option" data-option="C">先列出資料夾確認實際的檔名或位置，再改讀正確檔案；資料仍不足就回報卡住的地方</li>
+        <li class="option" data-option="D">刪除整個資料夾後重新開始</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q16">
+      <div class="problem-statement stem">
+        <h2>16 使用者交代 Agent 整理一份名單並寄出通知信，並約定「寄信前要先問我」。名單完成、走到核准點時，使用者選了「不允許」。下列哪一個結果符合約定？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">名單保留完成，但不寄出通知信</li>
+        <li class="option" data-option="B">名單已完成，所以 Agent 仍照常寄出通知信</li>
+        <li class="option" data-option="C">Agent 刪除名單，從第一步重新來過</li>
+        <li class="option" data-option="D">Agent 改用另一個信箱把通知信寄出</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q17">
+      <div class="problem-statement stem">
+        <h2>17 下列哪一項最適合用來判斷 AI 是否以 Agent 的方式在工作？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">對話中是否附上了一個檔案</li>
+        <li class="option" data-option="B">畫面上是否出現聊天輸入框</li>
+        <li class="option" data-option="C">回答是否超過三段文字</li>
+        <li class="option" data-option="D">它是否在授權範圍內連續使用工具、檢查結果，並推進到交付成果</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q18">
+      <div class="problem-statement stem">
+        <h2>18 你需要一份「依虛構會議紀錄整理的工作、負責人、期限與待確認事項表」。依要拿到的成果來選擇，最適合的合作方式是哪一個？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">Work：整理並交付可保存的文件或表格</li>
+        <li class="option" data-option="B">Chat：產生一段說得清楚的回答</li>
+        <li class="option" data-option="C">Codex：製作可以操作的專案成果</li>
+        <li class="option" data-option="D">三者都不適合，因為會議紀錄是虛構的</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q19">
+      <div class="problem-statement stem">
+        <h2>19 要請 Codex 做一個三項勾選清單網頁，畫面顯示「已完成 X／3」。下列哪一種驗收寫法最容易檢查？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">請正確計算完成數</li>
+        <li class="option" data-option="B">請把網頁做得漂亮一點</li>
+        <li class="option" data-option="C">全不勾為 0／3；勾兩項為 2／3；全勾為 3／3；取消一項回到 2／3</li>
+        <li class="option" data-option="D">完成後回覆「已完成」即可</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q20">
+      <div class="problem-statement stem">
+        <h2>20 一份學習清單網頁的第一版已通過驗收，接著你請 AI 加上一個新項目。下列做法何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">第一版已經測過，新版不必再測</li>
+        <li class="option" data-option="B">修改前保留第一版；加上新項目後，把驗收重新做一次並加測新項目</li>
+        <li class="option" data-option="C">AI 說已修改完成，就可以直接交出</li>
+        <li class="option" data-option="D">刪掉第一版，避免和新版混淆</li>
+      </ol>
+    </article>
+  </section>
+  <p class="check-all-footer"><button type="button" class="quiz-btn check-all-btn">全部檢查</button></p>
+</main>
+<footer class="copyright-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.querySelector(".theme-toggle");
+  const icon = button.querySelector("[aria-hidden='true']");
+  const setTheme = (theme) => {
+    const dark = theme === "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
+    button.title = button.getAttribute("aria-label");
+    button.setAttribute("aria-pressed", String(dark));
+    icon.textContent = dark ? "☀" : "☾";
+    try { localStorage.setItem("assessment-theme", root.dataset.theme); } catch (e) {}
+  };
+  let saved = "light";
+  try { saved = localStorage.getItem("assessment-theme") === "dark" ? "dark" : "light"; } catch (e) {}
+  setTheme(saved);
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
+<script>
+(() => {
+  const TAG = "11-rag-genai-agent-20Q4p1", MULTI = false, REVEAL_AFTER = 2;
+  const CONTEXT = "人工智慧輔助應用開發實務 · 課前前測：RAG 檢索增強生成", COPYRIGHT = "© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。", PASS_RATIO = 0.6;
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="copied">已複製</span>';
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  };
+  const KEY = atob("dG47vCSbvWhVpyxFh1jffQ==").split("").map((c) => c.charCodeAt(0));
+  const answers = JSON.parse(String.fromCharCode(...atob("L0x4ngi7nyl3iwxnw3rzXVYsGZAEuf9KeYcOAaV0/181TBecBtifRHWFbWereP05VkIbnme5kUh35Q5pp3qbX1hOGf4Gt51KFoUAZaUZ/VFUTH+eCLufKXeLDGfEevNdViwZ4Q==").split("").map((c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length])));
+  // Progress lives only while the page is open; nothing is saved (the site is static and
+  // shared computers reset), so every visit starts fresh.
+  const state = {};
+  const qs = [...document.querySelectorAll(".question")];
+  const board = document.querySelector(".scoreboard");
+
+  const refresh = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const first = vals.filter((v) => v.result === "correct" && v.tries === 1).length;
+    const shown = vals.filter((v) => v.result === "revealed").length;
+    board.querySelector(".progress").innerHTML =
+      `完成 <strong>${correct + shown}</strong>／${qs.length} 題　答對 <strong>${correct}</strong>（一次就對 ${first}）　看答案 ${shown}`;
+    // The answer sheet unlocks once enough questions are answered correctly (看答案 does not count).
+    const need = Math.ceil(qs.length * PASS_RATIO);
+    const dl = board.querySelector(".download");
+    dl.disabled = correct < need;
+    dl.title = dl.disabled
+      ? `答對 ${need} 題（${Math.round(PASS_RATIO * 100)}%）以上才能下載，目前答對 ${correct} 題`
+      : "下載題目與答案（HTML 檔）";
+    board.querySelector(".download-hint").textContent = dl.disabled ? `答對 ${correct}／${need} 題後可下載` : "";
+  };
+
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const downloadSheet = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const blocks = items.map(({ q, rec, opts }, n) => {
+      const stem = q.querySelector(".stem").cloneNode(true);
+      stem.querySelectorAll("img").forEach((img) => img.setAttribute("src", img.src));
+      const ans = answers[n];
+      const status = rec.result === "correct" ? `答對（第 ${rec.tries} 次）`
+        : rec.result === "revealed" ? "看過答案" : rec.tries ? "尚未答對" : "未作答";
+      const lis = opts.map((li) => {
+        const L = li.dataset.option, hit = ans.includes(L);
+        return `<li class="${hit ? "ans" : ""}"><b>${L}.</b> ${esc(li.textContent.trim())}${hit ? " ✓" : ""}</li>`;
+      }).join("");
+      return `<article><div class="stem">${stem.innerHTML}</div><ul>${lis}</ul>` +
+        `<p class="key">答案：${ans.split("").join("、")}<span class="st">我的結果：${status}</span></p></article>`;
+    }).join("");
+    const when = new Date().toLocaleString("zh-TW", { hour12: false });
+    const doc = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(TAG)}（含答案）</title><style>` +
+      `:root{color-scheme:light dark;--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#4a5568;--line:#d0d7de;--ok:#1a7f37;--ok-bg:#dafbe1;--code:#f6f8fa}` +
+      `@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4b2;--line:#334155;--ok:#3fb950;--ok-bg:#12261a;--code:#0d2538}}` +
+      `body{margin:0;padding:1.5rem 1rem 3rem;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}` +
+      `main{max-width:52rem;margin:0 auto}h1{font-size:1.4rem;margin:0 0 .25rem}.meta{color:var(--muted);margin:0 0 1rem}` +
+      `article{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.1rem;margin:.8rem 0}` +
+      `.stem h2{font-size:1rem;margin:0 0 .4rem}pre{background:var(--code);padding:.6rem .8rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}img{max-width:100%}` +
+      `ul{list-style:none;margin:.4rem 0;padding:0}li{padding:.1rem .4rem;border-radius:.3rem}li.ans{background:var(--ok-bg);color:var(--ok);font-weight:600}` +
+      `.key{margin:.5rem 0 0;padding-top:.4rem;border-top:1px dashed var(--line);font-weight:700;color:var(--ok);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}` +
+      `.st{font-weight:400;color:var(--muted)}footer{max-width:52rem;margin:2rem auto 0;color:var(--muted);font-size:.8rem;text-align:center}` +
+      `</style></head><body><main><h1>${esc(TAG)}（含答案）</h1>` +
+      `<p class="meta">${esc(CONTEXT)}<br>下載時間：${esc(when)}　答對 ${correct}／${qs.length} 題</p>${blocks}</main>` +
+      `<footer>${COPYRIGHT}</footer></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${TAG}-answers.html` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const finish = (q, ans, result, tries, msg) => {
+    q.classList.add("done", result);
+    q.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+    q.querySelectorAll(".option").forEach((li) => li.classList.toggle("is-answer", ans.includes(li.dataset.option)));
+    q.querySelectorAll(".quiz-btn").forEach((b) => b.remove());
+    const fb = q.querySelector(".feedback");
+    fb.className = "feedback " + (result === "correct" ? "ok" : "bad");
+    fb.textContent = msg || (result === "correct"
+      ? (tries === 1 ? "答對了！一次就答對。" : `答對了！（第 ${tries} 次）`)
+      : `正確答案：${ans.split("").join("、")}`);
+  };
+
+  const items = qs.map((q, n) => {
+    const id = q.dataset.questionId || String(n + 1);
+    const ans = answers[n];
+    const opts = [...q.querySelectorAll(".option")];
+    opts.forEach((li) => {
+      const input = document.createElement("input");
+      input.type = MULTI ? "checkbox" : "radio";
+      input.name = "q-" + id;
+      input.value = li.dataset.option;
+      li.prepend(input);
+      li.addEventListener("click", (e) => {
+        if (input.disabled) return;
+        if (e.target !== input) input.checked = MULTI ? !input.checked : true;
+        input.dispatchEvent(new Event("change"));
+      });
+      input.addEventListener("change", () => {
+        opts.forEach((o) => o.classList.toggle("chosen", o.querySelector("input").checked));
+        check.disabled = !q.querySelector("input:checked");
+        if (!q.classList.contains("done")) { fb.textContent = ""; fb.className = "feedback"; }
+      });
+    });
+    const bar = document.createElement("div");
+    bar.className = "quiz-actions";
+    bar.innerHTML = '<button type="button" class="quiz-btn check" disabled>檢查答案</button>' +
+      '<button type="button" class="quiz-btn show" hidden>看答案</button><span class="feedback" aria-live="polite"></span>';
+    q.querySelector(".options").after(bar);
+    const check = bar.querySelector(".check"), show = bar.querySelector(".show"), fb = bar.querySelector(".feedback");
+    const rec = state[id] || (state[id] = { tries: 0 });
+    // Returns "done" (already finished), "empty" (nothing picked, no try counted), "correct" or "wrong".
+    const grade = () => {
+      if (rec.result) return "done";
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).sort().join("");
+      if (!picked) {
+        fb.className = "feedback bad";
+        fb.textContent = "尚未作答";
+        return "empty";
+      }
+      // Only a new wrong answer counts as a try, so re-checking the same one cannot unlock 看答案.
+      rec.wrong = rec.wrong || [];
+      if (picked !== ans && rec.wrong.includes(picked)) {
+        fb.className = "feedback bad";
+        fb.textContent = `這個答案試過了，換個想法再試。已試 ${rec.tries} 次`;
+        return "wrong";
+      }
+      rec.tries += 1;
+      copy.hidden = false;
+      if (picked !== ans) rec.wrong.push(picked);
+      if (picked === ans) {
+        rec.result = "correct";
+        finish(q, ans, "correct", rec.tries);
+        return "correct";
+      }
+      fb.className = "feedback bad";
+      fb.textContent = MULTI ? `還不對（有選錯或漏選），再想想。已試 ${rec.tries} 次` : `還不對，再想想。已試 ${rec.tries} 次`;
+      if (rec.tries >= REVEAL_AFTER) show.hidden = false;
+      return "wrong";
+    };
+    check.addEventListener("click", () => { grade(); refresh(); });
+    show.addEventListener("click", () => {
+      rec.result = "revealed";
+      finish(q, ans, "revealed", rec.tries);
+      refresh();
+    });
+    // Copy the question as a ready-to-paste prompt for an AI tutor. The button appears only after
+    // the question has been checked once, and the answer is included only after it is finished.
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-q";
+    copy.hidden = true;
+    copy.title = "複製題目，貼給 AI 請它引導你";
+    copy.setAttribute("aria-label", copy.title);
+    copy.innerHTML = COPY_ICON;
+    q.prepend(copy);
+    copy.addEventListener("click", async () => {
+      const stem = q.querySelector(".stem").innerText.trim();
+      const lines = opts.map((li) => `${li.dataset.option}. ${li.textContent.trim()}`);
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).join("、");
+      const tried = (rec.wrong || []).map((w) => w.split("").join("、")).join("；");
+      const mine = [];
+      if (picked && !rec.result) mine.push(`我目前選的是：${picked}`);
+      if (tried) mine.push(`我試過但不對的答案：${tried}`);
+      if (rec.result) mine.push(`正確答案是：${ans.split("").join("、")}`);
+      const ask = rec.result
+        ? "請當我的家教，用提問一步步引導我理解這一題為什麼是這個答案，以及其他選項錯在哪裡。"
+        : "請當我的家教，用提問一步步引導我想通這一題，先不要直接告訴我答案。";
+      const text = [ask,
+        `（${CONTEXT}；${MULTI ? "複選題，可能有 1 個以上正確選項" : "單選題"}）`, "", stem, ...lines,
+        ...(mine.length ? ["", ...mine] : [])].join("\n");
+      if (await copyText(text)) {
+        copy.classList.add("done");
+        setTimeout(() => copy.classList.remove("done"), 1600);
+      }
+    });
+    return { q, grade, rec, opts };
+  });
+
+  // 檢查方式: one question at a time, or all answered questions at once.
+  const summary = board.querySelector(".batch-summary");
+  const setMode = (mode) => {
+    document.body.classList.toggle("check-all", mode === "all");
+    board.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    summary.textContent = "";
+  };
+  setMode("one");
+  board.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  const checkAll = () => {
+    const count = { correct: 0, wrong: 0, empty: 0 };
+    let first = null;
+    items.forEach(({ q, grade }) => {
+      const r = grade();
+      if (r in count) count[r] += 1;
+      if (!first && (r === "wrong" || r === "empty")) first = q;
+    });
+    refresh();
+    summary.textContent = count.correct + count.wrong + count.empty === 0
+      ? "全部完成了！"
+      : `本次：答對 ${count.correct} 題，還不對 ${count.wrong} 題，未作答 ${count.empty} 題`;
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.querySelectorAll(".check-all-btn").forEach((b) => b.addEventListener("click", checkAll));
+
+  board.querySelector(".download").addEventListener("click", downloadSheet);
+  board.querySelector(".reset").addEventListener("click", () => {
+    location.reload();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
