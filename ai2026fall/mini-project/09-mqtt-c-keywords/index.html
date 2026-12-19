@@ -102,22 +102,37 @@ code,kbd{font-family:var(--mono);font-size:.9em}
 main{overflow-wrap:break-word}
 @media screen{
   /* The main grid column is the viewing area, excluding any side-by-side navigation. */
-  :root .layout.project,:root[data-sidebar="hidden"] .layout.project{width:100%;gap:0}
-  .project main > :not(.showing,.sidebar-show,style,script,.proto-viewer){width:90%;margin-inline:auto}
-  .project .sidebar-show{position:static;margin-left:5%}
-  .project #deck:not(.showing){width:95%;border:0;box-shadow:0 0 0 1px var(--line)}
+  :root .layout.view,:root[data-sidebar="hidden"] .layout.view{width:100%;gap:0}
+  .view main > :not(.showing,.sidebar-show,style,script,.proto-viewer){width:90%;margin-inline:auto}
+  .view .sidebar-show{position:static;margin-left:5%}
+  /* Text spans 90% of the viewing area. Embedded slides span 85%, shrinking only
+     when a slide would be taller than 95% of the window below the header. */
+  .project #deck:not(.showing){border:0;box-shadow:none}
   .project #deck:not(.showing) figure.shot{
     --view-height:calc(100vh - var(--header-height,0px));
-    width:min(100%,calc(var(--view-height) * .95 * var(--slide-ratio)));
+    width:min(calc(100% * 85 / 90),calc(var(--view-height) * .95 * var(--slide-ratio)));
     margin-inline:auto
   }
   @supports(height:100dvh){
     .project #deck:not(.showing) figure.shot{--view-height:calc(100dvh - var(--header-height,0px))}
   }
-  @media(min-width:961px){.project .toc{padding-left:2vw}}
+  /* In the handout view each slide stands apart in its own frame, its 導讀 beneath it. */
+  .project #deck:not(.showing){background:none;box-shadow:none;overflow:visible;border-radius:0}
+  .project #deck:not(.showing) .controls{border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+  .project #deck:not(.showing) section + section{border-top:0}
+  .project #deck:not(.showing) h2{padding:1.6rem 0 0}
+  .project #deck:not(.showing) section figure.shot{margin-block:1.25rem 0;border-radius:14px;overflow:hidden;
+    background:var(--surface);box-shadow:0 0 0 1px var(--line),0 6px 18px rgb(0 0 0 / .08)}
+  .project #deck:not(.showing) section figure.shot + .podcast{margin:.6rem auto 1.75rem;width:calc(100% * 85 / 90)}
+  /* Full-row 圖解 outside the deck span 85% of the viewing area. */
+  .view main > .inline-slide{width:85%}
+  /* The guide box is 90% wide like the text: its 圖解 are 85/90 of it, centered. */
+  .view .guide-body > .inline-slide{--box:calc(100% + 2.2rem + 2px);width:calc(var(--box) * 85 / 90);
+    margin-left:calc(var(--box) * 2.5 / 90 - 1.1rem - 1px);margin-right:0}
+  @media(min-width:961px){.view .toc{padding-left:2vw}}
   @media(max-width:960px){
-    .project .toc{width:90%;margin-inline:auto}
-    .project .sidebar-hide{position:static}
+    .view .toc{width:90%;margin-inline:auto}
+    .view .sidebar-hide{position:static}
   }
   #deck .brief{line-height:1.4}
   #deck.showing .brief{display:none}
@@ -195,7 +210,7 @@ header.site .brand{flex:1}
   <button class="theme" type="button" aria-label="切換深色／淺色模式">◐</button>
   <button type="button" id="present" aria-controls="deck">全螢幕簡報</button>
 </header>
-<div class="layout project"><nav class="toc" aria-label="本頁目錄"><div class="sidebar-bar"><button class="sidebar-hide" type="button" aria-label="隱藏側欄">◀ 隱藏側欄</button></div><p class="toc-title">本頁目錄</p><ol><li><a href="#presentation">表達呈現型原型</a></li><li><a href="#simulation">互動模擬型原型</a></li></ol></nav><main id="main"><button class="sidebar-show" type="button" aria-label="顯示側欄">▶ 顯示側欄</button><h1>C關鍵字知否</h1>
+<div class="layout view project"><nav class="toc" aria-label="本頁目錄"><div class="sidebar-bar"><button class="sidebar-hide" type="button" aria-label="隱藏側欄">◀ 隱藏側欄</button></div><p class="toc-title">本頁目錄</p><ol><li><a href="#presentation">表達呈現型原型</a></li><li><a href="#simulation">互動模擬型原型</a></li></ol></nav><main id="main"><button class="sidebar-show" type="button" aria-label="顯示側欄">▶ 顯示側欄</button><h1>C關鍵字知否</h1>
 <div class="podcast"><p class="podcast-title">🎧 練習解說<span class="podcast-time">00:32</span></p><audio controls preload="none" src="audio/09-mqtt-c-keywords/intro.mp3" aria-label="練習解說：C關鍵字知否"></audio></div>
 <p class="lead">看到 while，你會按「是」還是「否」？系統每次隨機顯示一個英文字，請判斷它是不是標準 C 語言的關鍵字。你可以在單機版限時練習，也可以透過 MQTT 和其他玩家連線搶答，讓觀戰者從排行榜看誰超前了。</p>
 <p>下方的<strong>表達呈現型原型</strong>讓你比較單機版、多人 PK 版的玩家畫面和觀戰牆。<strong>互動模擬型原型</strong>則用同一題追蹤誰先答對、何時換題，以及分數和名次怎麼變。請與 AI 代理人合作，完成兩種玩法都能操作、也能即時觀戰的<strong>功能整合型原型</strong>。採用哪一版 C 標準、單機版每題限時幾秒、多人同分時如何排名，都由你決定。</p>
