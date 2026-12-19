@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-dart-unit05-20Q4p1 · APP 程式設計實務</title>
+<style>
+  :root { color-scheme: light; --page-bg: #f4f7fb; --surface: #fff; --text: #172033; --muted: #4a5a75; --border: #d7e0ee; --code-bg: #f6f8fa; --code-text: #24292f; --code-border: #d0d7de; --inline-bg: #eef4ff; --inline-border: #b6d5ff; --answer-bg: #eef7f0; --answer-text: #14532d; }
+  html[data-theme="dark"] { color-scheme: dark; --page-bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #9fb0c8; --border: #2b3546; --code-bg: #0d2538; --code-text: #d6deeb; --code-border: #334155; --inline-bg: #172a45; --inline-border: #36557a; --answer-bg: #10261a; --answer-text: #a7e8bd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2.5rem 1rem 4rem; background: var(--page-bg); color: var(--text); font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.75; }
+  .assessment { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; letter-spacing: .01em; border-bottom: 2px solid var(--border); padding-bottom: .6rem; }
+  .question { background: var(--surface); border: 1px solid var(--border); border-radius: .7rem; padding: 1.1rem 1.3rem; margin: 1.1rem 0; }
+  .question h2 { font-size: 1.05rem; margin: 0 0 .6rem; line-height: 1.7; }
+  .options { margin: .5rem 0 .8rem; padding-left: 1.6rem; }
+  .option { margin: .28rem 0; }
+  .answer-key { display: block; margin: 0; padding: .35rem .7rem; border-radius: .4rem; background: var(--answer-bg); color: var(--answer-text); font-weight: 600; width: fit-content; }
+  .note { color: var(--muted); font-size: .95rem; }
+  .theme-toggle { position: fixed; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; border: 1px solid var(--code-border); border-radius: 999px; background: var(--surface); color: #0550ae; cursor: pointer; font-size: 1.2rem; }
+  html[data-theme="dark"] .theme-toggle { color: #82aaff; }
+  .code-block { background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; border-radius: .5rem; padding: .8rem 1rem; overflow-x: auto; font-size: .93rem; line-height: 1.6; }
+  .code-block code { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+  .syntax-keyword { color: #8250df; }
+  .syntax-type { color: #0550ae; }
+  .syntax-function { color: #0550ae; }
+  .syntax-string { color: #0a6a32; }
+  .syntax-number { color: #953800; }
+  .syntax-comment { color: #57606a; }
+  .syntax-operator { color: #cf222e; }
+  .syntax-command { color: #0550ae; }
+  .inline-code { color: #24292f; background: #eef4ff; border: 1px solid #b6d5ff; border-radius: .25em; padding: .05em .28em; font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: .92em; }
+  html[data-theme="dark"] .code-block { background: var(--code-bg); color: var(--code-text); border-color: var(--code-border); }
+  html[data-theme="dark"] .inline-code { color: var(--code-text); background: var(--inline-bg); border-color: var(--inline-border); }
+  html[data-theme="dark"] .syntax-keyword, html[data-theme="dark"] .syntax-operator { color: #c792ea; }
+  html[data-theme="dark"] .syntax-type, html[data-theme="dark"] .syntax-function, html[data-theme="dark"] .syntax-command { color: #82aaff; }
+  html[data-theme="dark"] .syntax-string { color: #addb67; }
+  html[data-theme="dark"] .syntax-number { color: #f78c6c; }
+  html[data-theme="dark"] .syntax-comment { color: #a6accd; }
+</style>
+
+<style>
+  :root { --docs-accent: var(--accent, #0550ae); --ok: #1a7f37; --ok-bg: #dafbe1; --bad: #cf222e; --bad-bg: #ffebe9; }
+  html[data-theme="dark"] { --docs-accent: var(--accent, #82aaff); --ok: #3fb950; --ok-bg: #12261a; --bad: #f85149; --bad-bg: #2d1416; }
+  .back-link { display: inline-block; margin-bottom: .5rem; color: var(--docs-accent); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .subtitle { font-weight: 700; color: var(--muted); margin: 0 0 .25rem; }
+  .how-to { color: var(--muted); margin: .25rem 0 .75rem; }
+  .notice-callout { display: flex; align-items: center; gap: .9rem; margin: .5rem 0 .9rem; padding: .7rem 1rem .7rem .7rem; background: color-mix(in srgb, var(--docs-accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--docs-accent) 35%, var(--border)); border-left: 4px solid var(--docs-accent); border-radius: .6rem; }
+  .notice-callout img { flex: none; width: 5.5rem; height: auto; }
+  .notice-callout p { margin: 0; font-weight: 600; line-height: 1.6; color: var(--text); }
+  @media (max-width: 30rem) { .notice-callout img { width: 4rem; } }
+  h1 .course-name { display: table; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: .4rem; font-size: .95rem; background: color-mix(in srgb, var(--docs-accent) 14%, transparent); color: var(--docs-accent); }
+  .copyright-footer { max-width: 52rem; margin: 2.5rem auto 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+  .copyright-footer a { color: var(--docs-accent); }
+  .scoreboard { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .5rem 0 1rem; padding: .6rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; font-size: .92rem; }
+  .scoreboard strong { color: var(--docs-accent); }
+  .question .option { cursor: pointer; border-radius: .4rem; padding: .1rem .4rem; }
+  .question .option:hover { background: color-mix(in srgb, var(--docs-accent) 8%, transparent); }
+  .question .option input { margin: 0 .5rem 0 0; accent-color: var(--docs-accent); cursor: pointer; }
+  .question .option.chosen { background: color-mix(in srgb, var(--docs-accent) 12%, transparent); }
+  .question.done .option { cursor: default; }
+  .question.done .option.is-answer { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+  .question.correct { border-color: var(--ok); }
+  .question.revealed { border-color: var(--bad); }
+  .quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .quiz-btn { font: inherit; font-size: .9rem; padding: .25rem .9rem; border: 1px solid var(--docs-accent); border-radius: 999px; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .quiz-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .feedback { font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.bad { color: var(--bad); }
+  .download-hint { font-size: .85rem; color: var(--muted); }
+  .mode-switch { display: inline-flex; border: 1px solid var(--docs-accent); border-radius: 999px; overflow: hidden; }
+  .mode-btn { font: inherit; font-size: .88rem; padding: .2rem .8rem; border: 0; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .mode-btn[aria-pressed="true"] { background: var(--docs-accent); color: var(--surface); font-weight: 700; }
+  .check-all-btn, .batch-summary { display: none; }
+  .check-all .check-all-btn { display: inline-block; font-weight: 700; }
+  .check-all .batch-summary { display: inline; font-weight: 600; color: var(--docs-accent); }
+  .check-all .quiz-btn.check { display: none; }
+  .check-all-footer { text-align: center; margin: 1.5rem 0 0; }
+  .question { position: relative; }
+  .question h2 { padding-right: 2.6rem; }
+  .copy-q { position: absolute; top: .75rem; right: .75rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); color: var(--muted); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1; }
+  .copy-q:hover, .copy-q:focus-visible { color: var(--docs-accent); border-color: var(--docs-accent); }
+  .copy-q svg { width: 1.05rem; height: 1.05rem; }
+  .copy-q .copied { display: none; }
+  .copy-q[hidden] { display: none; }
+  .copy-q.done { color: var(--ok); border-color: var(--ok); }
+  .assessment { max-width: none; width: 70%; }
+  @media (max-width: 60rem) { .assessment { width: auto; } }
+  .copy-q.done .copied { display: block; position: absolute; top: calc(100% + .25rem); right: 0; padding: .15rem .45rem; border: 1px solid var(--ok); border-radius: .35rem; background: var(--surface); white-space: nowrap; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="切換為深色主題"
+  title="切換為深色主題" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+<main class="assessment" data-assessment-title="10-dart-unit05-20Q4p1">
+  <a class="back-link" href="index.html">← 回評量列表</a>
+  <h1><span class="course-name">APP 程式設計實務</span>10-dart-unit05-20Q4p1</h1>
+  <p class="subtitle">課前前測：例外處理、enum、extension 與集合語法</p>
+  <p class="how-to">每題請選出一個答案。可選「逐題檢查」，每題選好就按「檢查答案」；或選「全部一次檢查」，全部作答後按「全部檢查」一次批改。答錯可以再試，試過 2 個不同的錯誤答案後才能看答案。</p>
+  <aside class="notice-callout"><img src="assets/yang28.png" alt="" width="240" height="203"><p>答對 60% 以上的題目（看答案的不算）後，可以下載含答案的 HTML 檔。作答紀錄不會保存，重新整理或離開頁面後會從頭開始。</p></aside>
+  <div class="scoreboard"><span class="mode-switch" role="group" aria-label="檢查方式"><button type="button" class="mode-btn" data-mode="one" aria-pressed="true">逐題檢查</button><button type="button" class="mode-btn" data-mode="all" aria-pressed="false">全部一次檢查</button></span><span class="progress"></span><button type="button" class="quiz-btn check-all-btn">全部檢查</button><span class="batch-summary" aria-live="polite"></span><button type="button" class="quiz-btn reset">重新作答</button><button type="button" class="quiz-btn download" disabled>下載含答案</button><span class="download-hint"></span></div>
+  <section class="questions" aria-label="選擇題">
+    <article class="question" data-question-id="q01">
+      <div class="problem-statement stem">
+        <h2>01 執行下面這段程式，結果為何？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">for</span> (<span class="syntax-keyword">var</span> s <span class="syntax-keyword">in</span> [<span class="syntax-string">'12.0'</span>, <span class="syntax-string">'abc'</span>, <span class="syntax-string">'15.5'</span>]) {
+    <span class="syntax-function">print</span>(<span class="syntax-type">double</span>.<span class="syntax-function">parse</span>(s));
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">印出 12.0 後因例外而停止，15.5 那一筆不會被處理</li>
+        <li class="option" data-option="B">印出 12.0 和 15.5，自動跳過 abc 那一筆</li>
+        <li class="option" data-option="C">依序印出 12.0、0.0、15.5</li>
+        <li class="option" data-option="D">無法通過編譯，一行都不會執行</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q02">
+      <div class="problem-statement stem">
+        <h2>02 在 <code class="inline-code language-dart"><span class="syntax-keyword">try</span></code> 區塊後面寫 <code class="inline-code language-dart"><span class="syntax-keyword">on</span> <span class="syntax-type">FormatException</span> { <span class="syntax-operator">...</span> }</code>，這個 <code class="inline-code language-dart"><span class="syntax-keyword">on</span></code> 子句的作用是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">接住所有種類的例外，不論是什麼型別</li>
+        <li class="option" data-option="B">只處理 FormatException 這一種例外，其他種類的例外不管</li>
+        <li class="option" data-option="C">只在 try 區塊完全沒有失敗時才執行</li>
+        <li class="option" data-option="D">把失敗的那一筆資料自動改成 0</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q03">
+      <div class="problem-statement stem">
+        <h2>03 執行下面這段程式，「收尾」總共會印出幾次？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">for</span> (<span class="syntax-keyword">var</span> t <span class="syntax-keyword">in</span> [<span class="syntax-string">'1.5'</span>, <span class="syntax-string">'x'</span>, <span class="syntax-string">'2.5'</span>, <span class="syntax-string">''</span>]) {
+    <span class="syntax-keyword">try</span> {
+      <span class="syntax-function">print</span>(<span class="syntax-type">double</span>.<span class="syntax-function">parse</span>(t));
+    } <span class="syntax-keyword">on</span> <span class="syntax-type">FormatException</span> {
+      <span class="syntax-function">print</span>(<span class="syntax-string">'略過'</span>);
+    } <span class="syntax-keyword">finally</span> {
+      <span class="syntax-function">print</span>(<span class="syntax-string">'收尾'</span>);
+    }
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">2 次</li>
+        <li class="option" data-option="B">1 次</li>
+        <li class="option" data-option="C">4 次</li>
+        <li class="option" data-option="D">0 次</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q04">
+      <div class="problem-statement stem">
+        <h2>04 執行下面這段程式，最後一行會印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">var</span> total <span class="syntax-operator">=</span> <span class="syntax-number">0.0</span>;
+  <span class="syntax-keyword">for</span> (<span class="syntax-keyword">var</span> item <span class="syntax-keyword">in</span> [<span class="syntax-string">'5'</span>, <span class="syntax-string">'七'</span>, <span class="syntax-string">'7'</span>]) {
+    <span class="syntax-keyword">try</span> {
+      total <span class="syntax-operator">+=</span> <span class="syntax-type">double</span>.<span class="syntax-function">parse</span>(item);
+    } <span class="syntax-keyword">catch</span> (e) {
+      <span class="syntax-function">print</span>(<span class="syntax-string">'無法轉換：$item'</span>);
+    }
+  }
+  <span class="syntax-function">print</span>(total);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">12</li>
+        <li class="option" data-option="B">5.0</li>
+        <li class="option" data-option="C">7.0</li>
+        <li class="option" data-option="D">12.0</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q05">
+      <div class="problem-statement stem">
+        <h2>05 有人把 <code class="inline-code language-dart"><span class="syntax-keyword">catch</span> (e) { }</code> 的大括號留空，裡面什麼都不寫。這樣做最主要的問題是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">程式不會當掉，但永遠不知道有幾筆資料壞掉</li>
+        <li class="option" data-option="B">分析器會把空的 catch 當成編譯錯誤</li>
+        <li class="option" data-option="C">例外會自動往上丟給呼叫的人處理</li>
+        <li class="option" data-option="D">壞掉的資料會被自動修正成正確的數值</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q06">
+      <div class="problem-statement stem">
+        <h2>06 有人把 main 裡的所有程式碼都包進同一個大 <code class="inline-code language-dart"><span class="syntax-keyword">try</span></code> 裡。這種寫法的主要缺點是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">包在 try 裡的程式碼一律不會被執行</li>
+        <li class="option" data-option="B">出錯時很難知道是哪一行失敗，錯誤訊息比較沒有用</li>
+        <li class="option" data-option="C">Dart 規定一支程式只能有一個 try</li>
+        <li class="option" data-option="D">大範圍的 try 會讓 finally 失效</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q07">
+      <div class="problem-statement stem">
+        <h2>07 一個函式負責轉換使用者在搜尋框輸入的溫度文字。打錯字是常有的事，呼叫這個函式的人也已經準備好處理「沒有數值」的情況。轉換失敗時，這個函式比較適合怎麼做？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">一律丟出例外，例如用 <code class="inline-code language-dart"><span class="syntax-type">double</span>.<span class="syntax-function">parse</span>(text)</code> 轉換</li>
+        <li class="option" data-option="B">印出錯誤訊息後結束整支程式</li>
+        <li class="option" data-option="C">回傳 null，例如用 <code class="inline-code language-dart"><span class="syntax-type">double</span>.<span class="syntax-function">tryParse</span>(text)</code> 轉換</li>
+        <li class="option" data-option="D">回傳 0，讓呼叫的人以為讀到 0 度</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q08">
+      <div class="problem-statement stem">
+        <h2>08 想定義自己的例外型別 <code class="inline-code language-dart"><span class="syntax-type">GateException</span></code>，並帶有 gateId 與 reason 兩個欄位。依 Dart 的寫法，這個型別的宣告應該怎麼開頭？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A"><code class="inline-code language-dart"><span class="syntax-keyword">enum</span> <span class="syntax-type">GateException</span> <span class="syntax-keyword">implements</span> <span class="syntax-type">Exception</span> {</code></li>
+        <li class="option" data-option="B"><code class="inline-code language-dart"><span class="syntax-keyword">extension</span> <span class="syntax-type">GateException</span> <span class="syntax-keyword">on</span> <span class="syntax-type">Exception</span> {</code></li>
+        <li class="option" data-option="C"><code class="inline-code language-dart"><span class="syntax-keyword">class</span> <span class="syntax-type">GateException</span> <span class="syntax-keyword">rethrow</span> <span class="syntax-type">Exception</span> {</code></li>
+        <li class="option" data-option="D"><code class="inline-code language-dart"><span class="syntax-keyword">class</span> <span class="syntax-type">GateException</span> <span class="syntax-keyword">implements</span> <span class="syntax-type">Exception</span> {</code></li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q09">
+      <div class="problem-statement stem">
+        <h2>09 在 catch 區塊裡先記錄錯誤，再把同一個例外交給上一層。用 <code class="inline-code language-dart"><span class="syntax-keyword">rethrow</span></code> 而不用 <code class="inline-code language-dart"><span class="syntax-keyword">throw</span> e</code> 的理由是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">rethrow 會保留原本的呼叫堆疊，throw e 會遺失</li>
+        <li class="option" data-option="B">rethrow 會把例外轉成 null 回傳給上一層</li>
+        <li class="option" data-option="C">throw e 丟出的例外，上一層一律接不住</li>
+        <li class="option" data-option="D">rethrow 會自動重新執行剛剛失敗的那一行</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q10">
+      <div class="problem-statement stem">
+        <h2>10 假設自訂例外 <code class="inline-code language-dart"><span class="syntax-type">PumpException</span></code> 已經定義好，建構時傳入一段原因文字，並存在欄位 <code class="inline-code language-dart"><span class="syntax-function">reason</span></code>。執行下面這段程式，會依序印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-type">double</span> <span class="syntax-function">checkFlow</span>(<span class="syntax-type">double</span> v) {
+  <span class="syntax-keyword">if</span> (v <span class="syntax-operator">&lt;</span> <span class="syntax-number">0</span>) {
+    <span class="syntax-keyword">throw</span> <span class="syntax-type">PumpException</span>(<span class="syntax-string">'流量為負值'</span>);
+  }
+  <span class="syntax-keyword">return</span> v;
+}
+
+<span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">for</span> (<span class="syntax-keyword">var</span> v <span class="syntax-keyword">in</span> [<span class="syntax-number">3.0</span>, <span class="syntax-operator">-</span><span class="syntax-number">1.0</span>, <span class="syntax-number">4.0</span>]) {
+    <span class="syntax-keyword">try</span> {
+      <span class="syntax-function">print</span>(<span class="syntax-function">checkFlow</span>(v));
+    } <span class="syntax-keyword">on</span> <span class="syntax-type">PumpException</span> <span class="syntax-keyword">catch</span> (e) {
+      <span class="syntax-function">print</span>(<span class="syntax-string">'異常：${e.reason}'</span>);
+    }
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">3.0、異常：流量為負值，接著程式停止</li>
+        <li class="option" data-option="B">3.0、異常：流量為負值、4.0</li>
+        <li class="option" data-option="C">3.0、-1.0、4.0</li>
+        <li class="option" data-option="D">異常：流量為負值、3.0、4.0</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q11">
+      <div class="problem-statement stem">
+        <h2>11 原本用字串 '警報'、'警戒'、'danger' 表示同一種狀態，常常混用又打錯字。改用 enum 最主要的好處是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">enum 可以在程式執行時隨意新增新的狀態</li>
+        <li class="option" data-option="B">enum 會自動把狀態名稱翻譯成中文</li>
+        <li class="option" data-option="C">所有可能的狀態都列出來，打錯字在寫程式時就會被抓到</li>
+        <li class="option" data-option="D">enum 的狀態比較時不分大小寫</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q12">
+      <div class="problem-statement stem">
+        <h2>12 下面這段 switch 運算式漏寫了 <code class="inline-code language-dart"><span class="syntax-type">Light</span>.green</code>。寫程式時會發生什麼事？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">enum</span> <span class="syntax-type">Light</span> { red, yellow, green }
+
+<span class="syntax-type">String</span> <span class="syntax-function">action</span>(<span class="syntax-type">Light</span> l) <span class="syntax-operator">=&gt;</span> <span class="syntax-keyword">switch</span> (l) {
+  <span class="syntax-type">Light</span>.red <span class="syntax-operator">=&gt;</span> <span class="syntax-string">'停'</span>,
+  <span class="syntax-type">Light</span>.yellow <span class="syntax-operator">=&gt;</span> <span class="syntax-string">'慢'</span>,
+};</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">green 會自動得到空字串，不會有任何提示</li>
+        <li class="option" data-option="B">遇到 green 時會自動套用第一個 case 的 '停'</li>
+        <li class="option" data-option="C">要等使用者實際遇到 green 才會發現問題</li>
+        <li class="option" data-option="D">分析器會提醒這個 switch 沒有處理到所有狀態</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q13">
+      <div class="problem-statement stem">
+        <h2>13 執行下面這段使用加強版 enum 的程式，會印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">enum</span> <span class="syntax-type">Fan</span> {
+  <span class="syntax-function">off</span>(<span class="syntax-string">'關閉'</span>, <span class="syntax-number">0</span>),
+  <span class="syntax-function">low</span>(<span class="syntax-string">'弱風'</span>, <span class="syntax-number">1</span>),
+  <span class="syntax-function">high</span>(<span class="syntax-string">'強風'</span>, <span class="syntax-number">2</span>);
+
+  <span class="syntax-keyword">const</span> <span class="syntax-type">Fan</span>(<span class="syntax-keyword">this</span>.label, <span class="syntax-keyword">this</span>.speed);
+
+  <span class="syntax-keyword">final</span> <span class="syntax-type">String</span> label;
+  <span class="syntax-keyword">final</span> <span class="syntax-type">int</span> speed;
+
+  <span class="syntax-type">bool</span> <span class="syntax-keyword">get</span> isStrong <span class="syntax-operator">=&gt;</span> speed <span class="syntax-operator">&gt;=</span> <span class="syntax-number">2</span>;
+}
+
+<span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-function">print</span>(<span class="syntax-string">'${Fan.low.label} ${Fan.low.isStrong}'</span>);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">弱風 false</li>
+        <li class="option" data-option="B">弱風 true</li>
+        <li class="option" data-option="C">low false</li>
+        <li class="option" data-option="D">1 false</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q14">
+      <div class="problem-statement stem">
+        <h2>14 要在 APP 的下拉選單列出 <code class="inline-code language-dart"><span class="syntax-keyword">enum</span> <span class="syntax-type">Size</span> { small, medium, large }</code> 的全部狀態，應該用哪個寫法取得？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A"><code class="inline-code language-dart"><span class="syntax-type">Size</span>.all</code></li>
+        <li class="option" data-option="B"><code class="inline-code language-dart"><span class="syntax-type">Size</span>.values</code></li>
+        <li class="option" data-option="C"><code class="inline-code language-dart"><span class="syntax-type">Size</span>.items</code></li>
+        <li class="option" data-option="D"><code class="inline-code language-dart"><span class="syntax-type">Size</span>.list</code></li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q15">
+      <div class="problem-statement stem">
+        <h2>15 Dart 內建的 <code class="inline-code language-dart"><span class="syntax-type">double</span></code>、<code class="inline-code language-dart"><span class="syntax-type">String</span></code> 型別，我們改不了它們的原始碼。<code class="inline-code language-dart"><span class="syntax-keyword">extension</span></code> 能幫我們做到什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">把 double 改寫成我們自訂的新類別</li>
+        <li class="option" data-option="B">讓 String 自動變成可以為 null 的型別</li>
+        <li class="option" data-option="C">不改原本的型別，替它加上自己需要的方法</li>
+        <li class="option" data-option="D">讓 double 的數值在執行時自動四捨五入</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q16">
+      <div class="problem-statement stem">
+        <h2>16 執行下面這段替 int 加上 getter 的程式，會印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">extension</span> <span class="syntax-type">Doubler</span> <span class="syntax-keyword">on</span> <span class="syntax-type">int</span> {
+  <span class="syntax-type">int</span> <span class="syntax-keyword">get</span> twice <span class="syntax-operator">=&gt;</span> <span class="syntax-keyword">this</span> <span class="syntax-operator">*</span> <span class="syntax-number">2</span>;
+}
+
+<span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-function">print</span>(<span class="syntax-number">21</span>.twice);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">21</li>
+        <li class="option" data-option="B">441</li>
+        <li class="option" data-option="C">分析器報錯：int 沒有 twice</li>
+        <li class="option" data-option="D">42</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q17">
+      <div class="problem-statement stem">
+        <h2>17 下面這段程式用 ... 合併清單，執行後會印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">var</span> warm <span class="syntax-operator">=</span> [<span class="syntax-string">'紅'</span>, <span class="syntax-string">'橙'</span>];
+  <span class="syntax-keyword">var</span> cool <span class="syntax-operator">=</span> [<span class="syntax-string">'藍'</span>];
+  <span class="syntax-function">print</span>([<span class="syntax-operator">...</span>warm, <span class="syntax-string">'白'</span>, <span class="syntax-operator">...</span>cool]);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">[紅, 橙, 白, 藍]</li>
+        <li class="option" data-option="B">[[紅, 橙], 白, [藍]]</li>
+        <li class="option" data-option="C">[紅, 橙, 藍, 白]</li>
+        <li class="option" data-option="D">[白]</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q18">
+      <div class="problem-statement stem">
+        <h2>18 下面這段程式用 ...? 展開一個可能為 null 的清單，執行後會印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-type">List</span><span class="syntax-operator">&lt;</span><span class="syntax-type">int</span><span class="syntax-operator">&gt;</span><span class="syntax-operator">?</span> <span class="syntax-function">bonus</span>(<span class="syntax-type">bool</span> given) <span class="syntax-operator">=&gt;</span> given <span class="syntax-operator">?</span> [<span class="syntax-number">9</span>] : <span class="syntax-keyword">null</span>;
+
+<span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-function">print</span>([<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-operator">...?</span><span class="syntax-function">bonus</span>(<span class="syntax-keyword">false</span>)]);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">[1, 2, null]</li>
+        <li class="option" data-option="B">[1, 2]</li>
+        <li class="option" data-option="C">[1, 2, 9]</li>
+        <li class="option" data-option="D">執行時丟出例外，程式停止</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q19">
+      <div class="problem-statement stem">
+        <h2>19 下面這段程式在清單裡使用 if 元素，執行後會印出什麼？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">var</span> isVip <span class="syntax-operator">=</span> <span class="syntax-keyword">false</span>;
+  <span class="syntax-function">print</span>([<span class="syntax-string">'首頁'</span>, <span class="syntax-keyword">if</span> (isVip) <span class="syntax-string">'貴賓區'</span>, <span class="syntax-string">'登出'</span>]);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">[首頁, false, 登出]</li>
+        <li class="option" data-option="B">[首頁, 貴賓區, 登出]</li>
+        <li class="option" data-option="C">[首頁, 登出]</li>
+        <li class="option" data-option="D">[首頁, null, 登出]</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q20">
+      <div class="problem-statement stem">
+        <h2>20 用 for 元素逐筆產生清單項目時，執行下面這段程式印出的數字是多少？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">main</span>() {
+  <span class="syntax-keyword">var</span> rooms <span class="syntax-operator">=</span> [<span class="syntax-number">101</span>, <span class="syntax-number">102</span>];
+  <span class="syntax-keyword">var</span> lines <span class="syntax-operator">=</span> [<span class="syntax-string">'教室清單'</span>, <span class="syntax-keyword">for</span> (<span class="syntax-keyword">var</span> r <span class="syntax-keyword">in</span> rooms) <span class="syntax-string">'$r 室'</span>];
+  <span class="syntax-function">print</span>(lines.length);
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">2</li>
+        <li class="option" data-option="B">1</li>
+        <li class="option" data-option="C">4</li>
+        <li class="option" data-option="D">3</li>
+      </ol>
+    </article>
+  </section>
+  <p class="check-all-footer"><button type="button" class="quiz-btn check-all-btn">全部檢查</button></p>
+</main>
+<footer class="copyright-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.querySelector(".theme-toggle");
+  const icon = button.querySelector("[aria-hidden='true']");
+  const setTheme = (theme) => {
+    const dark = theme === "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
+    button.title = button.getAttribute("aria-label");
+    button.setAttribute("aria-pressed", String(dark));
+    icon.textContent = dark ? "☀" : "☾";
+    try { localStorage.setItem("assessment-theme", root.dataset.theme); } catch (error) {}
+  };
+  let stored = null;
+  try { stored = localStorage.getItem("assessment-theme"); } catch (error) {}
+  setTheme(stored === "dark" ? "dark" : "light");
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
+<script>
+(() => {
+  const TAG = "10-dart-unit05-20Q4p1", MULTI = false, REVEAL_AFTER = 2;
+  const CONTEXT = "APP 程式設計實務 · 課前前測：例外處理、enum、extension 與集合語法", COPYRIGHT = "© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。", PASS_RATIO = 0.6;
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="copied">已複製</span>';
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  };
+  const KEY = atob("4+9+AWrZMP57tOYt4CnT7Q==").split("").map((c) => c.charCodeAt(0));
+  const answers = JSON.parse(String.fromCharCode(...atob("uM0/I0b5ErxZmMYPowv/zcGrXC1K+3HcV5TEb8IF88+gzVIhSJ0S0luWpw/MCfGvwcNeIyn7HN5Z8MQBwAuSz8/PXENI9RDcOJbKDcJt8cHDzT8jRvkSvFmYxg+jC//NwatcXA==").split("").map((c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length])));
+  // Progress lives only while the page is open; nothing is saved (the site is static and
+  // shared computers reset), so every visit starts fresh.
+  const state = {};
+  const qs = [...document.querySelectorAll(".question")];
+  const board = document.querySelector(".scoreboard");
+
+  const refresh = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const first = vals.filter((v) => v.result === "correct" && v.tries === 1).length;
+    const shown = vals.filter((v) => v.result === "revealed").length;
+    board.querySelector(".progress").innerHTML =
+      `完成 <strong>${correct + shown}</strong>／${qs.length} 題　答對 <strong>${correct}</strong>（一次就對 ${first}）　看答案 ${shown}`;
+    // The answer sheet unlocks once enough questions are answered correctly (看答案 does not count).
+    const need = Math.ceil(qs.length * PASS_RATIO);
+    const dl = board.querySelector(".download");
+    dl.disabled = correct < need;
+    dl.title = dl.disabled
+      ? `答對 ${need} 題（${Math.round(PASS_RATIO * 100)}%）以上才能下載，目前答對 ${correct} 題`
+      : "下載題目與答案（HTML 檔）";
+    board.querySelector(".download-hint").textContent = dl.disabled ? `答對 ${correct}／${need} 題後可下載` : "";
+  };
+
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const downloadSheet = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const blocks = items.map(({ q, rec, opts }, n) => {
+      const stem = q.querySelector(".stem").cloneNode(true);
+      stem.querySelectorAll("img").forEach((img) => img.setAttribute("src", img.src));
+      const ans = answers[n];
+      const status = rec.result === "correct" ? `答對（第 ${rec.tries} 次）`
+        : rec.result === "revealed" ? "看過答案" : rec.tries ? "尚未答對" : "未作答";
+      const lis = opts.map((li) => {
+        const L = li.dataset.option, hit = ans.includes(L);
+        return `<li class="${hit ? "ans" : ""}"><b>${L}.</b> ${esc(li.textContent.trim())}${hit ? " ✓" : ""}</li>`;
+      }).join("");
+      return `<article><div class="stem">${stem.innerHTML}</div><ul>${lis}</ul>` +
+        `<p class="key">答案：${ans.split("").join("、")}<span class="st">我的結果：${status}</span></p></article>`;
+    }).join("");
+    const when = new Date().toLocaleString("zh-TW", { hour12: false });
+    const doc = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(TAG)}（含答案）</title><style>` +
+      `:root{color-scheme:light dark;--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#4a5568;--line:#d0d7de;--ok:#1a7f37;--ok-bg:#dafbe1;--code:#f6f8fa}` +
+      `@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4b2;--line:#334155;--ok:#3fb950;--ok-bg:#12261a;--code:#0d2538}}` +
+      `body{margin:0;padding:1.5rem 1rem 3rem;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}` +
+      `main{max-width:52rem;margin:0 auto}h1{font-size:1.4rem;margin:0 0 .25rem}.meta{color:var(--muted);margin:0 0 1rem}` +
+      `article{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.1rem;margin:.8rem 0}` +
+      `.stem h2{font-size:1rem;margin:0 0 .4rem}pre{background:var(--code);padding:.6rem .8rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}img{max-width:100%}` +
+      `ul{list-style:none;margin:.4rem 0;padding:0}li{padding:.1rem .4rem;border-radius:.3rem}li.ans{background:var(--ok-bg);color:var(--ok);font-weight:600}` +
+      `.key{margin:.5rem 0 0;padding-top:.4rem;border-top:1px dashed var(--line);font-weight:700;color:var(--ok);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}` +
+      `.st{font-weight:400;color:var(--muted)}footer{max-width:52rem;margin:2rem auto 0;color:var(--muted);font-size:.8rem;text-align:center}` +
+      `</style></head><body><main><h1>${esc(TAG)}（含答案）</h1>` +
+      `<p class="meta">${esc(CONTEXT)}<br>下載時間：${esc(when)}　答對 ${correct}／${qs.length} 題</p>${blocks}</main>` +
+      `<footer>${COPYRIGHT}</footer></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${TAG}-answers.html` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const finish = (q, ans, result, tries, msg) => {
+    q.classList.add("done", result);
+    q.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+    q.querySelectorAll(".option").forEach((li) => li.classList.toggle("is-answer", ans.includes(li.dataset.option)));
+    q.querySelectorAll(".quiz-btn").forEach((b) => b.remove());
+    const fb = q.querySelector(".feedback");
+    fb.className = "feedback " + (result === "correct" ? "ok" : "bad");
+    fb.textContent = msg || (result === "correct"
+      ? (tries === 1 ? "答對了！一次就答對。" : `答對了！（第 ${tries} 次）`)
+      : `正確答案：${ans.split("").join("、")}`);
+  };
+
+  const items = qs.map((q, n) => {
+    const id = q.dataset.questionId || String(n + 1);
+    const ans = answers[n];
+    const opts = [...q.querySelectorAll(".option")];
+    opts.forEach((li) => {
+      const input = document.createElement("input");
+      input.type = MULTI ? "checkbox" : "radio";
+      input.name = "q-" + id;
+      input.value = li.dataset.option;
+      li.prepend(input);
+      li.addEventListener("click", (e) => {
+        if (input.disabled) return;
+        if (e.target !== input) input.checked = MULTI ? !input.checked : true;
+        input.dispatchEvent(new Event("change"));
+      });
+      input.addEventListener("change", () => {
+        opts.forEach((o) => o.classList.toggle("chosen", o.querySelector("input").checked));
+        check.disabled = !q.querySelector("input:checked");
+        if (!q.classList.contains("done")) { fb.textContent = ""; fb.className = "feedback"; }
+      });
+    });
+    const bar = document.createElement("div");
+    bar.className = "quiz-actions";
+    bar.innerHTML = '<button type="button" class="quiz-btn check" disabled>檢查答案</button>' +
+      '<button type="button" class="quiz-btn show" hidden>看答案</button><span class="feedback" aria-live="polite"></span>';
+    q.querySelector(".options").after(bar);
+    const check = bar.querySelector(".check"), show = bar.querySelector(".show"), fb = bar.querySelector(".feedback");
+    const rec = state[id] || (state[id] = { tries: 0 });
+    // Returns "done" (already finished), "empty" (nothing picked, no try counted), "correct" or "wrong".
+    const grade = () => {
+      if (rec.result) return "done";
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).sort().join("");
+      if (!picked) {
+        fb.className = "feedback bad";
+        fb.textContent = "尚未作答";
+        return "empty";
+      }
+      // Only a new wrong answer counts as a try, so re-checking the same one cannot unlock 看答案.
+      rec.wrong = rec.wrong || [];
+      if (picked !== ans && rec.wrong.includes(picked)) {
+        fb.className = "feedback bad";
+        fb.textContent = `這個答案試過了，換個想法再試。已試 ${rec.tries} 次`;
+        return "wrong";
+      }
+      rec.tries += 1;
+      copy.hidden = false;
+      if (picked !== ans) rec.wrong.push(picked);
+      if (picked === ans) {
+        rec.result = "correct";
+        finish(q, ans, "correct", rec.tries);
+        return "correct";
+      }
+      fb.className = "feedback bad";
+      fb.textContent = MULTI ? `還不對（有選錯或漏選），再想想。已試 ${rec.tries} 次` : `還不對，再想想。已試 ${rec.tries} 次`;
+      if (rec.tries >= REVEAL_AFTER) show.hidden = false;
+      return "wrong";
+    };
+    check.addEventListener("click", () => { grade(); refresh(); });
+    show.addEventListener("click", () => {
+      rec.result = "revealed";
+      finish(q, ans, "revealed", rec.tries);
+      refresh();
+    });
+    // Copy the question as a ready-to-paste prompt for an AI tutor. The button appears only after
+    // the question has been checked once, and the answer is included only after it is finished.
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-q";
+    copy.hidden = true;
+    copy.title = "複製題目，貼給 AI 請它引導你";
+    copy.setAttribute("aria-label", copy.title);
+    copy.innerHTML = COPY_ICON;
+    q.prepend(copy);
+    copy.addEventListener("click", async () => {
+      const stem = q.querySelector(".stem").innerText.trim();
+      const lines = opts.map((li) => `${li.dataset.option}. ${li.textContent.trim()}`);
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).join("、");
+      const tried = (rec.wrong || []).map((w) => w.split("").join("、")).join("；");
+      const mine = [];
+      if (picked && !rec.result) mine.push(`我目前選的是：${picked}`);
+      if (tried) mine.push(`我試過但不對的答案：${tried}`);
+      if (rec.result) mine.push(`正確答案是：${ans.split("").join("、")}`);
+      const ask = rec.result
+        ? "請當我的家教，用提問一步步引導我理解這一題為什麼是這個答案，以及其他選項錯在哪裡。"
+        : "請當我的家教，用提問一步步引導我想通這一題，先不要直接告訴我答案。";
+      const text = [ask,
+        `（${CONTEXT}；${MULTI ? "複選題，可能有 1 個以上正確選項" : "單選題"}）`, "", stem, ...lines,
+        ...(mine.length ? ["", ...mine] : [])].join("\n");
+      if (await copyText(text)) {
+        copy.classList.add("done");
+        setTimeout(() => copy.classList.remove("done"), 1600);
+      }
+    });
+    return { q, grade, rec, opts };
+  });
+
+  // 檢查方式: one question at a time, or all answered questions at once.
+  const summary = board.querySelector(".batch-summary");
+  const setMode = (mode) => {
+    document.body.classList.toggle("check-all", mode === "all");
+    board.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    summary.textContent = "";
+  };
+  setMode("one");
+  board.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  const checkAll = () => {
+    const count = { correct: 0, wrong: 0, empty: 0 };
+    let first = null;
+    items.forEach(({ q, grade }) => {
+      const r = grade();
+      if (r in count) count[r] += 1;
+      if (!first && (r === "wrong" || r === "empty")) first = q;
+    });
+    refresh();
+    summary.textContent = count.correct + count.wrong + count.empty === 0
+      ? "全部完成了！"
+      : `本次：答對 ${count.correct} 題，還不對 ${count.wrong} 題，未作答 ${count.empty} 題`;
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.querySelectorAll(".check-all-btn").forEach((b) => b.addEventListener("click", checkAll));
+
+  board.querySelector(".download").addEventListener("click", downloadSheet);
+  board.querySelector(".reset").addEventListener("click", () => {
+    location.reload();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

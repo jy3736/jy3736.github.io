@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14-flutter-unit02-20Q4p1 · APP 程式設計實務</title>
+<style>
+  :root { color-scheme: light; --page-bg: #f4f7fb; --surface: #fff; --text: #172033; --muted: #4a5a75; --border: #d7e0ee; --code-bg: #f6f8fa; --code-text: #24292f; --code-border: #d0d7de; --inline-bg: #eef4ff; --inline-border: #b6d5ff; --answer-bg: #eef7f0; --answer-text: #14532d; }
+  html[data-theme="dark"] { color-scheme: dark; --page-bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #9fb0c8; --border: #2b3546; --code-bg: #0d2538; --code-text: #d6deeb; --code-border: #334155; --inline-bg: #172a45; --inline-border: #36557a; --answer-bg: #10261a; --answer-text: #a7e8bd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2.5rem 1rem 4rem; background: var(--page-bg); color: var(--text); font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.75; }
+  .assessment { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; letter-spacing: .01em; border-bottom: 2px solid var(--border); padding-bottom: .6rem; }
+  .question { background: var(--surface); border: 1px solid var(--border); border-radius: .7rem; padding: 1.1rem 1.3rem; margin: 1.1rem 0; }
+  .question h2 { font-size: 1.05rem; margin: 0 0 .6rem; line-height: 1.7; }
+  .options { margin: .5rem 0 .8rem; padding-left: 1.6rem; }
+  .option { margin: .28rem 0; }
+  .answer-key { display: block; margin: 0; padding: .35rem .7rem; border-radius: .4rem; background: var(--answer-bg); color: var(--answer-text); font-weight: 600; width: fit-content; }
+  .note { color: var(--muted); font-size: .95rem; }
+  .theme-toggle { position: fixed; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; border: 1px solid var(--code-border); border-radius: 999px; background: var(--surface); color: #0550ae; cursor: pointer; font-size: 1.2rem; }
+  html[data-theme="dark"] .theme-toggle { color: #82aaff; }
+  .code-block { background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; border-radius: .5rem; padding: .8rem 1rem; overflow-x: auto; font-size: .93rem; line-height: 1.6; }
+  .code-block code { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+  .syntax-keyword { color: #8250df; }
+  .syntax-type { color: #0550ae; }
+  .syntax-function { color: #0550ae; }
+  .syntax-string { color: #0a6a32; }
+  .syntax-number { color: #953800; }
+  .syntax-comment { color: #57606a; }
+  .syntax-operator { color: #cf222e; }
+  .syntax-command { color: #0550ae; }
+  .inline-code { color: #24292f; background: #eef4ff; border: 1px solid #b6d5ff; border-radius: .25em; padding: .05em .28em; font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: .92em; }
+  html[data-theme="dark"] .code-block { background: var(--code-bg); color: var(--code-text); border-color: var(--code-border); }
+  html[data-theme="dark"] .inline-code { color: var(--code-text); background: var(--inline-bg); border-color: var(--inline-border); }
+  html[data-theme="dark"] .syntax-keyword, html[data-theme="dark"] .syntax-operator { color: #c792ea; }
+  html[data-theme="dark"] .syntax-type, html[data-theme="dark"] .syntax-function, html[data-theme="dark"] .syntax-command { color: #82aaff; }
+  html[data-theme="dark"] .syntax-string { color: #addb67; }
+  html[data-theme="dark"] .syntax-number { color: #f78c6c; }
+  html[data-theme="dark"] .syntax-comment { color: #a6accd; }
+  .syntax-property { color: #116329; }
+  html[data-theme="dark"] .syntax-property { color: #7fdbca; }
+</style>
+
+<style>
+  :root { --docs-accent: var(--accent, #0550ae); --ok: #1a7f37; --ok-bg: #dafbe1; --bad: #cf222e; --bad-bg: #ffebe9; }
+  html[data-theme="dark"] { --docs-accent: var(--accent, #82aaff); --ok: #3fb950; --ok-bg: #12261a; --bad: #f85149; --bad-bg: #2d1416; }
+  .back-link { display: inline-block; margin-bottom: .5rem; color: var(--docs-accent); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .subtitle { font-weight: 700; color: var(--muted); margin: 0 0 .25rem; }
+  .how-to { color: var(--muted); margin: .25rem 0 .75rem; }
+  .notice-callout { display: flex; align-items: center; gap: .9rem; margin: .5rem 0 .9rem; padding: .7rem 1rem .7rem .7rem; background: color-mix(in srgb, var(--docs-accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--docs-accent) 35%, var(--border)); border-left: 4px solid var(--docs-accent); border-radius: .6rem; }
+  .notice-callout img { flex: none; width: 5.5rem; height: auto; }
+  .notice-callout p { margin: 0; font-weight: 600; line-height: 1.6; color: var(--text); }
+  @media (max-width: 30rem) { .notice-callout img { width: 4rem; } }
+  h1 .course-name { display: table; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: .4rem; font-size: .95rem; background: color-mix(in srgb, var(--docs-accent) 14%, transparent); color: var(--docs-accent); }
+  .copyright-footer { max-width: 52rem; margin: 2.5rem auto 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+  .copyright-footer a { color: var(--docs-accent); }
+  .scoreboard { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .5rem 0 1rem; padding: .6rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; font-size: .92rem; }
+  .scoreboard strong { color: var(--docs-accent); }
+  .question .option { cursor: pointer; border-radius: .4rem; padding: .1rem .4rem; }
+  .question .option:hover { background: color-mix(in srgb, var(--docs-accent) 8%, transparent); }
+  .question .option input { margin: 0 .5rem 0 0; accent-color: var(--docs-accent); cursor: pointer; }
+  .question .option.chosen { background: color-mix(in srgb, var(--docs-accent) 12%, transparent); }
+  .question.done .option { cursor: default; }
+  .question.done .option.is-answer { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+  .question.correct { border-color: var(--ok); }
+  .question.revealed { border-color: var(--bad); }
+  .quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .quiz-btn { font: inherit; font-size: .9rem; padding: .25rem .9rem; border: 1px solid var(--docs-accent); border-radius: 999px; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .quiz-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .feedback { font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.bad { color: var(--bad); }
+  .download-hint { font-size: .85rem; color: var(--muted); }
+  .mode-switch { display: inline-flex; border: 1px solid var(--docs-accent); border-radius: 999px; overflow: hidden; }
+  .mode-btn { font: inherit; font-size: .88rem; padding: .2rem .8rem; border: 0; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .mode-btn[aria-pressed="true"] { background: var(--docs-accent); color: var(--surface); font-weight: 700; }
+  .check-all-btn, .batch-summary { display: none; }
+  .check-all .check-all-btn { display: inline-block; font-weight: 700; }
+  .check-all .batch-summary { display: inline; font-weight: 600; color: var(--docs-accent); }
+  .check-all .quiz-btn.check { display: none; }
+  .check-all-footer { text-align: center; margin: 1.5rem 0 0; }
+  .question { position: relative; }
+  .question h2 { padding-right: 2.6rem; }
+  .copy-q { position: absolute; top: .75rem; right: .75rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); color: var(--muted); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1; }
+  .copy-q:hover, .copy-q:focus-visible { color: var(--docs-accent); border-color: var(--docs-accent); }
+  .copy-q svg { width: 1.05rem; height: 1.05rem; }
+  .copy-q .copied { display: none; }
+  .copy-q[hidden] { display: none; }
+  .copy-q.done { color: var(--ok); border-color: var(--ok); }
+  .assessment { max-width: none; width: 70%; }
+  @media (max-width: 60rem) { .assessment { width: auto; } }
+  .copy-q.done .copied { display: block; position: absolute; top: calc(100% + .25rem); right: 0; padding: .15rem .45rem; border: 1px solid var(--ok); border-radius: .35rem; background: var(--surface); white-space: nowrap; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="切換為深色主題"
+  title="切換為深色主題" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+<main class="assessment" data-assessment-title="14-flutter-unit02-20Q4p1">
+  <a class="back-link" href="index.html">← 回評量列表</a>
+  <h1><span class="course-name">APP 程式設計實務</span>14-flutter-unit02-20Q4p1</h1>
+  <p class="subtitle">課前前測：認識 Flutter UI Widget</p>
+  <p class="how-to">每題請選出一個答案。可選「逐題檢查」，每題選好就按「檢查答案」；或選「全部一次檢查」，全部作答後按「全部檢查」一次批改。答錯可以再試，試過 2 個不同的錯誤答案後才能看答案。</p>
+  <aside class="notice-callout"><img src="assets/yang28.png" alt="" width="240" height="203"><p>答對 60% 以上的題目（看答案的不算）後，可以下載含答案的 HTML 檔。作答紀錄不會保存，重新整理或離開頁面後會從頭開始。</p></aside>
+  <div class="scoreboard"><span class="mode-switch" role="group" aria-label="檢查方式"><button type="button" class="mode-btn" data-mode="one" aria-pressed="true">逐題檢查</button><button type="button" class="mode-btn" data-mode="all" aria-pressed="false">全部一次檢查</button></span><span class="progress"></span><button type="button" class="quiz-btn check-all-btn">全部檢查</button><span class="batch-summary" aria-live="polite"></span><button type="button" class="quiz-btn reset">重新作答</button><button type="button" class="quiz-btn download" disabled>下載含答案</button><span class="download-hint"></span></div>
+  <section class="questions" aria-label="選擇題">
+    <article class="question" data-question-id="q01">
+      <div class="problem-statement stem">
+        <h2>01 在 Flutter 中，文字、圖示是 widget，置中、留白這些看不見的排版設定也是 widget；把小 widget 放進大 widget 裡組成一棵樹。這種做法叫做什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">組合（composition）</li>
+        <li class="option" data-option="B">繼承（inheritance）</li>
+        <li class="option" data-option="C">熱重載（hot reload）</li>
+        <li class="option" data-option="D">序列化（serialization）</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q02">
+      <div class="problem-statement stem">
+        <h2>02 在 Flutter APP 中，<code class="inline-code language-dart"><span class="syntax-function">runApp</span>()</code> 負責什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">提供 Material 主題等整體設定</li>
+        <li class="option" data-option="B">把傳入的 widget 變成整棵樹的根，並顯示在螢幕上</li>
+        <li class="option" data-option="C">提供一頁畫面的標題列、內容區與浮動按鈕位置</li>
+        <li class="option" data-option="D">在測試環境中模擬使用者點按</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q03">
+      <div class="problem-statement stem">
+        <h2>03 用 <code class="inline-code language-shell shell-command"><span class="syntax-command">flutter</span> run -d chrome</code> 執行 APP 後，你改完程式並存檔，想在保留目前狀態的情況下更新畫面。下列做法何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">在終端機按大寫 R，做 hot restart</li>
+        <li class="option" data-option="B">重新執行 <code class="inline-code language-shell shell-command"><span class="syntax-command">flutter</span> pub get</code></li>
+        <li class="option" data-option="C">在終端機按小寫 r，做 hot reload</li>
+        <li class="option" data-option="D">關掉 APP 後，再執行一次 <code class="inline-code language-shell shell-command"><span class="syntax-command">flutter</span> run</code></li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q04">
+      <div class="problem-statement stem">
+        <h2>04 下面的 <code class="inline-code language-dart"><span class="syntax-type">MaterialApp</span></code> 設定了主題，也設定了標題列顏色。下列敘述何者正確？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-type">MaterialApp</span>(
+  <span class="syntax-property">theme</span><span class="syntax-operator">:</span> <span class="syntax-type">ThemeData</span>(
+    <span class="syntax-property">colorScheme</span><span class="syntax-operator">:</span> <span class="syntax-type">ColorScheme</span>.<span class="syntax-function">fromSeed</span>(<span class="syntax-property">seedColor</span><span class="syntax-operator">:</span> <span class="syntax-type">Colors</span>.<span class="syntax-property">indigo</span>),
+  ),
+  <span class="syntax-property">home</span><span class="syntax-operator">:</span> <span class="syntax-type">Scaffold</span>(
+    <span class="syntax-property">appBar</span><span class="syntax-operator">:</span> <span class="syntax-type">AppBar</span>(
+      <span class="syntax-property">title</span><span class="syntax-operator">:</span> <span class="syntax-keyword">const</span> <span class="syntax-type">Text</span>(<span class="syntax-string">'主題實驗'</span>),
+      <span class="syntax-property">backgroundColor</span><span class="syntax-operator">:</span> <span class="syntax-type">Colors</span>.<span class="syntax-property">indigo</span>.<span class="syntax-property">shade100</span>,
+    ),
+    <span class="syntax-property">body</span><span class="syntax-operator">:</span> <span class="syntax-keyword">const</span> <span class="syntax-type">Center</span>(<span class="syntax-property">child</span><span class="syntax-operator">:</span> <span class="syntax-type">Text</span>(<span class="syntax-string">'看看底色'</span>)),
+  ),
+)</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">只有標題列會變色，頁面底色完全不受主題影響</li>
+        <li class="option" data-option="B"><code class="inline-code language-dart"><span class="syntax-property">backgroundColor</span></code> 會同時改變標題列與整頁的底色</li>
+        <li class="option" data-option="C">設定了 <code class="inline-code language-dart"><span class="syntax-property">backgroundColor</span></code> 之後，<code class="inline-code language-dart"><span class="syntax-property">theme</span></code> 就完全不會發生作用</li>
+        <li class="option" data-option="D"><code class="inline-code language-dart"><span class="syntax-type">ColorScheme</span>.<span class="syntax-property">fromSeed</span></code> 用種子色產生整組配色，頁面底色也會跟著改變</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q05">
+      <div class="problem-statement stem">
+        <h2>05 某頁面的 <code class="inline-code language-dart"><span class="syntax-type">FloatingActionButton</span></code> 設定成 <code class="inline-code language-dart"><span class="syntax-property">onPressed</span><span class="syntax-operator">:</span> <span class="syntax-keyword">null</span></code>，其他參數都正確。下列敘述何者正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">按了沒有作用，而且不能只看顏色判斷它是否停用</li>
+        <li class="option" data-option="B">因為少了函式，程式無法編譯</li>
+        <li class="option" data-option="C">按下時主控台會印出 null</li>
+        <li class="option" data-option="D">按鈕會自動從畫面上隱藏</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q06">
+      <div class="problem-statement stem">
+        <h2>06 設定盒子外觀時，<code class="inline-code language-dart"><span class="syntax-type">Container</span></code> 的 <code class="inline-code language-dart"><span class="syntax-property">padding</span></code> 與 <code class="inline-code language-dart"><span class="syntax-property">margin</span></code> 有什麼不同？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">padding 是盒子外面的留白，margin 是盒子裡面的留白</li>
+        <li class="option" data-option="B">padding 是盒子裡面的留白，margin 是盒子外面的留白</li>
+        <li class="option" data-option="C">padding 設定邊框粗細，margin 設定圓角大小</li>
+        <li class="option" data-option="D">兩者都是設定盒子本身的寬度與高度</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q07">
+      <div class="problem-statement stem">
+        <h2>07 執行下面的程式會發生什麼事？應該怎麼修正？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-type">Container</span>(
+  <span class="syntax-property">color</span><span class="syntax-operator">:</span> <span class="syntax-type">Colors</span>.<span class="syntax-property">blue</span>.<span class="syntax-property">shade50</span>,
+  <span class="syntax-property">decoration</span><span class="syntax-operator">:</span> <span class="syntax-type">BoxDecoration</span>(
+    <span class="syntax-property">borderRadius</span><span class="syntax-operator">:</span> <span class="syntax-type">BorderRadius</span>.<span class="syntax-function">circular</span>(<span class="syntax-number">8</span>),
+  ),
+  <span class="syntax-property">child</span><span class="syntax-operator">:</span> <span class="syntax-keyword">const</span> <span class="syntax-type">Text</span>(<span class="syntax-string">'公告'</span>),
+)</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">正常顯示，decoration 會自動蓋過 color</li>
+        <li class="option" data-option="B">正常顯示，color 會自動蓋過 decoration</li>
+        <li class="option" data-option="C">會出錯；把顏色移到 <code class="inline-code language-dart"><span class="syntax-type">BoxDecoration</span>(<span class="syntax-property">color</span><span class="syntax-operator">:</span> ...)</code> 裡</li>
+        <li class="option" data-option="D">會出錯；要把 borderRadius 改成直接寫在 Container 上</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q08">
+      <div class="problem-statement stem">
+        <h2>08 規則是 28 度以上（包含 28 度）算偏熱。某卡片用 <code class="inline-code language-dart"><span class="syntax-type">Text</span>(<span class="syntax-property">temp</span> <span class="syntax-operator">&gt;=</span> <span class="syntax-number">28</span> <span class="syntax-operator">?</span> <span class="syntax-string">'偏熱'</span> <span class="syntax-operator">:</span> <span class="syntax-string">'舒適'</span>)</code> 顯示狀態，當 <code class="inline-code language-dart"><span class="syntax-property">temp</span></code> 是 28.0 時，畫面顯示什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">舒適</li>
+        <li class="option" data-option="B">28.0</li>
+        <li class="option" data-option="C">什麼都不顯示</li>
+        <li class="option" data-option="D">偏熱</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q09">
+      <div class="problem-statement stem">
+        <h2>09 在由左到右的介面中，<code class="inline-code language-dart"><span class="syntax-type">Row</span></code> 的 <code class="inline-code language-dart"><span class="syntax-property">mainAxisAlignment</span></code> 決定子 widget 在哪個方向上的位置和間隔？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">左右方向</li>
+        <li class="option" data-option="B">上下方向</li>
+        <li class="option" data-option="C">前後重疊的方向</li>
+        <li class="option" data-option="D">不影響位置，只決定字體大小</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q10">
+      <div class="problem-statement stem">
+        <h2>10 某個 <code class="inline-code language-dart"><span class="syntax-type">Column</span></code> 設定 <code class="inline-code language-dart"><span class="syntax-property">mainAxisSize</span><span class="syntax-operator">:</span> <span class="syntax-type">MainAxisSize</span>.<span class="syntax-property">min</span></code> 之後，會有什麼效果？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">盡量占滿整個主軸</li>
+        <li class="option" data-option="B">只占內容需要的空間</li>
+        <li class="option" data-option="C">把每個子 widget 的字體縮到最小</li>
+        <li class="option" data-option="D">把子 widget 改成由左到右排列</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q11">
+      <div class="problem-statement stem">
+        <h2>11 一個 <code class="inline-code language-dart"><span class="syntax-type">Row</span></code> 裡有三顆星星圖示，設定 <code class="inline-code language-dart"><span class="syntax-property">mainAxisAlignment</span><span class="syntax-operator">:</span> <span class="syntax-type">MainAxisAlignment</span>.<span class="syntax-property">spaceBetween</span></code>。畫面會是哪一種？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">頭尾和星星之間都留下相同的空間</li>
+        <li class="option" data-option="B">三顆星星都擠在最左邊</li>
+        <li class="option" data-option="C">只在星星之間分配空間，頭尾貼齊兩側</li>
+        <li class="option" data-option="D">三顆星星都擠在正中央</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q12">
+      <div class="problem-statement stem">
+        <h2>12 在寬 360 的畫面上，<code class="inline-code language-dart"><span class="syntax-type">Row</span></code> 裡放了一個圖示和一段很長的文字，主控台出現 <code class="inline-code language-dart"><span class="syntax-type">A</span> <span class="syntax-type">RenderFlex</span> <span class="syntax-property">overflowed</span> <span class="syntax-property">by</span> <span class="syntax-number">130</span> <span class="syntax-property">pixels</span> <span class="syntax-property">on</span> <span class="syntax-property">the</span> <span class="syntax-property">right</span>.</code>。這句話的意思是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">程式第 130 行有語法錯誤</li>
+        <li class="option" data-option="B">圖示必須縮小到 130 像素以下</li>
+        <li class="option" data-option="C">螢幕寬度只剩 130 像素</li>
+        <li class="option" data-option="D">內容比可用空間寬，右邊超出了 130 像素</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q13">
+      <div class="problem-statement stem">
+        <h2>13 下面的 <code class="inline-code language-dart"><span class="syntax-type">Row</span></code> 寬度足夠且沒有其他子 widget。兩個區塊分到 Row 寬度的比例是多少？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-type">Row</span>(
+  <span class="syntax-property">children</span><span class="syntax-operator">:</span> [
+    <span class="syntax-type">Expanded</span>(<span class="syntax-property">flex</span><span class="syntax-operator">:</span> <span class="syntax-number">2</span>, <span class="syntax-property">child</span><span class="syntax-operator">:</span> <span class="syntax-type">Text</span>(<span class="syntax-string">'左側說明'</span>)),
+    <span class="syntax-type">Expanded</span>(<span class="syntax-property">child</span><span class="syntax-operator">:</span> <span class="syntax-type">Text</span>(<span class="syntax-string">'右側數值'</span>)),
+  ],
+)</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">左：右 = 2：1</li>
+        <li class="option" data-option="B">左：右 = 1：2</li>
+        <li class="option" data-option="C">左：右 = 1：1</li>
+        <li class="option" data-option="D">左側固定 2 像素，右側占其餘寬度</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q14">
+      <div class="problem-statement stem">
+        <h2>14 教室清單有 15 間教室，內容超出畫面高度。想讓使用者可以上下捲動，最適合用哪一個 widget 排列這些卡片？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">Column</li>
+        <li class="option" data-option="B">ListView</li>
+        <li class="option" data-option="C">Row</li>
+        <li class="option" data-option="D">Center</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q15">
+      <div class="problem-statement stem">
+        <h2>15 自訂的 <code class="inline-code language-dart"><span class="syntax-type">StatelessWidget</span></code> 建構式寫成 <code class="inline-code language-dart"><span class="syntax-keyword">const</span> <span class="syntax-type">LabCard</span>({<span class="syntax-keyword">super</span>.<span class="syntax-property">key</span>, <span class="syntax-keyword">required</span> <span class="syntax-keyword">this</span>.<span class="syntax-property">title</span>});</code>。父 widget 建立 <code class="inline-code language-dart"><span class="syntax-type">LabCard</span></code> 時漏傳 <code class="inline-code language-dart"><span class="syntax-property">title</span></code>，會發生什麼事？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">自動用空字串當作 title</li>
+        <li class="option" data-option="B">執行時畫面顯示 null</li>
+        <li class="option" data-option="C">編輯器會提醒這個參數一定要傳入</li>
+        <li class="option" data-option="D">自動沿用上一張卡片的 title</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q16">
+      <div class="problem-statement stem">
+        <h2>16 某按鈕設定 <code class="inline-code language-dart"><span class="syntax-property">onPressed</span><span class="syntax-operator">:</span> () { <span class="syntax-function">debugPrint</span>(<span class="syntax-string">'已送出'</span>); }</code>，畫面上沒有其他會變的內容。按下按鈕後會怎樣？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">手機畫面上會出現「已送出」這行字</li>
+        <li class="option" data-option="B">Flutter 會重建畫面並把「已送出」顯示在標題列</li>
+        <li class="option" data-option="C">函式會在按鈕出現時先執行一次，按下時不再執行</li>
+        <li class="option" data-option="D">主控台出現「已送出」，但手機畫面不會改變</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q17">
+      <div class="problem-statement stem">
+        <h2>17 下面是某個 <code class="inline-code language-dart"><span class="syntax-type">StatefulWidget</span></code> 的 State。按鈕已設定成按下時呼叫 <code class="inline-code language-dart"><span class="syntax-property">_addVote</span></code>。從剛打開的畫面連按三次後，下列敘述何者正確？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">class</span> <span class="syntax-type">_VoteState</span> <span class="syntax-keyword">extends</span> <span class="syntax-type">State</span><span class="syntax-operator">&lt;</span><span class="syntax-type">VotePage</span><span class="syntax-operator">&gt;</span> {
+  <span class="syntax-keyword">int</span> <span class="syntax-property">_votes</span> <span class="syntax-operator">=</span> <span class="syntax-number">0</span>;
+
+  <span class="syntax-keyword">void</span> <span class="syntax-function">_addVote</span>() {
+    <span class="syntax-property">_votes</span><span class="syntax-operator">++</span>;
+  }
+
+  <span class="syntax-keyword">@override</span>
+  <span class="syntax-type">Widget</span> <span class="syntax-function">build</span>(<span class="syntax-type">BuildContext</span> <span class="syntax-property">context</span>) {
+    <span class="syntax-keyword">return</span> <span class="syntax-type">Text</span>(<span class="syntax-string">'$_votes 票'</span>);
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A"><code class="inline-code language-dart"><span class="syntax-property">_votes</span></code> 已經是 3，畫面卻仍顯示「0 票」</li>
+        <li class="option" data-option="B">畫面顯示「3 票」</li>
+        <li class="option" data-option="C">程式出現錯誤訊息並停止執行</li>
+        <li class="option" data-option="D">畫面顯示「1 票」</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q18">
+      <div class="problem-statement stem">
+        <h2>18 State 裡有一個 <code class="inline-code language-dart"><span class="syntax-keyword">void</span></code> 函式 <code class="inline-code language-dart"><span class="syntax-property">_reset</span></code>。把按鈕寫成 <code class="inline-code language-dart"><span class="syntax-property">onPressed</span><span class="syntax-operator">:</span> <span class="syntax-function">_reset</span>()</code> 後出錯，原因是什麼？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">名稱以底線開頭的函式不能交給按鈕使用</li>
+        <li class="option" data-option="B">加了括號會在建立按鈕時立刻呼叫函式，而 void 結果不能交給 onPressed</li>
+        <li class="option" data-option="C">onPressed 只能接收 null</li>
+        <li class="option" data-option="D">函式裡沒有寫 setState，所以不能交給 onPressed</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q19">
+      <div class="problem-statement stem">
+        <h2>19 看板上方的統計區和下方的多張教室卡片都要用到同一份風扇開關狀態。這份狀態應該放在哪裡？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">每張教室卡片各自保管自己的開關狀態</li>
+        <li class="option" data-option="B">由統計區保管，再讓卡片去讀統計區的變數</li>
+        <li class="option" data-option="C">放在它們共同父層的 State，資料用參數往下傳，按鈕事件用 callback 往上通知</li>
+        <li class="option" data-option="D">放在 MaterialApp 的 theme 裡</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q20">
+      <div class="problem-statement stem">
+        <h2>20 在 widget test 裡執行 <code class="inline-code language-dart"><span class="syntax-property">tester</span>.<span class="syntax-function">tap</span>(...)</code> 模擬點按之後，為什麼還要呼叫 <code class="inline-code language-dart"><span class="syntax-property">tester</span>.<span class="syntax-function">pump</span>()</code>？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">pump() 用來第一次建立要測試的畫面</li>
+        <li class="option" data-option="B">pump() 才是真正模擬點按的函式</li>
+        <li class="option" data-option="C">pump() 會自動執行檔案裡所有的 expect</li>
+        <li class="option" data-option="D">測試環境中點按後畫面不會自動更新，呼叫 pump() 後才能檢查新的畫面內容</li>
+      </ol>
+    </article>
+  </section>
+  <p class="check-all-footer"><button type="button" class="quiz-btn check-all-btn">全部檢查</button></p>
+</main>
+<footer class="copyright-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.querySelector(".theme-toggle");
+  const icon = button.querySelector("[aria-hidden='true']");
+  const setTheme = (theme) => {
+    const dark = theme === "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
+    button.title = button.getAttribute("aria-label");
+    button.setAttribute("aria-pressed", String(dark));
+    icon.textContent = dark ? "☀" : "☾";
+    try { localStorage.setItem("assessment-theme", root.dataset.theme); } catch (error) {}
+  };
+  let stored = null;
+  try { stored = localStorage.getItem("assessment-theme"); } catch (error) {}
+  setTheme(stored === "dark" ? "dark" : "light");
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
+<script>
+(() => {
+  const TAG = "14-flutter-unit02-20Q4p1", MULTI = false, REVEAL_AFTER = 2;
+  const CONTEXT = "APP 程式設計實務 · 課前前測：認識 Flutter UI Widget", COPYRIGHT = "© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。", PASS_RATIO = 0.6;
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="copied">已複製</span>';
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  };
+  const KEY = atob("cmBTNnQDB5G2ugBMYG36nw==").split("").map((c) => c.charCodeAt(0));
+  const answers = JSON.parse(String.fromCharCode(...atob("KUISFFgjJdOUliBuI0/Wv1AkcRpUIUazmpoiDkJB2r0xQn8WVkclvZaYQW5MTdjdUExzFDchK7GU/iJgQE+7vV5AcXRWLyez9ZgsbEIp2LNSQhIUWCMl05SWIG4jT9a/UCRxaw==").split("").map((c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length])));
+  // Progress lives only while the page is open; nothing is saved (the site is static and
+  // shared computers reset), so every visit starts fresh.
+  const state = {};
+  const qs = [...document.querySelectorAll(".question")];
+  const board = document.querySelector(".scoreboard");
+
+  const refresh = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const first = vals.filter((v) => v.result === "correct" && v.tries === 1).length;
+    const shown = vals.filter((v) => v.result === "revealed").length;
+    board.querySelector(".progress").innerHTML =
+      `完成 <strong>${correct + shown}</strong>／${qs.length} 題　答對 <strong>${correct}</strong>（一次就對 ${first}）　看答案 ${shown}`;
+    // The answer sheet unlocks once enough questions are answered correctly (看答案 does not count).
+    const need = Math.ceil(qs.length * PASS_RATIO);
+    const dl = board.querySelector(".download");
+    dl.disabled = correct < need;
+    dl.title = dl.disabled
+      ? `答對 ${need} 題（${Math.round(PASS_RATIO * 100)}%）以上才能下載，目前答對 ${correct} 題`
+      : "下載題目與答案（HTML 檔）";
+    board.querySelector(".download-hint").textContent = dl.disabled ? `答對 ${correct}／${need} 題後可下載` : "";
+  };
+
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const downloadSheet = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const blocks = items.map(({ q, rec, opts }, n) => {
+      const stem = q.querySelector(".stem").cloneNode(true);
+      stem.querySelectorAll("img").forEach((img) => img.setAttribute("src", img.src));
+      const ans = answers[n];
+      const status = rec.result === "correct" ? `答對（第 ${rec.tries} 次）`
+        : rec.result === "revealed" ? "看過答案" : rec.tries ? "尚未答對" : "未作答";
+      const lis = opts.map((li) => {
+        const L = li.dataset.option, hit = ans.includes(L);
+        return `<li class="${hit ? "ans" : ""}"><b>${L}.</b> ${esc(li.textContent.trim())}${hit ? " ✓" : ""}</li>`;
+      }).join("");
+      return `<article><div class="stem">${stem.innerHTML}</div><ul>${lis}</ul>` +
+        `<p class="key">答案：${ans.split("").join("、")}<span class="st">我的結果：${status}</span></p></article>`;
+    }).join("");
+    const when = new Date().toLocaleString("zh-TW", { hour12: false });
+    const doc = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(TAG)}（含答案）</title><style>` +
+      `:root{color-scheme:light dark;--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#4a5568;--line:#d0d7de;--ok:#1a7f37;--ok-bg:#dafbe1;--code:#f6f8fa}` +
+      `@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4b2;--line:#334155;--ok:#3fb950;--ok-bg:#12261a;--code:#0d2538}}` +
+      `body{margin:0;padding:1.5rem 1rem 3rem;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}` +
+      `main{max-width:52rem;margin:0 auto}h1{font-size:1.4rem;margin:0 0 .25rem}.meta{color:var(--muted);margin:0 0 1rem}` +
+      `article{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.1rem;margin:.8rem 0}` +
+      `.stem h2{font-size:1rem;margin:0 0 .4rem}pre{background:var(--code);padding:.6rem .8rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}img{max-width:100%}` +
+      `ul{list-style:none;margin:.4rem 0;padding:0}li{padding:.1rem .4rem;border-radius:.3rem}li.ans{background:var(--ok-bg);color:var(--ok);font-weight:600}` +
+      `.key{margin:.5rem 0 0;padding-top:.4rem;border-top:1px dashed var(--line);font-weight:700;color:var(--ok);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}` +
+      `.st{font-weight:400;color:var(--muted)}footer{max-width:52rem;margin:2rem auto 0;color:var(--muted);font-size:.8rem;text-align:center}` +
+      `</style></head><body><main><h1>${esc(TAG)}（含答案）</h1>` +
+      `<p class="meta">${esc(CONTEXT)}<br>下載時間：${esc(when)}　答對 ${correct}／${qs.length} 題</p>${blocks}</main>` +
+      `<footer>${COPYRIGHT}</footer></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${TAG}-answers.html` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const finish = (q, ans, result, tries, msg) => {
+    q.classList.add("done", result);
+    q.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+    q.querySelectorAll(".option").forEach((li) => li.classList.toggle("is-answer", ans.includes(li.dataset.option)));
+    q.querySelectorAll(".quiz-btn").forEach((b) => b.remove());
+    const fb = q.querySelector(".feedback");
+    fb.className = "feedback " + (result === "correct" ? "ok" : "bad");
+    fb.textContent = msg || (result === "correct"
+      ? (tries === 1 ? "答對了！一次就答對。" : `答對了！（第 ${tries} 次）`)
+      : `正確答案：${ans.split("").join("、")}`);
+  };
+
+  const items = qs.map((q, n) => {
+    const id = q.dataset.questionId || String(n + 1);
+    const ans = answers[n];
+    const opts = [...q.querySelectorAll(".option")];
+    opts.forEach((li) => {
+      const input = document.createElement("input");
+      input.type = MULTI ? "checkbox" : "radio";
+      input.name = "q-" + id;
+      input.value = li.dataset.option;
+      li.prepend(input);
+      li.addEventListener("click", (e) => {
+        if (input.disabled) return;
+        if (e.target !== input) input.checked = MULTI ? !input.checked : true;
+        input.dispatchEvent(new Event("change"));
+      });
+      input.addEventListener("change", () => {
+        opts.forEach((o) => o.classList.toggle("chosen", o.querySelector("input").checked));
+        check.disabled = !q.querySelector("input:checked");
+        if (!q.classList.contains("done")) { fb.textContent = ""; fb.className = "feedback"; }
+      });
+    });
+    const bar = document.createElement("div");
+    bar.className = "quiz-actions";
+    bar.innerHTML = '<button type="button" class="quiz-btn check" disabled>檢查答案</button>' +
+      '<button type="button" class="quiz-btn show" hidden>看答案</button><span class="feedback" aria-live="polite"></span>';
+    q.querySelector(".options").after(bar);
+    const check = bar.querySelector(".check"), show = bar.querySelector(".show"), fb = bar.querySelector(".feedback");
+    const rec = state[id] || (state[id] = { tries: 0 });
+    // Returns "done" (already finished), "empty" (nothing picked, no try counted), "correct" or "wrong".
+    const grade = () => {
+      if (rec.result) return "done";
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).sort().join("");
+      if (!picked) {
+        fb.className = "feedback bad";
+        fb.textContent = "尚未作答";
+        return "empty";
+      }
+      // Only a new wrong answer counts as a try, so re-checking the same one cannot unlock 看答案.
+      rec.wrong = rec.wrong || [];
+      if (picked !== ans && rec.wrong.includes(picked)) {
+        fb.className = "feedback bad";
+        fb.textContent = `這個答案試過了，換個想法再試。已試 ${rec.tries} 次`;
+        return "wrong";
+      }
+      rec.tries += 1;
+      copy.hidden = false;
+      if (picked !== ans) rec.wrong.push(picked);
+      if (picked === ans) {
+        rec.result = "correct";
+        finish(q, ans, "correct", rec.tries);
+        return "correct";
+      }
+      fb.className = "feedback bad";
+      fb.textContent = MULTI ? `還不對（有選錯或漏選），再想想。已試 ${rec.tries} 次` : `還不對，再想想。已試 ${rec.tries} 次`;
+      if (rec.tries >= REVEAL_AFTER) show.hidden = false;
+      return "wrong";
+    };
+    check.addEventListener("click", () => { grade(); refresh(); });
+    show.addEventListener("click", () => {
+      rec.result = "revealed";
+      finish(q, ans, "revealed", rec.tries);
+      refresh();
+    });
+    // Copy the question as a ready-to-paste prompt for an AI tutor. The button appears only after
+    // the question has been checked once, and the answer is included only after it is finished.
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-q";
+    copy.hidden = true;
+    copy.title = "複製題目，貼給 AI 請它引導你";
+    copy.setAttribute("aria-label", copy.title);
+    copy.innerHTML = COPY_ICON;
+    q.prepend(copy);
+    copy.addEventListener("click", async () => {
+      const stem = q.querySelector(".stem").innerText.trim();
+      const lines = opts.map((li) => `${li.dataset.option}. ${li.textContent.trim()}`);
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).join("、");
+      const tried = (rec.wrong || []).map((w) => w.split("").join("、")).join("；");
+      const mine = [];
+      if (picked && !rec.result) mine.push(`我目前選的是：${picked}`);
+      if (tried) mine.push(`我試過但不對的答案：${tried}`);
+      if (rec.result) mine.push(`正確答案是：${ans.split("").join("、")}`);
+      const ask = rec.result
+        ? "請當我的家教，用提問一步步引導我理解這一題為什麼是這個答案，以及其他選項錯在哪裡。"
+        : "請當我的家教，用提問一步步引導我想通這一題，先不要直接告訴我答案。";
+      const text = [ask,
+        `（${CONTEXT}；${MULTI ? "複選題，可能有 1 個以上正確選項" : "單選題"}）`, "", stem, ...lines,
+        ...(mine.length ? ["", ...mine] : [])].join("\n");
+      if (await copyText(text)) {
+        copy.classList.add("done");
+        setTimeout(() => copy.classList.remove("done"), 1600);
+      }
+    });
+    return { q, grade, rec, opts };
+  });
+
+  // 檢查方式: one question at a time, or all answered questions at once.
+  const summary = board.querySelector(".batch-summary");
+  const setMode = (mode) => {
+    document.body.classList.toggle("check-all", mode === "all");
+    board.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    summary.textContent = "";
+  };
+  setMode("one");
+  board.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  const checkAll = () => {
+    const count = { correct: 0, wrong: 0, empty: 0 };
+    let first = null;
+    items.forEach(({ q, grade }) => {
+      const r = grade();
+      if (r in count) count[r] += 1;
+      if (!first && (r === "wrong" || r === "empty")) first = q;
+    });
+    refresh();
+    summary.textContent = count.correct + count.wrong + count.empty === 0
+      ? "全部完成了！"
+      : `本次：答對 ${count.correct} 題，還不對 ${count.wrong} 題，未作答 ${count.empty} 題`;
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.querySelectorAll(".check-all-btn").forEach((b) => b.addEventListener("click", checkAll));
+
+  board.querySelector(".download").addEventListener("click", downloadSheet);
+  board.querySelector(".reset").addEventListener("click", () => {
+    location.reload();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

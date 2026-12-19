@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15-flutter-unit05-20Q4p13 · APP 程式設計實務</title>
+<style>
+  :root { color-scheme: light; --page-bg: #f4f7fb; --surface: #fff; --text: #172033; --muted: #4a5a75; --border: #d7e0ee; --code-bg: #f6f8fa; --code-text: #24292f; --code-border: #d0d7de; --inline-bg: #eef4ff; --inline-border: #b6d5ff; --answer-bg: #eef7f0; --answer-text: #14532d; }
+  html[data-theme="dark"] { color-scheme: dark; --page-bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #9fb0c8; --border: #2b3546; --code-bg: #0d2538; --code-text: #d6deeb; --code-border: #334155; --inline-bg: #172a45; --inline-border: #36557a; --answer-bg: #10261a; --answer-text: #a7e8bd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2.5rem 1rem 4rem; background: var(--page-bg); color: var(--text); font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.75; }
+  .assessment { max-width: 52rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; letter-spacing: .01em; border-bottom: 2px solid var(--border); padding-bottom: .6rem; }
+  .question { background: var(--surface); border: 1px solid var(--border); border-radius: .7rem; padding: 1.1rem 1.3rem; margin: 1.1rem 0; }
+  .question h2 { font-size: 1.05rem; margin: 0 0 .6rem; line-height: 1.7; }
+  .options { margin: .5rem 0 .8rem; padding-left: 1.6rem; }
+  .option { margin: .28rem 0; }
+  .answer-key { display: block; margin: 0; padding: .35rem .7rem; border-radius: .4rem; background: var(--answer-bg); color: var(--answer-text); font-weight: 600; width: fit-content; }
+  .note { color: var(--muted); font-size: .95rem; }
+  .theme-toggle { position: fixed; top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; border: 1px solid var(--code-border); border-radius: 999px; background: var(--surface); color: #0550ae; cursor: pointer; font-size: 1.2rem; }
+  html[data-theme="dark"] .theme-toggle { color: #82aaff; }
+  .code-block { background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; border-radius: .5rem; padding: .8rem 1rem; overflow-x: auto; font-size: .93rem; line-height: 1.6; }
+  .code-block code { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+  .syntax-keyword { color: #8250df; }
+  .syntax-type { color: #0550ae; }
+  .syntax-function { color: #0550ae; }
+  .syntax-string { color: #0a6a32; }
+  .syntax-number { color: #953800; }
+  .syntax-comment { color: #57606a; }
+  .syntax-operator { color: #cf222e; }
+  .syntax-command { color: #0550ae; }
+  .inline-code { color: #24292f; background: #eef4ff; border: 1px solid #b6d5ff; border-radius: .25em; padding: .05em .28em; font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: .92em; }
+  html[data-theme="dark"] .code-block { background: var(--code-bg); color: var(--code-text); border-color: var(--code-border); }
+  html[data-theme="dark"] .inline-code { color: var(--code-text); background: var(--inline-bg); border-color: var(--inline-border); }
+  html[data-theme="dark"] .syntax-keyword, html[data-theme="dark"] .syntax-operator { color: #c792ea; }
+  html[data-theme="dark"] .syntax-type, html[data-theme="dark"] .syntax-function, html[data-theme="dark"] .syntax-command { color: #82aaff; }
+  html[data-theme="dark"] .syntax-string { color: #addb67; }
+  html[data-theme="dark"] .syntax-number { color: #f78c6c; }
+  html[data-theme="dark"] .syntax-comment { color: #a6accd; }
+  .syntax-property { color: #116329; }
+  html[data-theme="dark"] .syntax-property { color: #7fdbca; }
+</style>
+
+<style>
+  :root { --docs-accent: var(--accent, #0550ae); --ok: #1a7f37; --ok-bg: #dafbe1; --bad: #cf222e; --bad-bg: #ffebe9; }
+  html[data-theme="dark"] { --docs-accent: var(--accent, #82aaff); --ok: #3fb950; --ok-bg: #12261a; --bad: #f85149; --bad-bg: #2d1416; }
+  .back-link { display: inline-block; margin-bottom: .5rem; color: var(--docs-accent); text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .subtitle { font-weight: 700; color: var(--muted); margin: 0 0 .25rem; }
+  .how-to { color: var(--muted); margin: .25rem 0 .75rem; }
+  .notice-callout { display: flex; align-items: center; gap: .9rem; margin: .5rem 0 .9rem; padding: .7rem 1rem .7rem .7rem; background: color-mix(in srgb, var(--docs-accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--docs-accent) 35%, var(--border)); border-left: 4px solid var(--docs-accent); border-radius: .6rem; }
+  .notice-callout img { flex: none; width: 5.5rem; height: auto; }
+  .notice-callout p { margin: 0; font-weight: 600; line-height: 1.6; color: var(--text); }
+  @media (max-width: 30rem) { .notice-callout img { width: 4rem; } }
+  h1 .course-name { display: table; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: .4rem; font-size: .95rem; background: color-mix(in srgb, var(--docs-accent) 14%, transparent); color: var(--docs-accent); }
+  .copyright-footer { max-width: 52rem; margin: 2.5rem auto 0; color: var(--muted); font-size: .85rem; line-height: 1.6; text-align: center; }
+  .copyright-footer a { color: var(--docs-accent); }
+  .scoreboard { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .5rem 0 1rem; padding: .6rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; font-size: .92rem; }
+  .scoreboard strong { color: var(--docs-accent); }
+  .question .option { cursor: pointer; border-radius: .4rem; padding: .1rem .4rem; }
+  .question .option:hover { background: color-mix(in srgb, var(--docs-accent) 8%, transparent); }
+  .question .option input { margin: 0 .5rem 0 0; accent-color: var(--docs-accent); cursor: pointer; }
+  .question .option.chosen { background: color-mix(in srgb, var(--docs-accent) 12%, transparent); }
+  .question.done .option { cursor: default; }
+  .question.done .option.is-answer { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+  .question.correct { border-color: var(--ok); }
+  .question.revealed { border-color: var(--bad); }
+  .quiz-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+  .quiz-btn { font: inherit; font-size: .9rem; padding: .25rem .9rem; border: 1px solid var(--docs-accent); border-radius: 999px; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .quiz-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .feedback { font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.bad { color: var(--bad); }
+  .download-hint { font-size: .85rem; color: var(--muted); }
+  .mode-switch { display: inline-flex; border: 1px solid var(--docs-accent); border-radius: 999px; overflow: hidden; }
+  .mode-btn { font: inherit; font-size: .88rem; padding: .2rem .8rem; border: 0; background: var(--surface); color: var(--docs-accent); cursor: pointer; }
+  .mode-btn[aria-pressed="true"] { background: var(--docs-accent); color: var(--surface); font-weight: 700; }
+  .check-all-btn, .batch-summary { display: none; }
+  .check-all .check-all-btn { display: inline-block; font-weight: 700; }
+  .check-all .batch-summary { display: inline; font-weight: 600; color: var(--docs-accent); }
+  .check-all .quiz-btn.check { display: none; }
+  .check-all-footer { text-align: center; margin: 1.5rem 0 0; }
+  .question { position: relative; }
+  .question h2 { padding-right: 2.6rem; }
+  .copy-q { position: absolute; top: .75rem; right: .75rem; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); color: var(--muted); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1; }
+  .copy-q:hover, .copy-q:focus-visible { color: var(--docs-accent); border-color: var(--docs-accent); }
+  .copy-q svg { width: 1.05rem; height: 1.05rem; }
+  .copy-q .copied { display: none; }
+  .copy-q[hidden] { display: none; }
+  .copy-q.done { color: var(--ok); border-color: var(--ok); }
+  .assessment { max-width: none; width: 70%; }
+  @media (max-width: 60rem) { .assessment { width: auto; } }
+  .copy-q.done .copied { display: block; position: absolute; top: calc(100% + .25rem); right: 0; padding: .15rem .45rem; border: 1px solid var(--ok); border-radius: .35rem; background: var(--surface); white-space: nowrap; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="切換為深色主題"
+  title="切換為深色主題" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+<main class="assessment" data-assessment-title="15-flutter-unit05-20Q4p13">
+  <a class="back-link" href="index.html">← 回評量列表</a>
+  <h1><span class="course-name">APP 程式設計實務</span>15-flutter-unit05-20Q4p13</h1>
+  <p class="subtitle">課後形成性評量：MQTT 用戶端：收發即時訊息</p>
+  <p class="how-to">每題可能有 1 個以上正確選項，請選出全部正確選項。可選「逐題檢查」，每題選好就按「檢查答案」；或選「全部一次檢查」，全部作答後按「全部檢查」一次批改。答錯可以再試，試過 2 個不同的錯誤答案後才能看答案。</p>
+  <aside class="notice-callout"><img src="assets/yang28.png" alt="" width="240" height="203"><p>答對 60% 以上的題目（看答案的不算）後，可以下載含答案的 HTML 檔。作答紀錄不會保存，重新整理或離開頁面後會從頭開始。</p></aside>
+  <div class="scoreboard"><span class="mode-switch" role="group" aria-label="檢查方式"><button type="button" class="mode-btn" data-mode="one" aria-pressed="true">逐題檢查</button><button type="button" class="mode-btn" data-mode="all" aria-pressed="false">全部一次檢查</button></span><span class="progress"></span><button type="button" class="quiz-btn check-all-btn">全部檢查</button><span class="batch-summary" aria-live="polite"></span><button type="button" class="quiz-btn reset">重新作答</button><button type="button" class="quiz-btn download" disabled>下載含答案</button><span class="download-hint"></span></div>
+  <section class="questions" aria-label="選擇題">
+    <article class="question" data-question-id="q01">
+      <div class="problem-statement stem">
+        <h2>01 教室系統中，裝置送出感測資料，APP 送出風扇指令。下列哪些敘述正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">同一個 client 不能同時發布和訂閱</li>
+        <li class="option" data-option="B">裝置把感測資料直接送到 APP 的 IP 位址</li>
+        <li class="option" data-option="C">感測資料由裝置發布，APP 訂閱</li>
+        <li class="option" data-option="D">風扇指令由 APP 發布，裝置訂閱</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q02">
+      <div class="problem-statement stem">
+        <h2>02 下列關於 MQTT topic 設計的敘述，哪些正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">大小寫不一致時，broker 會回傳錯誤訊息提醒</li>
+        <li class="option" data-option="B">用 / 分層，由大範圍寫到小範圍</li>
+        <li class="option" data-option="C">topic 區分大小寫，blue-cat 和 Blue-cat 是不同的 topic</li>
+        <li class="option" data-option="D">指令用 fan/set、目前狀態用 fan/state，可以分辨「希望開啟」和「已經開啟」</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q03">
+      <div class="problem-statement stem">
+        <h2>03 某個 client 訂閱了「flutter-lab/blue-cat/#」。發布到下列哪些 topic 的訊息，它會收到？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">flutter-lab/red-dog/chat</li>
+        <li class="option" data-option="B">flutter-lab/chat</li>
+        <li class="option" data-option="C">flutter-lab/blue-cat/chat</li>
+        <li class="option" data-option="D">flutter-lab/blue-cat/p306/fan/set</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q04">
+      <div class="problem-statement stem">
+        <h2>04 某個 client 訂閱了「lab/+」。發布到下列哪些 topic 的訊息，它會收到？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">lab/chat</li>
+        <li class="option" data-option="B">lab/p306/test</li>
+        <li class="option" data-option="C">lab</li>
+        <li class="option" data-option="D">home/chat</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q05">
+      <div class="problem-statement stem">
+        <h2>05 下列關於 MQTT QoS 的敘述，哪些正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">QoS 0 最多送達一次，可能遺失</li>
+        <li class="option" data-option="B">QoS 2 可以保證另一端的裝置已完成指令</li>
+        <li class="option" data-option="C">發布到 broker、從 broker 送給訂閱者，是兩段不同的傳送</li>
+        <li class="option" data-option="D">QoS 1 剛好送達一次，不會重複</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q06">
+      <div class="problem-statement stem">
+        <h2>06 在公開 broker 上練習時，範例刻意不使用 retain。下列哪些是它的理由？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">使用 retain 會讓中文訊息變成空白</li>
+        <li class="option" data-option="B">以免在公開的 broker 上留下舊資料</li>
+        <li class="option" data-option="C">使用 retain 之後就不能再訂閱同一個 topic</li>
+        <li class="option" data-option="D">retain 只能搭配 QoS 0 使用</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q07">
+      <div class="problem-statement stem">
+        <h2>07 小組在不需要帳號的公開測試 broker 上練習 MQTT。下列哪些做法正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">不傳送姓名、學號、密碼或位置</li>
+        <li class="option" data-option="B">連線用 wss 加密後，就可以放心傳送密碼</li>
+        <li class="option" data-option="C">不用它控制真正的門鎖、電器等可能造成危險的設備</li>
+        <li class="option" data-option="D">設定小組代號時，不使用姓名或學號</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q08">
+      <div class="problem-statement stem">
+        <h2>08 Flutter APP 在瀏覽器中連線 EMQX 的公開 broker。下列哪些敘述正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">未加密的 MQTT（TCP，1883）可以直接在瀏覽器使用</li>
+        <li class="option" data-option="B">加密的 WebSocket（wss）使用連接埠 8084</li>
+        <li class="option" data-option="C">未加密的 ws 在 HTTPS 網頁中一定可以使用</li>
+        <li class="option" data-option="D">修改 config.dart 之後，要停止程式再重新執行</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q09">
+      <div class="problem-statement stem">
+        <h2>09 某 MQTT 專案把工作分成多個檔案。下列哪些檔案與負責的事配對正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">config.dart：broker、小組代號和 topic</li>
+        <li class="option" data-option="B">sensor_reading.dart：轉換和檢查感測資料</li>
+        <li class="option" data-option="C">main.dart：建立瀏覽器使用的 client</li>
+        <li class="option" data-option="D">mqtt_link.dart：連線、訂閱、發布、接收和斷線</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q10">
+      <div class="problem-statement stem">
+        <h2>10 下列關於 <code class="inline-code language-dart"><span class="syntax-type">MqttClientLink</span></code> 設計的敘述，哪些正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">broadcast() 允許多個地方監聽，但不會保留之前的事件，所以要先監聽再連線</li>
+        <li class="option" data-option="B">重新連線時沿用同一個 client，所以之前的訂閱會自動保留</li>
+        <li class="option" data-option="C">有了 keep alive，網路一中斷畫面就會立刻顯示未連線</li>
+        <li class="option" data-option="D">每次連線都產生隨機的 client ID，因為相同的 ID 會讓 broker 中斷舊連線</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q11">
+      <div class="problem-statement stem">
+        <h2>11 使用者離開某個頁面後，主控台出現錯誤，原因是頁面移除後仍在呼叫 setState。下列哪些是正確的修正？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">在 build() 裡再監聽一次 Stream</li>
+        <li class="option" data-option="B">把發布改成 QoS 2</li>
+        <li class="option" data-option="C">在 dispose() 取消所有 StreamSubscription 和 Timer</li>
+        <li class="option" data-option="D">把 client ID 固定成同一個值</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q12">
+      <div class="problem-statement stem">
+        <h2>12 APP 的連線狀態分成未連線、連線中和已連線。下列哪些狀態轉換正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">未連線時按下「連線」，變成連線中</li>
+        <li class="option" data-option="B">連線中遇到網址錯誤或網路不通，變回未連線</li>
+        <li class="option" data-option="C">已連線時網路中斷，變成未連線</li>
+        <li class="option" data-option="D">連線中再按一次按鈕，就會直接變成已連線</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q13">
+      <div class="problem-statement stem">
+        <h2>13 下面是接收訊息頁面中監聽訊息的程式。下列哪些敘述正確？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-property">_messageSub</span> <span class="syntax-operator">=</span> <span class="syntax-property">widget</span>.<span class="syntax-property">link</span>.<span class="syntax-property">messages</span>.<span class="syntax-function">listen</span>((<span class="syntax-property">message</span>) {
+  <span class="syntax-function">setState</span>(() {
+    <span class="syntax-property">_messages</span>.<span class="syntax-function">insert</span>(<span class="syntax-number">0</span>, <span class="syntax-property">message</span>);
+    <span class="syntax-keyword">if</span> (<span class="syntax-property">_messages</span>.<span class="syntax-property">length</span> <span class="syntax-operator">&gt;</span> <span class="syntax-number">50</span>) <span class="syntax-property">_messages</span>.<span class="syntax-function">removeLast</span>();
+  });
+});</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">最舊的訊息永遠不會被移除</li>
+        <li class="option" data-option="B">最新收到的訊息會顯示在清單最上面</li>
+        <li class="option" data-option="C">清單最多保留 50 則訊息</li>
+        <li class="option" data-option="D">最新收到的訊息會加在清單最下面</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q14">
+      <div class="problem-statement stem">
+        <h2>14 下面是送出聊天訊息的函式。輸入框裡只有三個空白時按下送出，下列哪些敘述正確？</h2>
+        <pre class="code-block"><code class="language-dart"><span class="syntax-keyword">void</span> <span class="syntax-function">_send</span>() {
+  <span class="syntax-keyword">final</span> <span class="syntax-property">text</span> <span class="syntax-operator">=</span> <span class="syntax-property">_controller</span>.<span class="syntax-property">text</span>.<span class="syntax-function">trim</span>();
+  <span class="syntax-keyword">if</span> (<span class="syntax-property">text</span>.<span class="syntax-property">isEmpty</span>) <span class="syntax-keyword">return</span>;
+  <span class="syntax-keyword">if</span> (<span class="syntax-property">widget</span>.<span class="syntax-property">link</span>.<span class="syntax-function">publish</span>(<span class="syntax-property">chatTopic</span>, <span class="syntax-property">text</span>)) {
+    <span class="syntax-property">_controller</span>.<span class="syntax-function">clear</span>();
+  }
+}</code></pre>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">送出一則只有三個空白的訊息</li>
+        <li class="option" data-option="B">送出一則空字串，並清空輸入框</li>
+        <li class="option" data-option="C">程式拋出例外並停止執行</li>
+        <li class="option" data-option="D">不會送出任何訊息</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q15">
+      <div class="problem-statement stem">
+        <h2>15 某個 <code class="inline-code language-dart"><span class="syntax-property">tryParse</span></code> 只在 JSON 同時有數字型別的 celsius 和 humidity 時建立資料，否則回傳 null，而且還沒有檢查數值範圍。收到下列哪些文字時，結果是 null？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">{"celsius":28}</li>
+        <li class="option" data-option="B">hello</li>
+        <li class="option" data-option="C">{"celsius":500,"humidity":65}</li>
+        <li class="option" data-option="D">[1, 2]</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q16">
+      <div class="problem-statement stem">
+        <h2>16 教室控制面板目前顯示風扇「已關閉」，使用者按下「開風扇」。下列哪些敘述正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">先把 ON 記在等待中的指令，不先修改裝置回報的風扇狀態</li>
+        <li class="option" data-option="B">收到裝置從 fan/state 回報 ON 之後，才顯示運轉中</li>
+        <li class="option" data-option="C">送出後立刻顯示運轉中，讓使用者覺得反應很快</li>
+        <li class="option" data-option="D">5 秒內沒有收到回報，就直接把風扇狀態改成開啟</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q17">
+      <div class="problem-statement stem">
+        <h2>17 教室控制面板與 broker 的連線中斷時，下列哪些處理正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">保留最後一筆感測資料，繼續顯示成目前溫度</li>
+        <li class="option" data-option="B">斷線後仍可按下按鈕，等連線恢復時再補送</li>
+        <li class="option" data-option="C">清除舊的感測資料和風扇狀態，不把它們當成目前狀態</li>
+        <li class="option" data-option="D">停用開風扇和關風扇的按鈕</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q18">
+      <div class="problem-statement stem">
+        <h2>18 APP 畫面顯示「已連線」時，下列哪些事情可以確定？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">APP 已經連線到 broker</li>
+        <li class="option" data-option="B">教室裡的裝置也在線上</li>
+        <li class="option" data-option="C">裝置已經完成上一個指令</li>
+        <li class="option" data-option="D">畫面上的感測資料一定是最新的</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q19">
+      <div class="problem-statement stem">
+        <h2>19 下列關於用 FakeLink 測試 MQTT 控制面板的敘述，哪些正確？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">測試可以控制什麼時候收到訊息，並記錄 APP 訂閱和送出的內容</li>
+        <li class="option" data-option="B"><code class="inline-code language-dart"><span class="syntax-property">tester</span>.<span class="syntax-function">pump</span>(<span class="syntax-keyword">const</span> <span class="syntax-type">Duration</span>(<span class="syntax-property">seconds</span><span class="syntax-operator">:</span> <span class="syntax-number">5</span>))</code> 會直接推進測試時間，不必真的等 5 秒</li>
+        <li class="option" data-option="C">這類測試全部通過後，仍要用真實的 broker 測試一次</li>
+        <li class="option" data-option="D">FakeLink 測試可以找出送出中文時的編碼錯誤</li>
+      </ol>
+    </article>
+    <article class="question" data-question-id="q20">
+      <div class="problem-statement stem">
+        <h2>20 亮度滑桿的 onChanged 只更新畫面，onChangeEnd 才發布 JSON。使用者把滑桿從 50 拖到 80 後放開，broker 會收到哪些訊息？</h2>
+      </div>
+      <ol class="options" type="A">
+        <li class="option" data-option="A">拖動過程中每經過一格就收到一則</li>
+        <li class="option" data-option="B">只收到一則，例如 {"brightness":80}</li>
+        <li class="option" data-option="C">開始拖動和放開時各收到一則</li>
+        <li class="option" data-option="D">完全不會收到訊息</li>
+      </ol>
+    </article>
+  </section>
+  <p class="check-all-footer"><button type="button" class="quiz-btn check-all-btn">全部檢查</button></p>
+</main>
+<footer class="copyright-footer"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.querySelector(".theme-toggle");
+  const icon = button.querySelector("[aria-hidden='true']");
+  const setTheme = (theme) => {
+    const dark = theme === "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
+    button.title = button.getAttribute("aria-label");
+    button.setAttribute("aria-pressed", String(dark));
+    icon.textContent = dark ? "☀" : "☾";
+    try { localStorage.setItem("assessment-theme", root.dataset.theme); } catch (error) {}
+  };
+  let stored = null;
+  try { stored = localStorage.getItem("assessment-theme"); } catch (error) {}
+  setTheme(stored === "dark" ? "dark" : "light");
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
+<script>
+(() => {
+  const TAG = "15-flutter-unit05-20Q4p13", MULTI = true, REVEAL_AFTER = 2;
+  const CONTEXT = "APP 程式設計實務 · 課後形成性評量：MQTT 用戶端：收發即時訊息", COPYRIGHT = "© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。", PASS_RATIO = 0.6;
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="copied">已複製</span>';
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  };
+  const KEY = atob("VFWrpfJVjZzL871CegikRw==").split("").map((c) => c.charCodeAt(0));
+  const answers = JSON.parse(String.fromCharCode(...atob("D3fo4dB5rb6JsPlgViiGBBB3h4XQFK+w69H8AVgkhGUWd4eF0BTO2OnfnWA4TIZrdHfq57Z3obzpsvlgViiGBHZ5i4ezF86+59OfADkqiGd2EYmJ0nfM3o/RkWJYSeZleHWJ5rZ3obzpsp9uWirlBRd3h4XQF6/B").split("").map((c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length])));
+  // Progress lives only while the page is open; nothing is saved (the site is static and
+  // shared computers reset), so every visit starts fresh.
+  const state = {};
+  const qs = [...document.querySelectorAll(".question")];
+  const board = document.querySelector(".scoreboard");
+
+  const refresh = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const first = vals.filter((v) => v.result === "correct" && v.tries === 1).length;
+    const shown = vals.filter((v) => v.result === "revealed").length;
+    board.querySelector(".progress").innerHTML =
+      `完成 <strong>${correct + shown}</strong>／${qs.length} 題　答對 <strong>${correct}</strong>（一次就對 ${first}）　看答案 ${shown}`;
+    // The answer sheet unlocks once enough questions are answered correctly (看答案 does not count).
+    const need = Math.ceil(qs.length * PASS_RATIO);
+    const dl = board.querySelector(".download");
+    dl.disabled = correct < need;
+    dl.title = dl.disabled
+      ? `答對 ${need} 題（${Math.round(PASS_RATIO * 100)}%）以上才能下載，目前答對 ${correct} 題`
+      : "下載題目與答案（HTML 檔）";
+    board.querySelector(".download-hint").textContent = dl.disabled ? `答對 ${correct}／${need} 題後可下載` : "";
+  };
+
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const downloadSheet = () => {
+    const vals = Object.values(state);
+    const correct = vals.filter((v) => v.result === "correct").length;
+    const blocks = items.map(({ q, rec, opts }, n) => {
+      const stem = q.querySelector(".stem").cloneNode(true);
+      stem.querySelectorAll("img").forEach((img) => img.setAttribute("src", img.src));
+      const ans = answers[n];
+      const status = rec.result === "correct" ? `答對（第 ${rec.tries} 次）`
+        : rec.result === "revealed" ? "看過答案" : rec.tries ? "尚未答對" : "未作答";
+      const lis = opts.map((li) => {
+        const L = li.dataset.option, hit = ans.includes(L);
+        return `<li class="${hit ? "ans" : ""}"><b>${L}.</b> ${esc(li.textContent.trim())}${hit ? " ✓" : ""}</li>`;
+      }).join("");
+      return `<article><div class="stem">${stem.innerHTML}</div><ul>${lis}</ul>` +
+        `<p class="key">答案：${ans.split("").join("、")}<span class="st">我的結果：${status}</span></p></article>`;
+    }).join("");
+    const when = new Date().toLocaleString("zh-TW", { hour12: false });
+    const doc = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(TAG)}（含答案）</title><style>` +
+      `:root{color-scheme:light dark;--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#4a5568;--line:#d0d7de;--ok:#1a7f37;--ok-bg:#dafbe1;--code:#f6f8fa}` +
+      `@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4b2;--line:#334155;--ok:#3fb950;--ok-bg:#12261a;--code:#0d2538}}` +
+      `body{margin:0;padding:1.5rem 1rem 3rem;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}` +
+      `main{max-width:52rem;margin:0 auto}h1{font-size:1.4rem;margin:0 0 .25rem}.meta{color:var(--muted);margin:0 0 1rem}` +
+      `article{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.1rem;margin:.8rem 0}` +
+      `.stem h2{font-size:1rem;margin:0 0 .4rem}pre{background:var(--code);padding:.6rem .8rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}img{max-width:100%}` +
+      `ul{list-style:none;margin:.4rem 0;padding:0}li{padding:.1rem .4rem;border-radius:.3rem}li.ans{background:var(--ok-bg);color:var(--ok);font-weight:600}` +
+      `.key{margin:.5rem 0 0;padding-top:.4rem;border-top:1px dashed var(--line);font-weight:700;color:var(--ok);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}` +
+      `.st{font-weight:400;color:var(--muted)}footer{max-width:52rem;margin:2rem auto 0;color:var(--muted);font-size:.8rem;text-align:center}` +
+      `</style></head><body><main><h1>${esc(TAG)}（含答案）</h1>` +
+      `<p class="meta">${esc(CONTEXT)}<br>下載時間：${esc(when)}　答對 ${correct}／${qs.length} 題</p>${blocks}</main>` +
+      `<footer>${COPYRIGHT}</footer></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${TAG}-answers.html` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const finish = (q, ans, result, tries, msg) => {
+    q.classList.add("done", result);
+    q.querySelectorAll("input").forEach((i) => { i.disabled = true; });
+    q.querySelectorAll(".option").forEach((li) => li.classList.toggle("is-answer", ans.includes(li.dataset.option)));
+    q.querySelectorAll(".quiz-btn").forEach((b) => b.remove());
+    const fb = q.querySelector(".feedback");
+    fb.className = "feedback " + (result === "correct" ? "ok" : "bad");
+    fb.textContent = msg || (result === "correct"
+      ? (tries === 1 ? "答對了！一次就答對。" : `答對了！（第 ${tries} 次）`)
+      : `正確答案：${ans.split("").join("、")}`);
+  };
+
+  const items = qs.map((q, n) => {
+    const id = q.dataset.questionId || String(n + 1);
+    const ans = answers[n];
+    const opts = [...q.querySelectorAll(".option")];
+    opts.forEach((li) => {
+      const input = document.createElement("input");
+      input.type = MULTI ? "checkbox" : "radio";
+      input.name = "q-" + id;
+      input.value = li.dataset.option;
+      li.prepend(input);
+      li.addEventListener("click", (e) => {
+        if (input.disabled) return;
+        if (e.target !== input) input.checked = MULTI ? !input.checked : true;
+        input.dispatchEvent(new Event("change"));
+      });
+      input.addEventListener("change", () => {
+        opts.forEach((o) => o.classList.toggle("chosen", o.querySelector("input").checked));
+        check.disabled = !q.querySelector("input:checked");
+        if (!q.classList.contains("done")) { fb.textContent = ""; fb.className = "feedback"; }
+      });
+    });
+    const bar = document.createElement("div");
+    bar.className = "quiz-actions";
+    bar.innerHTML = '<button type="button" class="quiz-btn check" disabled>檢查答案</button>' +
+      '<button type="button" class="quiz-btn show" hidden>看答案</button><span class="feedback" aria-live="polite"></span>';
+    q.querySelector(".options").after(bar);
+    const check = bar.querySelector(".check"), show = bar.querySelector(".show"), fb = bar.querySelector(".feedback");
+    const rec = state[id] || (state[id] = { tries: 0 });
+    // Returns "done" (already finished), "empty" (nothing picked, no try counted), "correct" or "wrong".
+    const grade = () => {
+      if (rec.result) return "done";
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).sort().join("");
+      if (!picked) {
+        fb.className = "feedback bad";
+        fb.textContent = "尚未作答";
+        return "empty";
+      }
+      // Only a new wrong answer counts as a try, so re-checking the same one cannot unlock 看答案.
+      rec.wrong = rec.wrong || [];
+      if (picked !== ans && rec.wrong.includes(picked)) {
+        fb.className = "feedback bad";
+        fb.textContent = `這個答案試過了，換個想法再試。已試 ${rec.tries} 次`;
+        return "wrong";
+      }
+      rec.tries += 1;
+      copy.hidden = false;
+      if (picked !== ans) rec.wrong.push(picked);
+      if (picked === ans) {
+        rec.result = "correct";
+        finish(q, ans, "correct", rec.tries);
+        return "correct";
+      }
+      fb.className = "feedback bad";
+      fb.textContent = MULTI ? `還不對（有選錯或漏選），再想想。已試 ${rec.tries} 次` : `還不對，再想想。已試 ${rec.tries} 次`;
+      if (rec.tries >= REVEAL_AFTER) show.hidden = false;
+      return "wrong";
+    };
+    check.addEventListener("click", () => { grade(); refresh(); });
+    show.addEventListener("click", () => {
+      rec.result = "revealed";
+      finish(q, ans, "revealed", rec.tries);
+      refresh();
+    });
+    // Copy the question as a ready-to-paste prompt for an AI tutor. The button appears only after
+    // the question has been checked once, and the answer is included only after it is finished.
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-q";
+    copy.hidden = true;
+    copy.title = "複製題目，貼給 AI 請它引導你";
+    copy.setAttribute("aria-label", copy.title);
+    copy.innerHTML = COPY_ICON;
+    q.prepend(copy);
+    copy.addEventListener("click", async () => {
+      const stem = q.querySelector(".stem").innerText.trim();
+      const lines = opts.map((li) => `${li.dataset.option}. ${li.textContent.trim()}`);
+      const picked = [...q.querySelectorAll("input:checked")].map((i) => i.value).join("、");
+      const tried = (rec.wrong || []).map((w) => w.split("").join("、")).join("；");
+      const mine = [];
+      if (picked && !rec.result) mine.push(`我目前選的是：${picked}`);
+      if (tried) mine.push(`我試過但不對的答案：${tried}`);
+      if (rec.result) mine.push(`正確答案是：${ans.split("").join("、")}`);
+      const ask = rec.result
+        ? "請當我的家教，用提問一步步引導我理解這一題為什麼是這個答案，以及其他選項錯在哪裡。"
+        : "請當我的家教，用提問一步步引導我想通這一題，先不要直接告訴我答案。";
+      const text = [ask,
+        `（${CONTEXT}；${MULTI ? "複選題，可能有 1 個以上正確選項" : "單選題"}）`, "", stem, ...lines,
+        ...(mine.length ? ["", ...mine] : [])].join("\n");
+      if (await copyText(text)) {
+        copy.classList.add("done");
+        setTimeout(() => copy.classList.remove("done"), 1600);
+      }
+    });
+    return { q, grade, rec, opts };
+  });
+
+  // 檢查方式: one question at a time, or all answered questions at once.
+  const summary = board.querySelector(".batch-summary");
+  const setMode = (mode) => {
+    document.body.classList.toggle("check-all", mode === "all");
+    board.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    summary.textContent = "";
+  };
+  setMode("one");
+  board.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  const checkAll = () => {
+    const count = { correct: 0, wrong: 0, empty: 0 };
+    let first = null;
+    items.forEach(({ q, grade }) => {
+      const r = grade();
+      if (r in count) count[r] += 1;
+      if (!first && (r === "wrong" || r === "empty")) first = q;
+    });
+    refresh();
+    summary.textContent = count.correct + count.wrong + count.empty === 0
+      ? "全部完成了！"
+      : `本次：答對 ${count.correct} 題，還不對 ${count.wrong} 題，未作答 ${count.empty} 題`;
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  document.querySelectorAll(".check-all-btn").forEach((b) => b.addEventListener("click", checkAll));
+
+  board.querySelector(".download").addEventListener("click", downloadSheet);
+  board.querySelector(".reset").addEventListener("click", () => {
+    location.reload();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
