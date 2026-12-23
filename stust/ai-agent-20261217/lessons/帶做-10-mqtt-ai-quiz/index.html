@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 熟不熟是非搶答｜課堂帶做</title>
+<style>
+
+*{box-sizing:border-box}html{--paper:#f7f8f6;--bg:#fff;--ink:#132e43;--mid:#455d6b;--rule:#cedcd9;--teal:#00675f;--pale:#e9f6f1;--amber:#925012;--warm:#fff4df;--scale:1;scroll-padding-top:5.5rem}
+html[data-mode=dark]{color-scheme:dark;--paper:#111b22;--bg:#192830;--ink:#eef5f8;--mid:#c1d0d3;--rule:#3f555f;--teal:#80e1c8;--pale:#123c39;--amber:#ffd28b;--warm:#43331e}
+body{margin:0;color:var(--ink);background:var(--paper);font:calc(clamp(17px,1.32vw,22px)*var(--scale))/1.72 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}
+header,.tools,.prompt>div,.files,.controls,.stage{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:.55rem 3%;justify-content:space-between;z-index:2;font-size:16px}
+button,.primary,select{font:inherit;font-size:.9em;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.55em;padding:.42em .85em;min-height:42px;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),summary:hover{border-color:var(--teal);color:var(--teal)}
+.primary,.copy,#next,#mode[aria-pressed=true]{color:white;background:#006960;border-color:#006960;font-weight:650}
+button.copy:hover{color:white;background:#005048}
+.layout{width:90%;max-width:none;margin:1.5em auto;display:grid;grid-template-columns:11em minmax(0,1fr);gap:2vw}
+nav{position:sticky;top:5rem;align-self:start;max-height:80vh;overflow:auto}
+nav a{display:block;border-left:3px solid var(--rule);padding:.45em .65em;font-size:.96em;text-decoration:none;color:var(--mid)}
+nav span{font: .86em monospace;margin-right:.7em}nav a:hover,nav a[aria-current]{border-color:var(--teal);background:var(--pale);color:var(--teal);font-weight:700}
+section{padding:1.45em 5%;background:var(--bg);border:1px solid var(--rule);border-radius:16px;margin:0 0 1.7em}
+h1,h2,h3,p{margin:.55em 0}h1,h2{line-height:1.32;text-wrap:balance}h1{font-size:1.94em}h2{font-size:1.62em}
+.stage{font-size:.88em;font-weight:700;letter-spacing:.05em;color:var(--teal)}.stage span{font-family:monospace;letter-spacing:.08em}
+.ask{font-size:1.08em;font-weight:600}.ask b,.act b{color:var(--teal);font-size:.89em;margin-right:.9em;white-space:nowrap}
+.prompt{background:var(--pale);border-left:5px solid var(--teal);padding:.65em 1.1em .85em;margin:1em 0;border-radius:0 12px 12px 0}
+.prompt>div{justify-content:space-between;color:var(--teal);font-size:.92em}.prompt p{font-size:1.16em;font-weight:550;line-height:1.65;margin:.4em 0 0;user-select:text}
+details{border-top:1px solid var(--rule);margin-top:.75em}
+summary{font-weight:650;cursor:pointer;padding:.55em 0;color:var(--teal)}
+.coach summary{color:var(--amber)}.coach p,.note{background:var(--warm);padding:.7em 1em;border-radius:8px}
+small{color:var(--mid)}.visual{text-align:center;margin:1em 0}.visual small{display:block}
+.zoom{display:block;width:min(80%,40em);padding:0;overflow:hidden;margin:auto;cursor:zoom-in}.zoom img{display:block;width:100%;height:auto}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:14px;width:95vw;max-width:95vw;text-align:right}
+dialog::backdrop{background:#00131dcc}dialog img{display:block;width:100%;max-height:min(95dvh,calc(100dvh - 6rem));object-fit:contain;margin-top:.5em}
+.files{margin:1em 0}.files a:not(.primary){font-size:.9em}
+.controls{display:none}.single .controls{display:flex;justify-content:space-between;position:sticky;bottom:0;background:var(--bg);padding:.5em;border-top:1px solid var(--rule)}
+.single section:not(.active){display:none}.single section{margin-bottom:.5em}
+.single .layout{margin-top:.7em}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.45em;text-align:center;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{background:var(--pale)}
+label{display:block;padding:.45em 0}input{width:1.15em;height:1.15em;accent-color:var(--teal)}
+:focus-visible{outline:3px solid #ba7700;outline-offset:3px}#live:empty{display:none}#live{position:fixed;bottom:5em;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6em 1em;border-radius:.5em;z-index:5}
+.pod{border:1px solid var(--rule);border-radius:12px;padding:.55em 1em;margin:.8em 0;background:var(--paper)}
+.pod>div{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap}.pod b{color:var(--teal);font-size:.92em}
+.pod audio{display:block;width:100%;margin:.4em 0;height:44px}.pod details{margin-top:.3em}.pod details p{font-size:.95em;color:var(--mid)}
+.projecting .pod details{display:none}
+@media(max-width:950px){.layout{display:block;margin-top:1em}nav{position:static;display:flex;overflow-x:auto;margin-bottom:1em}nav a{flex:none;border-left:0;border-bottom:3px solid var(--rule)}}
+@media(max-width:650px){header{font-size:14px;padding:6px 2.5%}header>b{display:none}.tools{justify-content:space-between;width:100%;gap:3px}.tools button{padding:5px 8px}section{padding:1em 5%}.prompt{padding:.7em}.prompt p{font-size:1.04em}.controls{font-size:16px}h1{font-size:1.62em}h2{font-size:1.33em}table{font-size:.83em}th,td{padding:.25em}.layout{width:90%}}
+@media print{.pod audio,header,nav,.controls,.single .controls,.copy,dialog,.files,#live{display:none}body{font-size:12pt}.layout{display:block;width:100%}section,.single section:not(.active){display:block;break-before:page;border:0;padding:0}section:first-of-type{break-before:auto}.prompt,.visual{break-inside:avoid}}
+@media screen{
+.projecting nav,.projecting header>b{display:none}
+.projecting .layout{display:block;width:95%;max-width:none;margin-top:.75em}
+.projecting header{justify-content:flex-end}
+.projecting section{padding-block:1em}
+.projecting .prompt p{font-size:1.28em}
+}
+button.zoom{width:min(100%,52em)}.visual small{margin-top:.45em}.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.phone .zoom{max-width:17em}.pair .visual{margin:0}.files{align-items:center}code{font-size:.91em} .dataflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:.6em;margin:1em 0}.dataflow div{background:var(--pale);padding:.8em;border-radius:.6em}.dataflow strong,.dataflow code{display:block;color:var(--teal)}.dataflow code{font-size:.8em;margin:.5em 0}.dataflow small{display:block}.dataflow b{font-size:1.25em} .meter{display:flex;position:relative;height:4em;margin:.5em 0;background:var(--paper);border-radius:.5em;overflow:hidden;font-size:.9em}.meter b{display:flex;align-items:center;justify-content:center;color:white}.meter b:first-child{background:#b15a26;width:39%}.meter b:last-child{background:#006960;width:61%}
+@media(max-width:740px){.pair,.dataflow{grid-template-columns:1fr}.meter{font-size:.75em}td,th{font-size:.91em;padding:.3em}.files{gap:12px}.tools button{font-size:12px}}@media print{.zoom img{max-height:40vh;object-fit:contain}.pod{display:none}}
+
+.ref{border:1px dashed var(--teal);border-radius:12px;padding:.8em;background:var(--paper)}
+.ref .tag{display:inline-block;font-size:.82em;font-weight:700;color:var(--teal);background:var(--pale);border-radius:99px;padding:.1em .8em;margin-bottom:.5em}
+.ref small{display:block}
+</style></head>
+<body>
+<header><b>AI 輔助設計　／　課堂帶做</b><div class="tools"><button id="font" aria-label="調整文字大小">字級 標準</button><button id="theme">深色</button><button id="mode" aria-pressed="false">逐步帶做</button><button id="full">全螢幕</button></div></header>
+<div class="layout"><nav aria-label="帶做進度"><a href="#start"><span>00</span>課前準備</a><a href="#s1"><span>01</span>先讀題庫</a><a href="#s2"><span>02</span>個人版計分</a><a href="#s3"><span>03</span>自動換題</a><a href="#s4"><span>04</span>伺服器當裁判</a><a href="#s5"><span>05</span>搶答判定</a><a href="#s6"><span>06</span>觀戰牆公布</a><a href="#finish"><span>07</span>交換驗收</a></nav><main>
+<section id="start"><div class="stage"><span>00 – 05 分鐘</span>　／　課前準備</div>
+<h1>跟著 AI Agent 做「AI 熟不熟」是非搶答</h1>
+<p class="ask">小安和小晴幾乎同時按下「是」，兩台電腦都顯示「我先按」。該相信誰？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>課前準備　·　約 23 秒</small></div><audio controls preload="none" src="audio/start.mp3"></audio><details><summary>逐字稿</summary><p>今天用一百題的是非題庫，跟 AI Agent 一起做「AI 熟不熟」。先做一個人限時練習的版本，再做一台當裁判的伺服器，讓全班搶答，還有人觀戰。一共六輪，每輪都跟參考成果比一比。先想一想，多人搶答時，誰來決定誰先按？</p></details></div>
+<div class="visual"><button class="zoom"><img src="images/ref-6.png" alt="今天的終點　｜　第 1 題結束：觀戰牆公布答案、解析和來源，列出每人這題的結果，右邊是即時排行榜（第六輪參考作品）"></button><small>今天的終點　｜　第 1 題結束：觀戰牆公布答案、解析和來源，列出每人這題的結果，右邊是即時排行榜（第六輪參考作品）　·　點圖放大</small></div>
+<p>「AI 熟不熟」用 100 道是非題，練習負責任地使用生成式 AI：引文可不可信、哪些資料不能貼、課程允許 AI 幫到哪一步。今天每人做出兩個版本。<b>個人版</b>是一個人的限時練習，雙擊就能玩；<b>多人版</b>由一台伺服器擔任<b>裁判</b>，也就是唯一負責判定誰先、計分、決定本題何時結束的程式，其他人用瀏覽器連進來搶答或觀戰。原本的練習題目寫「透過 MQTT 多人搶答」；MQTT 的 broker 只負責轉送訊息，不會判對錯，所以這份帶做直接讓一台 Node.js 伺服器當裁判，最後再回頭想 MQTT 要怎麼安排。</p>
+<div class="dataflow"><div><strong>第一輪　05 – 13</strong>先讀題庫，問清規則。</div><div><strong>第二輪　13 – 27</strong>個人版：計分算對。</div><div><strong>第三輪　27 – 37</strong>自動換題與錯題。</div><div><strong>第四輪　37 – 52</strong>伺服器當裁判。</div><div><strong>第五輪　52 – 66</strong>搶答判定。</div><div><strong>第六輪　66 – 80</strong>觀戰牆與公布。</div></div>
+<h3>每人先準備一個工作資料夾</h3>
+<ol><li>下載練習包並解壓縮，用 Codex 或 Claude Code 開啟「AI熟不熟實作」資料夾。今天都在同一段對話裡做，共 6 輪，每次送出一段提示，等作品出來再決定下一句。questions.csv 不要改。第四輪起要用 Node.js 18 以上，先在終端機輸入 <code>node -v</code> 確認。</li><li>用文字編輯器或試算表打開 questions.csv，找到第 1 題「回答寫得很肯定，就能證明 AI 查過資料。」它的答案是什麼？全班用同一份題庫，才能對同一組答案。</li><li>沒有可用的 Agent 時，用下方參考作品完成操作與驗收：個人版雙擊 <code>examples/r3.html</code>；多人版在 <code>examples/r6</code> 資料夾執行 <code>node server.js</code>。</li></ol>
+<div class="files"><a class="primary" download href="practice.zip">下載學生實作資料與紀錄表 ↓</a><a href="#s1">開始第一輪 →</a></div>
+<div class="files"><a target="_blank" href="examples/r1.md">第一輪回覆 ↗</a><a target="_blank" href="examples/r2.html">第二輪個人版 ↗</a><a class="primary" target="_blank" href="examples/r3.html">第三輪個人版 ↗</a><a target="_blank" href="examples/r4/server.js">第四輪伺服器 ↗</a><a target="_blank" href="examples/r5/server.js">第五輪伺服器 ↗</a><a target="_blank" href="examples/r6/server.js">第六輪伺服器 ↗</a><a target="_blank" href="examples/README.md">產生紀錄與開啟方法 ↗</a></div>
+<p class="note"><b>關於參考成果</b>　講義中標示「參考成果」的畫面，是把同樣的提示依序交給 Claude Code（2026-12-18）實際產生的結果，經過記在 examples/README.md。伺服器版的參考作品是資料夾，要下載後用 <code>node server.js</code> 執行，不能直接在瀏覽器開啟。你的 Agent 做出來的畫面可能很不一樣，請比對計分、誰看得到什麼、何時公布答案是否一致，版面和用詞不必相同。畫面中的小安、小晴、阿哲、小美都是虛構的玩家名字。</p>
+<p class="note"><b>老師操作</b>　建議 90 分鐘。按「逐步帶做」或「全螢幕」，用左右鍵換步驟。先讓同學說出判斷，再展開答案。每一輪先看學生的作品，已經能用的地方就跳過這輪提示。只有一堂 50 分鐘時，做完第三輪（37 分鐘）就用個人版交換驗收，第四到六輪留到下一堂或課後挑戰。第四到六輪先讓每人在自己的電腦開多個分頁測試；交換驗收才跨電腦連線。學校 Wi-Fi 有時會擋住裝置之間的連線，課前先用另一台裝置測試。</p>
+</section>
+<section id="s1"><div class="stage"><span>05 – 13 分鐘</span>　／　先讀題庫</div><h2>先別寫程式，讓 Agent 讀題庫、問規則</h2><p class="ask">只說「幫我做一個多人搶答遊戲」，Agent 會知道答錯要不要扣分、本題什麼時候結束嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>先讀題庫　·　約 22 秒</small></div><audio controls preload="none" src="audio/s1.mp3"></audio><details><summary>逐字稿</summary><p>第一輪先不要寫程式。請 Agent 讀題庫，告訴你有幾題、答案是和否各幾題、分成哪些主題。更重要的是，請它列出還沒說清楚的規則。看完回覆，找找看它有沒有問到：多人搶答時誰當裁判，答案要放在哪裡。</p></details></div>
+<div class="prompt"><div><b>第一輪　｜　讀題庫，列出還要決定的規則</b><button class="copy">複製提示</button></div><p>這個資料夾的 questions.csv 是「AI 熟不熟」的是非題庫。先不要寫程式。請告訴我有哪些欄位、共幾題、答案是「是」和「否」各幾題、有哪些主題、每個主題幾題。我想做的遊戲有兩種：一個人限時作答，和多人搶答、旁邊有人觀戰。請列出你還需要我決定的規則。</p></div>
+<div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span>
+<table><thead><tr><th>項目</th><th>Agent 的回覆</th></tr></thead><tbody>
+<tr><td>欄位</td><td>9 個：題號、主題、題目、答案、解析、文件、來源、位置、網址</td></tr>
+<tr><td>題數與答案</td><td>100 題；「是」50 題、「否」50 題，沒有空白欄位</td></tr>
+<tr><td>主題</td><td>20 個，每個主題 5 題；文件 D01–D20 和主題一一對應</td></tr>
+<tr><td>個人版待決</td><td>一局幾題、每題幾秒、時間到怎麼算、答對答錯加減幾分、可否負分、解析停多久、要不要複習錯題</td></tr>
+<tr><td>多人版待決</td><td>誰當裁判；「先」是先按還是先答對；答錯有沒有懲罰、能不能再按；本題何時結束；答案放在哪裡；何時可以加入；觀戰看得到什麼；同分怎麼排；斷線分數是否保留</td></tr>
+</tbody></table>
+<small>參考成果　｜　Agent 的回覆整理成表（原文見 examples/r1.md，共列出 14 個待決規則）。它特別提醒：題庫若整份送到玩家的瀏覽器，打開開發者工具就看得到答案；是非題有人答錯又立刻公開，別人就猜得到答案。</small>
+<small>表格格式可以不同；題數、是否各 50 題和 20 個主題都要正確，待決規則要問到裁判和答案放在哪裡。</small></div><p class="act"><b>換你操作</b>讀 Agent 的回覆，圈出題數、「是」和「否」各幾題、主題數。打開 questions.csv，捲到最後一列確認題號到 100。再從 Agent 列的待決規則中，挑三個你現在就能決定的，寫進「實作紀錄.md」的第一輪。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>9 個欄位、100 題，「是」50 題、「否」50 題，20 個主題各 5 題。第 1 題的答案是「否」。待決規則至少要問到三件事：時間到沒作答怎麼算、多人搶答由誰判定、答案放在哪裡才不會被玩家看到。</p><p>和參考成果比對：數字必須相同；待決規則的條數和說法可以不同。沒有問到「誰當裁判」也沒關係，第四輪會回到這個問題。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>你說「是」有 51 題，可是我數到的不一樣。請用程式實際數一次答案欄，確認只有「是」和「否」兩種值，再告訴我各幾題、每個主題各幾題。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問同學：如果答對 +1、答錯 −1，閉著眼睛全部按「是」，10 題大約會得幾分？（是否各半，期望值約 0 分。）再問：第一輪先問規則、不寫程式，省下了什麼？請同學念出一條自己決定的規則，例如「時間到沒答也扣 1 分」。</p></details></section>
+<section id="s2"><div class="stage"><span>13 – 27 分鐘</span>　／　個人版計分</div><h2>先做一個人玩的版本，把計分算對</h2><p class="ask">從 0 分開始，答對一題、答錯一題，再放著讓時間到。畫面最後應該顯示幾分？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>個人版計分　·　約 22 秒</small></div><audio controls preload="none" src="audio/s2.mp3"></audio><details><summary>逐字稿</summary><p>這一輪做個人版。題庫是 CSV 檔，可是直接雙擊打開的網頁，通常讀不到旁邊的檔案，看看 Agent 怎麼處理。做好以後從零分開始，故意答對一題、答錯一題，再放著不按，讓時間到。三次之後，分數應該是多少？</p></details></div>
+<div class="prompt"><div><b>第二輪　｜　雙擊就能玩的個人版</b><button class="copy">複製提示</button></div><p>先做個人版。請做一個雙擊 index.html 就能玩的網頁，不需要網路，題目來自 questions.csv。每局隨機抽 10 題，同一局不重複。每題限時 12 秒，按「是」或「否」作答：答對 +1，答錯 −1，時間到沒答也 −1，從 0 分開始，可以是負的。每題作答後顯示正確答案、解析和來源連結，按「下一題」繼續，最後顯示總分。</p></div>
+<div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-2.png" alt="參考成果　｜　第 1 題答對：分數 1，顯示正確答案「否」、+1 分、解析和原文來源連結。"></button><small>參考成果　｜　第 1 題答對：分數 1，顯示正確答案「否」、+1 分、解析和原文來源連結。　·　點圖放大</small><small>版面可以不同；加減分、答案、解析和來源都要出現。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-2b.png" alt="第 3 題放著不按　｜　12 秒後顯示「時間到」、−1 分，分數從 0 變成 −1。"></button><small>第 3 題放著不按　｜　12 秒後顯示「時間到」、−1 分，分數從 0 變成 −1。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>在檔案總管或 Finder 裡雙擊 index.html，按「開始練習」。第 1 題故意答對，第 2 題故意答錯，第 3 題不要按，等 12 秒。每一步都記下分數。再把 10 題玩完，用「答對題數 − 答錯和逾時題數」驗算結算分數。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>分數依序是 1、0、−1。結算分數等於答對減去答錯和逾時，例如答對 8 題、答錯或逾時 2 題，總分 6。同一局 10 題的題號都不同。每題作答後都看得到正確答案、解析，來源連結點得開。</p><p>和參考成果比對：參考作品多寫了一個小程式，把 CSV 轉成 questions.js，因為雙擊開啟的網頁讀不到旁邊的 CSV。你的 Agent 可能用別的方法，只要雙擊就能玩即可。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我雙擊 index.html，畫面一片空白，主控台說讀不到 questions.csv。請不要在網頁裡讀 CSV，改成先把題庫轉成 questions.js，用 script 標籤載入，讓我雙擊就能玩。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>時間到的時候分數沒有變。規則是時間到沒作答也要 −1。請修正，並讓時間到之後不能再按「是」或「否」。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問同學：時間剛好到的那一刻按下「否」，會不會扣兩次分？參考作品作答後立刻停掉計時器，並記下「這題已經結束」，避免重複計分。再請同學打開 questions.js 或 CSV：答案就在檔案裡。所以個人版適合自己練習，不適合當考試，這也是多人版需要裁判的原因之一。</p></details></section>
+<section id="s3"><div class="stage"><span>27 – 37 分鐘</span>　／　自動換題</div><h2>不用按「下一題」，讀完解析自動換題</h2><p class="ask">答對時解析停 3 秒，答錯或逾時停 5 秒。為什麼答錯要停比較久？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>自動換題　·　約 23 秒</small></div><audio controls preload="none" src="audio/s3.mp3"></audio><details><summary>逐字稿</summary><p>限時練習不該停下來等人按下一題。這一輪請 Agent 讓解析停幾秒就自動換題，答對停三秒，答錯或逾時停五秒。還要能選題數和秒數，最後列出錯題。改完以後，用同樣的三種情況再測一次，看看分數規則有沒有被改壞。</p></details></div>
+<div class="prompt"><div><b>第三輪　｜　自動換題、選題數與秒數、只練錯題</b><button class="copy">複製提示</button></div><p>這是限時的自我檢驗，不要停下來等我按下一題。作答或時間到之後，解析停留幾秒就自動換題：答對 3 秒，答錯或逾時 5 秒，點一下解析可以提早繼續。開始前讓我選題數（10 或 20）和每題秒數（8、12、20）。結算時列出本局答錯和逾時的題目，按一下可以只練這些題。原本的計分規則不要改。</p></div>
+<div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-3b.png" alt="參考成果　｜　答對後解析卡下方多了停留進度條，提示「點一下這裡，提早進入下一題」；原本的「下一題」按鈕拿掉了。"></button><small>參考成果　｜　答對後解析卡下方多了停留進度條，提示「點一下這裡，提早進入下一題」；原本的「下一題」按鈕拿掉了。　·　點圖放大</small><small>樣式可以不同；停留秒數、點一下提早換題和計分規則要一致。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-3c.png" alt="結算　｜　答對 8 題、答錯或逾時 2 題，總分 6；列出 2 道錯題（你的作答、正確答案、解析），可以只練這些錯題。"></button><small>結算　｜　答對 8 題、答錯或逾時 2 題，總分 6；列出 2 道錯題（你的作答、正確答案、解析），可以只練這些錯題。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>選 10 題、8 秒，按「開始練習」。第 1 題答對，心裡數到 3；第 2 題答錯，數到 5；第 3 題不要按，等 8 秒。第 4 題答完後點一下解析卡。玩完一局後按「只練這些錯題」，看看新的一局有幾題。</p><div class="visual phone"><button class="zoom"><img src="images/ref-3.png" alt="開始畫面　｜　可以選題數（10、20）和每題秒數（8、12、20）。"></button><small>開始畫面　｜　可以選題數（10、20）和每題秒數（8、12、20）。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>答對約 3 秒、答錯或逾時約 5 秒自動換題；點一下解析卡立即換題。用同樣的「對、錯、逾時」三步重測，分數仍是 1、0、−1，改版沒有改壞計分。結算列出答錯和逾時的題目，「只練這些錯題」開出的一局，題數等於錯題數。</p><p>和參考成果比對：參考作品實測答對 3.4 秒後已換到第 2 題；答錯 3.5 秒時還停在原題，5.2 秒後才換題；錯題 2 題，只練錯題的一局就是 2 題。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>改成自動換題以後，有時候一題被跳過，或分數多扣一次。可能是舊的計時器沒有清掉。請在換題時清除所有計時器，並確認每題只計分一次，再用答對、答錯、逾時各一題測給我看。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問同學：點開來源連結讀原文時，背景的自動換題還在倒數，合理嗎？參考作品沒有處理這件事。請同學決定要不要加上「切到別的分頁時暫停停留時間」，再用自己的話告訴 Agent。</p></details></section>
+<section id="s4"><div class="stage"><span>37 – 52 分鐘</span>　／　伺服器當裁判</div><h2>讓一台伺服器當裁判，大家連進來</h2><p class="ask">回到開場的問題：兩台電腦都說「我先按」，時鐘也不一樣。誰有資格判定先後？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>伺服器當裁判　·　約 23 秒</small></div><audio controls preload="none" src="audio/s4.mp3"></audio><details><summary>逐字稿</summary><p>從這一輪開始做多人搶答。每個人的電腦時鐘都不一樣，不能各自判定誰先，所以要一台伺服器當裁判。請 Agent 用 Node.js 寫伺服器，你開三個分頁加入當玩家。開賽以後再試著加入，再找找看，送到瀏覽器的題目裡有沒有答案。</p></details></div>
+<div class="prompt"><div><b>第四輪　｜　Node.js 裁判伺服器、加入與觀戰</b><button class="copy">複製提示</button></div><p>接著做多人搶答。請用 Node.js 寫一個伺服器，只用內建模組，擔任裁判。其他電腦用瀏覽器連進來，選「加入 PK」輸入名字（不能重複）或「觀戰」。主持人頁面要有啟動時印出的金鑰，才能按開始比賽、下一題。比賽開始後不能再加入玩家，只能觀戰。送到瀏覽器的題目不能帶答案。玩家重新整理後要回到原本的身分。</p></div>
+<div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-4.png" alt="參考成果　｜　主持人頁：小安、小晴、阿哲已加入，等待開始；下方有題數選單和「開始比賽」。"></button><small>參考成果　｜　主持人頁：小安、小晴、阿哲已加入，等待開始；下方有題數選單和「開始比賽」。　·　點圖放大</small><small>版面可以不同；需要金鑰才能主持、名字不重複、開賽後不能加入、題目不帶答案，這四點要一致。</small></div><p class="act"><b>換你操作</b>在終端機執行 Agent 給的啟動指令（參考作品是 <code>node server.js</code>），記下玩家網址和主持人網址。同一個瀏覽器開三個分頁，分別用小安、小晴、阿哲加入；第四個分頁再用「小安」加入一次。打開主持人網址，選 5 題，按「開始比賽」，再開一個分頁試著用「小美」加入。把小晴的分頁重新整理。最後問 Agent 題目是從哪個網址送到瀏覽器的（參考作品是 <code>/api/state?role=watch</code>），打開它，找找看有沒有答案。</p><div class="pair"><div class="visual phone"><button class="zoom"><img src="images/ref-4b.png" alt="開賽後的大廳　｜　顯示「比賽進行中，現在只能觀戰」，加入按鈕變灰。"></button><small>開賽後的大廳　｜　顯示「比賽進行中，現在只能觀戰」，加入按鈕變灰。　·　點圖放大</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-4c.png" alt="小晴重新整理後　｜　還是小晴、第 1 / 5 題，分數保留。"></button><small>小晴重新整理後　｜　還是小晴、第 1 / 5 題，分數保留。　·　點圖放大</small></div></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>第二個「小安」被擋下，顯示名字已經有人用了。開賽後大廳只能觀戰；就算跳過按鈕直接送出加入要求，伺服器也回覆「比賽已經開始，只能觀戰」。題目資料只有題號、主題和題目，沒有答案。小晴重新整理後回到同一個名字和題目。開場的答案：先後由伺服器收到的順序決定，不看各自電腦的時鐘。</p><p>和參考作品比對：參考作品用 Server-Sent Events 把狀態推給瀏覽器，按鍵用一般的 HTTP 送回。這一輪按「是／否」只記錄，還不計分；主持人頁有一欄「本題：已作答」，第五輪會拿掉。先想想為什麼。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我在同一個瀏覽器開兩個分頁加入，第二個分頁一加入，第一個分頁也變成同一個人。請把玩家身分存在各分頁自己的 sessionStorage，不要用 localStorage，讓我能在同一台電腦測試多位玩家。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>旁邊同學的電腦打不開 localhost:3000。請讓伺服器接受其他電腦的連線，並在啟動時印出這台電腦在區域網路上的網址。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問同學：如果把整份題庫（含答案）送到每個瀏覽器，「本題結束才公布答案」還做得到嗎？再問：原題目說「透過 MQTT 搶答」。MQTT 的 broker 只轉送訊息，不會判對錯；那麼用 MQTT 時，誰來做這一輪伺服器做的事？請同學先記下自己的答案，交換驗收後再討論。</p></details></section>
+<section id="s5"><div class="stage"><span>52 – 66 分鐘</span>　／　搶答判定</div><h2>誰先答對誰得分，答錯先只告訴自己</h2><p class="ask">小安按「否」答錯了，本題還沒結束。如果大家立刻看到小安 −1，小晴會怎麼做？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>搶答判定　·　約 21 秒</small></div><audio controls preload="none" src="audio/s5.mp3"></audio><details><summary>逐字稿</summary><p>這一輪定搶答規則，由伺服器依收到的先後判定。是非題只有兩個答案，如果有人答錯、分數馬上掉下來，其他人就知道答案是另一個，所以答錯只能先告訴本人。請讓一位玩家先按錯，看看另外兩個人的畫面有沒有變。</p></details></div>
+<div class="prompt"><div><b>第五輪　｜　搶答規則與不洩漏答案</b><button class="copy">複製提示</button></div><p>現在加上搶答規則，由伺服器依收到的先後判定。不限時，每人每題只能按一次。第一個答對的 +1，本題結束；答錯的 −1，不能再按，其他人繼續搶。沒按的分數不變。所有在線玩家都答錯時，本題自動結束。是非題只有兩個答案，所以有人答錯時只通知他本人，其他人的畫面和排行榜要到本題結束才一起更新。</p></div>
+<div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-5.png" alt="參考成果　｜　小安按錯：只有小安自己看到「你答錯了，−1」和分數 −1，按鈕鎖住。"></button><small>參考成果　｜　小安按錯：只有小安自己看到「你答錯了，−1」和分數 −1，按鈕鎖住。　·　點圖放大</small><small>說法可以不同；答錯只通知本人、不能再按要一致。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-5c.png" alt="接著小晴按對　｜　小晴看到「搶答成功！+1」，本題結束。"></button><small>接著小晴按對　｜　小晴看到「搶答成功！+1」，本題結束。　·　點圖放大</small></div></div>
+<div class="visual"><button class="zoom"><img src="images/ref-5b.png" alt="小安按錯的同一時間，主持人頁　｜　三人都還是 0 分，看不出有人答錯。"></button><small>小安按錯的同一時間，主持人頁　｜　三人都還是 0 分，看不出有人答錯。　·　點圖放大</small></div><p class="act"><b>換你操作</b>重新啟動伺服器，三個分頁重新加入，開始 5 題。第 1 題先在 questions.csv 搜尋題目文字找到答案，讓小安按錯的那個，再看小晴、阿哲和主持人頁；小安再按一次；接著讓小晴按對。按「下一題」，第 2 題讓阿哲按對；第 3 題讓三個人都按錯。每一步都記下三個分頁的分數。</p><div class="visual phone"><button class="zoom"><img src="images/ref-5d.png" alt="第 3 題三人都答錯　｜　本題自動結束，阿哲看到「所有人都答錯，你 −1」，分數從 1 變成 0。"></button><small>第 3 題三人都答錯　｜　本題自動結束，阿哲看到「所有人都答錯，你 −1」，分數從 1 變成 0。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>小安按錯後，只有小安看到 −1；小晴、阿哲和主持人頁都沒變，三人仍是 0 分。小安再按會被擋下（參考作品回覆「每題只能按一次」）。小晴按對，本題結束，分數一起更新為小安 −1、小晴 1、阿哲 0；阿哲看到「小晴 搶先答對。你的分數不變」。第 2 題阿哲按對後是小安 −1、小晴 1、阿哲 1。第 3 題三人都答錯時本題自動結束，每人再 −1：小安 −2、小晴 0、阿哲 0。</p><p>和參考成果比對：參考作品自己加了主持人的「結束本題」，因為不限時、沒人按時本題永遠不會結束；也拿掉了第四輪「已作答」那一欄，因為有人按過、本題卻沒結束，就代表他答錯了。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>小安答錯後，主持人頁的分數馬上變成 −1，大家就知道答案是另一個。請讓公開的分數在搶答中維持本題開始時的值，本題結束時再一起更新；答錯只通知本人。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>三個人都答錯了，本題卻一直停著。請在所有在線玩家都答錯時自動結束本題；也請給主持人一個「結束本題」的按鈕，處理沒人按的情況。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問同學：小晴和阿哲在同一瞬間按對，誰得分？伺服器一次處理一個請求，先收到的先判定；後到的那一個進來時本題已經結束。再問：玩家答錯後已經知道答案了，為什麼還不能讓他再按一次？</p></details></section>
+<section id="s6"><div class="stage"><span>66 – 80 分鐘</span>　／　觀戰牆公布</div><h2>做一面投影用的觀戰牆，結束才公布</h2><p class="ask">小晴和阿哲都是 0 分，小安 −2 分。小安是第 2 名還是第 3 名？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>觀戰牆公布　·　約 21 秒</small></div><audio controls preload="none" src="audio/s6.mp3"></audio><details><summary>逐字稿</summary><p>最後做投影用的觀戰牆。排行榜同分要同名次，比賽中途才打開的觀戰牆，也要馬上看到目前的分數。每題結束才公布答案、解析和來源，還有每個人這題的結果。打完一局以後，找出最終排名裡並列的人。</p></details></div>
+<div class="prompt"><div><b>第六輪　｜　觀戰牆、公布解析、最終排名</b><button class="copy">複製提示</button></div><p>最後做觀戰牆，投影給全班看。顯示即時排行榜，同分同名次；比賽中途才進來的觀戰者，也要馬上看到目前的排行榜。每題結束時公布答案、解析、來源，以及每位玩家這題的結果（搶先答對、答錯、沒按）。全部題目結束顯示最終排名，主持人可以重新開局。主持人頁面不能提前顯示答案。</p></div>
+<div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-6b.png" alt="參考成果　｜　最終排名：小晴 0 分、阿哲 0 分並列第 1 名，小安 −2 分第 3 名；主持人可以重新開局。"></button><small>參考成果　｜　最終排名：小晴 0 分、阿哲 0 分並列第 1 名，小安 −2 分第 3 名；主持人可以重新開局。　·　點圖放大</small><small>排版可以不同；同分同名次、分數和名次要一致。</small></div><p class="act"><b>換你操作</b>重新啟動伺服器，三人加入，再開一個觀戰牆分頁，開始 5 題。第 1 題小安按錯、小晴按對，讀觀戰牆的公布內容；第 2 題一開始，另開一個新的觀戰牆分頁，接著讓阿哲按對；第 3 題三人都按錯；第 4、5 題沒人按，由主持人結束。看完最終排名後，按「重新開局」。</p><div class="visual"><button class="zoom"><img src="images/ref-6c.png" alt="第 2 題才打開的觀戰牆　｜　一連上就看到小晴 1、阿哲 0、小安 −1，不必等下一題。"></button><small>第 2 題才打開的觀戰牆　｜　一連上就看到小晴 1、阿哲 0、小安 −1，不必等下一題。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>第 1 題結束時，觀戰牆公布答案、解析和點得開的來源，並列出小安「答錯 −1」、小晴「搶先答對 +1」、阿哲「沒按」。第 2 題才打開的觀戰牆立即顯示小晴 1、阿哲 0、小安 −1。最終小晴 0、阿哲 0 並列第 1 名，小安 −2 是第 3 名。搶答中主持人頁看不到答案。重新開局後分數歸零。</p><p>和參考成果比對：參考作品的名次用 1、1、3，同分的人依加入順序排。你的作品如果用 1、1、2，要能說出理由，並在畫面上一致。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>比賽中途才打開觀戰牆，排行榜是空的，要等下一題才出現。請在觀戰者一連上時，就送出目前的完整狀態。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>主持人頁在搶答中就顯示答案了。主持人畫面會投影給全班看，請讓答案和解析在本題結束後才送出，主持人也一樣。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請同學點開第 1 題的來源連結，找出原文中對應的句子。再問：解析為什麼要等本題結束才公布？答錯的小安看完解析，下次遇到 AI 給的書名或數字，會先做什麼？</p></details></section>
+<section id="finish"><div class="stage"><span>80 – 90 分鐘</span>　／　交換驗收</div>
+<h2>換你當主持人，請同學來搶答</h2>
+<p class="ask">先不要提示操作方法。同學能自己加入、搶答，並說出每一題的分數為什麼這樣變嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>交換驗收　·　約 21 秒</small></div><audio controls preload="none" src="audio/finish.mp3"></audio><details><summary>逐字稿</summary><p>請把作品交給旁邊的同學，不要告訴他按哪裡。由你當主持人，請兩三位同學用手機或分頁加入，照著表格打五題：有人先錯再有人對、全部答錯、沒人按。每一題結束，都請觀戰的人說出分數為什麼這樣變。</p></details></div>
+<h3>照著表格打五題，核對每一題</h3>
+<table><thead><tr><th>題</th><th>操作</th><th>甲</th><th>乙</th><th>丙</th><th>本題怎麼結束</th></tr></thead><tbody>
+<tr><td>1</td><td>甲先按錯，乙再按對，丙沒按</td><td>−1</td><td>1</td><td>0</td><td>乙搶先答對</td></tr>
+<tr><td>2</td><td>丙按對</td><td>−1</td><td>1</td><td>1</td><td>丙搶先答對</td></tr>
+<tr><td>3</td><td>三人都按錯</td><td>−2</td><td>0</td><td>0</td><td>所有人都答錯，每人 −1</td></tr>
+<tr><td>4、5</td><td>沒人按，主持人結束</td><td>−2</td><td>0</td><td>0</td><td>沒有人答對</td></tr>
+</tbody></table>
+<p>最終乙、丙並列第 1 名，甲第 3 名。第 1 題甲按錯時，請觀戰的同學說說看：排行榜上看得出來嗎？</p>
+<h3>交換操作，通過一項就勾一項</h3>
+<label><input type="checkbox"> 個人版從 0 分起答對、答錯、逾時，分數依序是 1、0、−1；改成自動換題後重測，結果不變。</label>
+<label><input type="checkbox"> 個人版答對停約 3 秒、答錯或逾時停約 5 秒自動換題；結算列出錯題，可以只練錯題。</label>
+<label><input type="checkbox"> 名字重複會被擋；開賽後只能觀戰；送到瀏覽器的題目沒有答案。</label>
+<label><input type="checkbox"> 有人答錯時只有本人看到 −1；先答對的人 +1，本題結束後分數才一起更新。</label>
+<label><input type="checkbox"> 所有人都答錯時本題自動結束，每人 −1；沒人按時主持人可以結束本題。</label>
+<label><input type="checkbox"> 中途打開的觀戰牆立刻看到排行榜，同分同名次；本題結束才公布答案、解析和來源。</label>
+<p class="note">勾選供現場使用，重新載入可能清除。請把結果寫進練習包的「實作紀錄.md」。</p>
+<h3>下課前交兩樣東西</h3>
+<ol><li>個人版和多人版的最後一版作品，附上開啟方法（個人版雙擊哪個檔案；多人版的啟動指令、玩家網址），以及還沒解決的問題。</li><li>六輪的提示與驗收紀錄，依時間順序保留每一則實際送出的話。挑一次修正，說明是哪一個測試讓你發現問題；第一版就通過的，也請留下你怎麼驗證的證據。</li></ol>
+<p><b>帶回自己的專題</b>　把裁判換成 MQTT：每台裝置都連到同一個 broker，在約定好的 topic 上收發訊息，而 broker 只負責轉送。請寫下三件事：哪一個程式擔任裁判？玩家的按鍵送到哪個 topic，判定結果從哪個 topic 發回來？答案要放在哪裡，玩家訂閱 topic 才不會先看到？</p>
+<div class="files"><a download href="practice.zip">重新下載練習包 ↓</a><a href="#start">回到課前準備 ↑</a></div>
+</section>
+<div class="controls"><button id="prev">← 上一步</button><output></output><button id="next">下一步 →</button></div>
+</main></div>
+<dialog><button id="close">關閉</button><img alt=""></dialog><div role="status" id="live"></div>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),root=document.documentElement,sections=all('main section'),tabs=all('nav a')
+let current=0, timer
+function announce(msg){q('#live').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>q('#live').textContent='',2600)}
+function show(n,scroll=true){
+ current=Math.max(0,Math.min(n,sections.length-1))
+ all('audio').forEach(a=>{if(!sections[current].contains(a))a.pause()})
+ sections.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')})
+ const last=sections.length-1
+ q('output').textContent=current===0?'準備':current===last?'驗收':current+' / '+(last-1)
+ q('#prev').disabled=current===0;q('#next').disabled=current===last
+ if(scroll){try{history.replaceState(null,'','#'+sections[current].id)}catch{}tabs[current].scrollIntoView({block:'nearest',inline:'nearest'});if(document.body.classList.contains('single'))window.scrollTo(0,0);else sections[current].scrollIntoView()}
+}
+all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();show(sections.findIndex(s=>s.id===a.hash.slice(1)))})
+q('#mode').onclick=()=>{const on=document.body.classList.toggle('single');q('#mode').setAttribute('aria-pressed',String(on));q('#mode').textContent=on?'全部顯示':'逐步帶做';show(current)}
+q('#prev').onclick=()=>show(current-1);q('#next').onclick=()=>show(current+1)
+const dialog=q('dialog')
+all('audio').forEach(a=>a.onplay=()=>all('audio').forEach(o=>o!==a&&o.pause()))
+document.addEventListener('keydown',e=>{if(dialog.open||!document.body.classList.contains('single')||e.altKey||e.metaKey||e.ctrlKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}})
+all('.zoom').forEach(b=>b.onclick=()=>{const im=b.querySelector('img');q('dialog img').src=im.src;q('dialog img').alt=im.alt;dialog.showModal()})
+q('#close').onclick=()=>dialog.close()
+all('.copy').forEach(b=>b.onclick=async()=>{const p=b.closest('.prompt').querySelector('p');const select=()=>{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r)}
+try{await navigator.clipboard.writeText(p.textContent)}catch{select();if(!document.execCommand('copy')){announce('已選取文字，請手動複製');return}}
+announce('已複製這段提示')})
+let size=0
+q('#font').onclick=()=>{size=(size+1)%3;root.style.setProperty('--scale',[1,1.13,1.26][size]);q('#font').textContent='字級 '+['標準','中','大'][size]}
+function theme(d){root.dataset.mode=d?'dark':'light';q('#theme').textContent=d?'淺色':'深色'}
+theme(matchMedia('(prefers-color-scheme: dark)').matches)
+try{const mode=localStorage.getItem('stust-handout-quiz10-theme');if(mode)theme(mode==='dark')}catch{}
+q('#theme').onclick=()=>{theme(root.dataset.mode!=='dark');try{localStorage.setItem('stust-handout-quiz10-theme',root.dataset.mode)}catch{}}
+function projection(on){
+ document.body.classList.toggle('projecting',on)
+ q('#full').textContent=on?'退出投影':'全螢幕'
+ if(on&&!document.body.classList.contains('single'))q('#mode').click()
+}
+q('#full').onclick=async()=>{
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(document.body.classList.contains('projecting')){projection(false);return}
+ projection(true)
+ try{await root.requestFullscreen()}catch{announce('已切換為滿版投影，可再用瀏覽器的全螢幕功能')}
+}
+document.onfullscreenchange=()=>projection(!!document.fullscreenElement)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!document.fullscreenElement)projection(false)})
+show(sections.findIndex(s=>s.id===location.hash.slice(1)),false)
+</script><footer class="copyright-footer" style="max-width:60rem;margin:2.5rem auto 1.5rem;padding:0 1rem;text-align:center;font-size:.85rem;line-height:1.6;opacity:.75"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+</body></html>

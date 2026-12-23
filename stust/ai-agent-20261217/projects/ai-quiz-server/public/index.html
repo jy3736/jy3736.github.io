@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/snowman.svg">
+<title>AI 熟不熟｜大廳</title>
+<link rel="stylesheet" href="solo/style.css">
+<link rel="stylesheet" href="pk.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="festive">
+<div class="snow" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><img src="assets/snowman.svg" alt="" class="brand-icon">AI 熟不熟｜大廳</div>
+  <span class="pill" id="phase">連線中…</span>
+</header>
+<div class="garland" aria-hidden="true"></div>
+<main>
+  <div class="card">
+    <div class="scene"><img src="assets/tree.svg" alt=""><img src="assets/snowman.svg" alt="" class="big"><img src="assets/gift.svg" alt=""></div>
+    <h1>AI 熟不熟</h1>
+    <p class="lead">用是非題練習負責任地使用生成式 AI。請選擇你要怎麼玩：</p>
+    <div class="modes">
+      <a class="mode" href="solo/">
+        <span class="big">🎯</span><b>個人練習</b>
+        <small>自己限時作答，每題看解析。<br>隨時都可以進入。</small>
+      </a>
+      <a class="mode" id="modePlay" href="play.html">
+        <span class="big">⚔️</span><b id="playTitle">加入 PK（玩家）</b>
+        <small id="playHint">和其他人搶答，第一個答對 +1。</small>
+      </a>
+      <a class="mode" href="watch.html">
+        <span class="big">📺</span><b>觀戰</b>
+        <small>只看即時排行榜和每題解析。<br>中途進來也會看到最新戰況。</small>
+      </a>
+    </div>
+    <p class="status-line" id="status"></p>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+  // 每 3 秒查詢一次比賽狀態：開賽後就不能再加入成為玩家
+  async function refresh() {
+    try {
+      const s = await api('/api/status');
+      let mine = null;
+      const token = Token.get();
+      if (token) mine = await api('/api/me?token=' + encodeURIComponent(token)).catch(() => null);
+      $('phase').textContent = PHASE_TEXT[s.phase];
+      const play = $('modePlay');
+      if (mine) {
+        play.classList.remove('disabled');
+        $('playTitle').textContent = `回到比賽（${mine.name}）`;
+        $('playHint').textContent = '你已經是這場比賽的玩家。';
+      } else {
+        play.classList.toggle('disabled', !s.canJoin);
+        $('playTitle').textContent = '加入 PK（玩家）';
+        $('playHint').textContent = s.canJoin
+          ? `和其他人搶答，第一個答對 +1。目前 ${s.players} / ${s.maxPlayers} 人。`
+          : s.phase === 'lobby' ? '玩家已滿，請改為觀戰。' : '比賽已經開始，只能觀戰。';
+      }
+      $('status').textContent = s.phase === 'lobby'
+        ? `等待主持人開始，已有 ${s.players} 位玩家。`
+        : s.phase === 'finished' ? '比賽已結束，可以到觀戰牆看最終排名。'
+        : `比賽進行中：第 ${s.index} / ${s.total} 題。`;
+    } catch {
+      $('phase').textContent = '無法連線';
+      $('status').textContent = '連不上伺服器，請確認伺服器仍在執行。';
+    }
+  }
+  refresh();
+  setInterval(refresh, 3000);
+</script>
+</body>
+</html>

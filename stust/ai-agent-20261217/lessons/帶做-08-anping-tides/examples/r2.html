@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安平潮汐查詢</title>
+<style>
+  :root { --sea:#0b6e99; --ink:#1d2b36; --muted:#5f6f7a; --line:#d7e1e7; --up:#c0392b; --down:#1f7a4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "PingFang TC", "Noto Sans TC", sans-serif; color:var(--ink); background:#f4f8fa; }
+  header { background:var(--sea); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:1.25rem; }
+  header p { margin:4px 0 0; font-size:.85rem; opacity:.9; }
+  main { max-width:480px; margin:0 auto; padding:12px; }
+  .pick { display:flex; gap:8px; margin-bottom:12px; }
+  .pick label { flex:1; font-size:.85rem; color:var(--muted); }
+  .pick input, .pick select { width:100%; font-size:1rem; padding:8px; border:1px solid var(--line); border-radius:8px; margin-top:4px; background:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .big { font-size:2.6rem; font-weight:700; color:var(--sea); line-height:1.1; }
+  .big small { font-size:1rem; font-weight:400; color:var(--muted); }
+  .sub { color:var(--muted); font-size:.85rem; }
+  .delta { font-size:1.05rem; margin-top:6px; }
+  .delta.up { color:var(--up); } .delta.down { color:var(--down); }
+  .events { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .events div { background:#eef5f8; border-radius:8px; padding:10px; }
+  .events b { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+  .events span { font-size:1.1rem; font-weight:600; }
+  .countdown { margin-top:10px; font-size:1rem; }
+  .src { font-size:.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>安平潮汐查詢</h1>
+  <p>安平商港實測 ・ 安平區潮汐預報 ・ 臺灣時間</p>
+</header>
+<main>
+  <div class="pick">
+    <label>日期<input type="date" id="date"></label>
+    <label>時間<select id="hour"></select></label>
+  </div>
+
+  <section class="card">
+    <div class="sub">安平商港實測水位</div>
+    <div class="big" id="now">—</div>
+    <div class="delta" id="delta"></div>
+  </section>
+
+  <section class="card">
+    <div class="events">
+      <div><b id="prevLabel">上一次潮汐（預報）</b><span id="prev">—</span></div>
+      <div><b id="nextLabel">下一次潮汐（預報）</b><span id="next">—</span></div>
+    </div>
+    <div class="countdown" id="countdown"></div>
+  </section>
+
+  <p class="src" id="src"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let tides = null, obs = null, weather = null;
+const obsMap = new Map();          // "YYYY-MM-DDTHH" -> 公分
+
+// 把 "2026-12-13T10:00:00+08:00" 轉成臺灣時間的 Date
+const toDate = s => new Date(s);
+const key = (d, h) => `${d}T${String(h).padStart(2, '0')}`;
+const hhmm = d => d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' });
+const mmdd = d => d.toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Taipei' });
+
+function duration(ms) {
+  const m = Math.round(ms / 60000);
+  return `${Math.floor(m / 60)} 小時 ${m % 60} 分`;
+}
+
+async function load() {
+  const [t, o, w] = await Promise.all(['tides.json', 'observations.json', 'weather.json']
+    .map(f => fetch(f).then(r => r.json())));
+  tides = t; obs = o; weather = w;
+  for (const r of obs.records) {
+    obsMap.set(r.time.slice(0, 13), r.heightM == null ? null : Math.round(r.heightM * 100));
+  }
+  for (let h = 0; h < 24; h++) $('hour').add(new Option(`${String(h).padStart(2, '0')}:00`, h));
+  // 預設顯示最新一筆實測
+  const latest = obs.latest;            // 2026-12-13T10:00:00+08:00
+  $('date').value = latest.slice(0, 10);
+  $('hour').value = Number(latest.slice(11, 13));
+  $('src').textContent = `資料來源：${obs.provider}（${obs.location}，${obs.unit} 換算為公分）、${tides.provider}（${tides.location.LocationName}，${tides.unit}）。基準：${obs.datum}。`;
+  render();
+}
+
+function render() {
+  const d = $('date').value, h = Number($('hour').value);
+  const t = new Date(`${d}T${String(h).padStart(2, '0')}:00:00+08:00`);
+  const prevT = new Date(t.getTime() - 3600000);
+  const prevKey = prevT.toLocaleString('sv-SE', { timeZone: 'Asia/Taipei' }).slice(0, 13).replace(' ', 'T');
+
+  const cur = obsMap.get(key(d, h));
+  const before = obsMap.get(prevKey);
+  if (cur == null) {
+    $('now').innerHTML = '—';
+    $('delta').textContent = '這個時間沒有實測資料';
+    $('delta').className = 'delta';
+  } else {
+    $('now').innerHTML = `${cur} <small>公分</small>`;
+    if (before == null) {
+      $('delta').textContent = '前一小時沒有實測，無法比較';
+      $('delta').className = 'delta';
+    } else {
+      const diff = cur - before;
+      $('delta').textContent = diff > 0 ? `↑ 比前一小時漲了 ${diff} 公分` : diff < 0 ? `↓ 比前一小時退了 ${-diff} 公分` : '和前一小時一樣';
+      $('delta').className = 'delta ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '');
+    }
+  }
+
+  // 前後潮汐事件（預報）
+  const ev = tides.records.map(r => ({ ...r, at: toDate(r.time) }));
+  const prev = [...ev].reverse().find(r => r.at <= t);
+  const next = ev.find(r => r.at > t);
+  const nextHigh = ev.find(r => r.at > t && r.event === '滿潮');
+  $('prevLabel').textContent = prev ? `上一次${prev.event}（預報）` : '上一次潮汐（預報）';
+  $('prev').textContent = prev ? `${mmdd(prev.at)} ${hhmm(prev.at)}　${prev.heightCm} 公分` : '沒有預報';
+  $('nextLabel').textContent = next ? `下一次${next.event}（預報）` : '下一次潮汐（預報）';
+  $('next').textContent = next ? `${mmdd(next.at)} ${hhmm(next.at)}　${next.heightCm} 公分` : '沒有預報';
+  $('countdown').textContent = nextHigh ? `距離下一次滿潮（${hhmm(nextHigh.at)}）還有 ${duration(nextHigh.at - t)}` : '';
+}
+
+$('date').addEventListener('change', render);
+$('hour').addEventListener('change', render);
+load();
+</script>
+</body>
+</html>

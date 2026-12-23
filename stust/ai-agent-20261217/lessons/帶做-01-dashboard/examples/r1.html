@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家屬詢問待辦看板</title>
+<style>
+  body{margin:0;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f3f5f4;color:#1f2d2b}
+  header{padding:18px 24px;background:#2f6f62;color:#fff}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:14px;opacity:.85}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 24px}
+  .col{background:#e4ebe8;border-radius:10px;padding:12px}
+  .col h2{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between}
+  .col h2 span{background:#fff;border-radius:99px;padding:0 10px;font-size:14px}
+  .card{background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px #0002}
+  .card .id{font-size:12px;color:#5b6b68}
+  .card .q{font-weight:600;margin:4px 0}
+  .card .todo{font-size:14px}
+  .card .who{font-size:13px;margin-top:6px;color:#2f6f62}
+  @media(max-width:760px){.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>家屬詢問待辦看板</h1>
+  <p>資料來源：待辦.csv　·　依處理狀態分欄</p>
+</header>
+<main class="board" id="board"></main>
+<script>
+// 資料取自 待辦.csv（直接開啟網頁時瀏覽器不能讀本機檔案，所以先放在這裡）
+const rows = [
+  {事件編號:'E001',住民代碼:'R001',家屬詢問:'當日活動參與情形',待辦:'確認活動紀錄並回覆家屬',責任人:'未指派',狀態:'待確認'},
+  {事件編號:'E002',住民代碼:'R002',家屬詢問:'活動照片何時可查看',待辦:'確認照片公告時間並回覆家屬',責任人:'甲',狀態:'已承接'},
+  {事件編號:'E003',住民代碼:'R003',家屬詢問:'下週活動表在哪裡',待辦:'提供查詢方式',責任人:'乙',狀態:'已完成'}
+];
+const columns = ['待確認','已承接','已完成'];
+const board = document.getElementById('board');
+for (const status of columns) {
+  const items = rows.filter(r => r.狀態 === status);
+  const col = document.createElement('section');
+  col.className = 'col';
+  col.innerHTML = `<h2>${status}<span>${items.length}</span></h2>`;
+  for (const r of items) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="id">${r.事件編號}　·　${r.住民代碼}</div>
+      <div class="q">${r.家屬詢問}</div>
+      <div class="todo">${r.待辦}</div>
+      <div class="who">責任人：${r.責任人}</div>`;
+    col.appendChild(card);
+  }
+  board.appendChild(col);
+}
+</script>
+</body>
+</html>

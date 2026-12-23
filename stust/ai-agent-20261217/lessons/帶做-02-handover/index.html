@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨班交接與回覆追蹤系統｜課堂帶做</title>
+<style>
+
+*{box-sizing:border-box}html{--paper:#f7f8f6;--bg:#fff;--ink:#132e43;--mid:#455d6b;--rule:#cedcd9;--teal:#00675f;--pale:#e9f6f1;--amber:#925012;--warm:#fff4df;--scale:1;scroll-padding-top:5.5rem}
+html[data-mode=dark]{color-scheme:dark;--paper:#111b22;--bg:#192830;--ink:#eef5f8;--mid:#c1d0d3;--rule:#3f555f;--teal:#80e1c8;--pale:#123c39;--amber:#ffd28b;--warm:#43331e}
+body{margin:0;color:var(--ink);background:var(--paper);font:calc(clamp(17px,1.32vw,22px)*var(--scale))/1.72 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}
+header,.tools,.prompt>div,.files,.controls,.stage{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:.55rem 3%;justify-content:space-between;z-index:2;font-size:16px}
+button,.primary,select{font:inherit;font-size:.9em;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.55em;padding:.42em .85em;min-height:42px;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),summary:hover{border-color:var(--teal);color:var(--teal)}
+.primary,.copy,#next,#mode[aria-pressed=true]{color:white;background:#006960;border-color:#006960;font-weight:650}
+button.copy:hover{color:white;background:#005048}
+.layout{width:90%;max-width:none;margin:1.5em auto;display:grid;grid-template-columns:11em minmax(0,1fr);gap:2vw}
+nav{position:sticky;top:5rem;align-self:start;max-height:80vh;overflow:auto}
+nav a{display:block;border-left:3px solid var(--rule);padding:.45em .65em;font-size:.96em;text-decoration:none;color:var(--mid)}
+nav span{font: .86em monospace;margin-right:.7em}nav a:hover,nav a[aria-current]{border-color:var(--teal);background:var(--pale);color:var(--teal);font-weight:700}
+section{padding:1.45em 5%;background:var(--bg);border:1px solid var(--rule);border-radius:16px;margin:0 0 1.7em}
+h1,h2,h3,p{margin:.55em 0}h1,h2{line-height:1.32;text-wrap:balance}h1{font-size:1.94em}h2{font-size:1.62em}
+.stage{font-size:.88em;font-weight:700;letter-spacing:.05em;color:var(--teal)}.stage span{font-family:monospace;letter-spacing:.08em}
+.ask{font-size:1.08em;font-weight:600}.ask b,.act b{color:var(--teal);font-size:.89em;margin-right:.9em;white-space:nowrap}
+.prompt{background:var(--pale);border-left:5px solid var(--teal);padding:.65em 1.1em .85em;margin:1em 0;border-radius:0 12px 12px 0}
+.prompt>div{justify-content:space-between;color:var(--teal);font-size:.92em}.prompt p{font-size:1.16em;font-weight:550;line-height:1.65;margin:.4em 0 0;user-select:text}
+details{border-top:1px solid var(--rule);margin-top:.75em}
+summary{font-weight:650;cursor:pointer;padding:.55em 0;color:var(--teal)}
+.coach summary{color:var(--amber)}.coach p,.note{background:var(--warm);padding:.7em 1em;border-radius:8px}
+small{color:var(--mid)}.visual{text-align:center;margin:1em 0}.visual small{display:block}
+.zoom{display:block;width:min(80%,40em);padding:0;overflow:hidden;margin:auto;cursor:zoom-in}.zoom img{display:block;width:100%;height:auto}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:14px;width:95vw;max-width:95vw;text-align:right}
+dialog::backdrop{background:#00131dcc}dialog img{display:block;width:100%;max-height:min(95dvh,calc(100dvh - 6rem));object-fit:contain;margin-top:.5em}
+.files{margin:1em 0}.files a:not(.primary){font-size:.9em}
+.controls{display:none}.single .controls{display:flex;justify-content:space-between;position:sticky;bottom:0;background:var(--bg);padding:.5em;border-top:1px solid var(--rule)}
+.single section:not(.active){display:none}.single section{margin-bottom:.5em}
+.single .layout{margin-top:.7em}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.45em;text-align:center;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{background:var(--pale)}
+label{display:block;padding:.45em 0}input{width:1.15em;height:1.15em;accent-color:var(--teal)}
+:focus-visible{outline:3px solid #ba7700;outline-offset:3px}#live:empty{display:none}#live{position:fixed;bottom:5em;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6em 1em;border-radius:.5em;z-index:5}
+.pod{border:1px solid var(--rule);border-radius:12px;padding:.55em 1em;margin:.8em 0;background:var(--paper)}
+.pod>div{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap}.pod b{color:var(--teal);font-size:.92em}
+.pod audio{display:block;width:100%;margin:.4em 0;height:44px}.pod details{margin-top:.3em}.pod details p{font-size:.95em;color:var(--mid)}
+.projecting .pod details{display:none}
+@media(max-width:950px){.layout{display:block;margin-top:1em}nav{position:static;display:flex;overflow-x:auto;margin-bottom:1em}nav a{flex:none;border-left:0;border-bottom:3px solid var(--rule)}}
+@media(max-width:650px){header{font-size:14px;padding:6px 2.5%}header>b{display:none}.tools{justify-content:space-between;width:100%;gap:3px}.tools button{padding:5px 8px}section{padding:1em 5%}.prompt{padding:.7em}.prompt p{font-size:1.04em}.controls{font-size:16px}h1{font-size:1.62em}h2{font-size:1.33em}table{font-size:.83em}th,td{padding:.25em}.layout{width:90%}}
+@media print{.pod audio,header,nav,.controls,.single .controls,.copy,dialog,.files,#live{display:none}body{font-size:12pt}.layout{display:block;width:100%}section,.single section:not(.active){display:block;break-before:page;border:0;padding:0}section:first-of-type{break-before:auto}.prompt,.visual{break-inside:avoid}}
+@media screen{
+.projecting nav,.projecting header>b{display:none}
+.projecting .layout{display:block;width:95%;max-width:none;margin-top:.75em}
+.projecting header{justify-content:flex-end}
+.projecting section{padding-block:1em}
+.projecting .prompt p{font-size:1.28em}
+}
+button.zoom{width:min(100%,52em)}.visual small{margin-top:.45em}.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.phone .zoom{max-width:17em}.pair .visual{margin:0}.files{align-items:center}code{font-size:.91em} .dataflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:.6em;margin:1em 0}.dataflow div{background:var(--pale);padding:.8em;border-radius:.6em}.dataflow strong,.dataflow code{display:block;color:var(--teal)}.dataflow code{font-size:.8em;margin:.5em 0}.dataflow small{display:block}.dataflow b{font-size:1.25em} .meter{display:flex;position:relative;height:4em;margin:.5em 0;background:var(--paper);border-radius:.5em;overflow:hidden;font-size:.9em}.meter b{display:flex;align-items:center;justify-content:center;color:white}.meter b:first-child{background:#b15a26;width:39%}.meter b:last-child{background:#006960;width:61%}
+@media(max-width:740px){.pair,.dataflow{grid-template-columns:1fr}.meter{font-size:.75em}td,th{font-size:.91em;padding:.3em}.files{gap:12px}.tools button{font-size:12px}}@media print{.zoom img{max-height:40vh;object-fit:contain}.pod{display:none}}
+
+.ref{border:1px dashed var(--teal);border-radius:12px;padding:.8em;background:var(--paper)}
+.ref .tag{display:inline-block;font-size:.82em;font-weight:700;color:var(--teal);background:var(--pale);border-radius:99px;padding:.1em .8em;margin-bottom:.5em}
+.ref small{display:block}
+</style></head>
+<body>
+<header><b>AI 輔助設計　／　課堂帶做</b><div class="tools"><button id="font" aria-label="調整文字大小">字級 標準</button><button id="theme">深色</button><button id="mode" aria-pressed="false">逐步帶做</button><button id="full">全螢幕</button></div></header>
+<div class="layout"><nav aria-label="帶做進度"><a href="#start"><span>00</span>課前準備</a><a href="#s1"><span>01</span>先做一版</a><a href="#s2"><span>02</span>看清單</a><a href="#s3"><span>03</span>開明細</a><a href="#s4"><span>04</span>補充便條</a><a href="#s5"><span>05</span>改約時間</a><a href="#s6"><span>06</span>已讀與提問</a><a href="#s7"><span>07</span>答覆與承接</a><a href="#s8"><span>08</span>記進度交班</a><a href="#s9"><span>09</span>本人完成</a><a href="#finish"><span>10</span>交換驗收</a></nav><main>
+<section id="start"><div class="stage"><span>00 – 04 分鐘</span>　／　課前準備</div>
+<h1>跟著 AI Agent 做跨班交接與回覆追蹤系統</h1>
+<p class="ask">小夜丙按了「已讀」，就代表他接手了嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>課前準備　·　約 24 秒</small></div><audio controls preload="none" src="audio/start.mp3"></audio><details><summary>逐字稿</summary><p>白班有十二件家屬詢問要交給小夜班。今天要跟 AI Agent 合作，做一個能一班一班往下交接的系統。一共八輪對話，每輪送出一段提示，再用後續卡測試作品，最後跟講義的參考成果比一比。先想想看，小夜丙按了已讀，就代表他接手了嗎？</p></details></div>
+<div class="visual"><button class="zoom"><img src="images/ref-9.png" alt="今天的終點　｜　E001 從白班一路交到大夜，由大夜丁本人承接並完成（第八輪參考作品）"></button><small>今天的終點　｜　E001 從白班一路交到大夜，由大夜丁本人承接並完成（第八輪參考作品）　·　點圖放大</small></div>
+<p>今天每人做一個可以離線開啟的交接系統，讓白班、小夜、大夜一班一班把家屬詢問交下去，誰讀過、誰承接、誰完成都查得到。E 代表一件詢問，R 代表住民，同一位住民可以有好幾件事。後續卡是之後才發生的新消息，每一輪只打開指定的那張。所有資料都是虛構的合成資料，不連接機構系統，也不輸入真實照護紀錄。</p>
+<div class="dataflow"><div><strong>第一輪　04 – 12</strong>先做一版。</div><div><strong>第二輪　12 – 20</strong>全部與未完成。</div><div><strong>第三輪　20 – 28</strong>原文和待辦分開。</div><div><strong>第四輪　28 – 37</strong>卡 A：補充便條。</div><div><strong>第五輪　37 – 45</strong>卡 B：只改 E001。</div><div><strong>第六輪　45 – 55</strong>卡 C：已讀與提問。</div><div><strong>第七輪　55 – 64</strong>卡 C：答覆與承接。</div><div><strong>第八輪　64 – 80</strong>卡 D、E：交班與完成。</div></div>
+<h3>每人先準備一個工作資料夾</h3>
+<ol><li>下載練習包並解壓縮，用 Codex 或 Claude Code 開啟「交接系統實作」資料夾。今天都在同一段對話裡做，共 8 輪，每次送出一段提示，等作品出來再決定下一句。只讓 Agent 讀這個資料夾，白班.csv 和後續卡.txt 原檔不要改，也不要把整份後續卡交給 Agent。</li><li>用試算表打開「白班.csv」，找到同屬 R001 的 E001 和 E007。</li><li>沒有可用的 Agent 時，用下方參考作品完成操作與驗收。參考作品的狀態只存在網頁裡，重新整理會回到白班.csv 的原樣。</li></ol>
+<div class="files"><a class="primary" download href="practice.zip">下載學生實作資料與紀錄表 ↓</a><a href="#s1">開始第一輪 →</a></div>
+<div class="files"><a target="_blank" href="examples/r1.html">第一輪 ↗</a><a target="_blank" href="examples/r2.html">第二輪 ↗</a><a target="_blank" href="examples/r3.html">第三輪 ↗</a><a target="_blank" href="examples/r4.html">第四輪 ↗</a><a target="_blank" href="examples/r5.html">第五輪 ↗</a><a target="_blank" href="examples/r6.html">第六輪 ↗</a><a target="_blank" href="examples/r7.html">第七輪 ↗</a><a class="primary" target="_blank" href="examples/r8.html">第八輪參考作品 ↗</a></div>
+<p class="note"><b>關於參考成果</b>　講義中標示「參考成果」的畫面，是把同樣的提示依序交給 Claude Code（2026-12-18）實際產生的結果，再從白班.csv 依序操作後續卡截圖；經過記在 examples/README.md。你的 Agent 做出來的畫面可能很不一樣，請比對件數、負責人、狀態和歷程是否一致，按鈕名稱和版面不必相同。</p>
+<p class="note"><b>老師操作</b>　建議 90 分鐘。按「逐步帶做」或「全螢幕」，用左右鍵換步驟。先讓同學說出判斷，再展開答案。每一輪先看學生的作品，已經能用的地方就跳過這輪提示。第六輪起會切換角色，可以請兩位同學分別扮演白班甲和小夜丙。時間不夠時，第 09 步可以改成全班一起示範。</p>
+</section>
+<section id="s1"><div class="stage"><span>04 – 12 分鐘</span>　／　先做一版</div><h2>先讓它做一版，打開再說</h2><p class="ask">白班有十二件事要交給小夜班。如果你是接班的人，打開檔案第一眼最想知道什麼？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>先做一版　·　約 23 秒</small></div><audio controls preload="none" src="audio/s1.mp3"></audio><details><summary>逐字稿</summary><p>第一段提示不用寫得很完整，像平常交代工作一樣說就好。做好以後，自己找到 Agent 做的檔案打開。如果要先選檔，就選白班點 CSV。先別急著改，數數看畫面上有幾件，再找出問寄放外套的 E006。表格或卡片都可以繼續。</p></details></div><div class="prompt"><div><b>第一輪　｜　先做出可以打開的交班系統</b><button class="copy">複製提示</button></div><p>我這裡有一份白班.csv，是今天白班記下的家屬詢問，等一下要交給小夜班。每次交班都要一筆一筆講，很容易漏掉。請幫我做一個交班用的小系統，讓我直接在這台電腦上打開來看。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-1.png" alt="參考成果　｜　一張列出 12 件、所有欄位的大表，白班.csv 的內容直接放在網頁裡。"></button><small>參考成果　｜　一張列出 12 件、所有欄位的大表，白班.csv 的內容直接放在網頁裡。　·　點圖放大</small><small>表格或卡片都可以；12 件都要在，找得到 E006。</small></div><p class="act"><b>換你操作</b>找到 Agent 做出的檔案，自己打開。如果要先選檔，就選白班.csv。先別急著改，數數看畫面上有幾件，再找出問寄放外套的 E006。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>能開啟自己的作品，數到白班.csv 的 12 件，也找得到 E006「想確認寄放外套是否送到」。</p><p>和參考成果比對：參考成果把所有欄位攤開成一張大表，資料雖然齊全，但交班時不容易一眼看出還剩什麼。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我數了一下，畫面上只有 6 件，可是白班.csv 裡有 12 件。請把檔案裡的每一筆都列出來，一件都不能少。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請學生先報件數，再看內容。接著問全班：光看這一版，分得出哪幾件已經做完、哪幾件還沒人接嗎？分不出來，正好接到下一輪。</p></details></section>
+<section id="s2"><div class="stage"><span>12 – 20 分鐘</span>　／　看清單</div><h2>先看總數，再找容易漏掉的事</h2><p class="ask">E006 已經有白班乙負責，家屬就不用再等了嗎？你從畫面哪裡看出來的？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>看清單　·　約 22 秒</small></div><audio controls preload="none" src="audio/s2.mp3"></audio><details><summary>逐字稿</summary><p>交班時最先想知道的是，還有幾件沒做完。有人負責，不代表已經做完，所以未完成要看狀態，不是看負責人。用白班點 CSV，先念出全部和未完成的件數，再切到只看未完成，找出 E006，確認它還在清單裡。</p></details></div><div class="prompt"><div><b>第二輪　｜　件數和未完成清單</b><button class="copy">複製提示</button></div><p>交班的時候，我要先知道還有幾件沒做完。每一件請列出是哪位住民、要做什麼、約幾點回覆、現在誰負責、做到哪裡。清單上面顯示全部和未完成各有幾件，也讓我能只看未完成的。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-2.png" alt="參考成果　｜　上方顯示全部 12、未完成 10；切到「只看未完成」後，E003、E010 不在清單裡。"></button><small>參考成果　｜　上方顯示全部 12、未完成 10；切到「只看未完成」後，E003、E010 不在清單裡。　·　點圖放大</small><small>件數可以放在任何位置；全部 12、未完成 10，E006 留在未完成裡。</small></div><p class="act"><b>換你操作</b>用白班.csv，先念出全部和未完成的件數，再切到只看未完成。找出 E006，讀出負責人和狀態，再確認 E003、E010 不在未完成裡。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>全部 12 件，未完成 10 件。已完成的只有 E003 和 E010。E006 顯示白班乙、已承接，仍然留在未完成裡。12 件之中有 6 件還沒有負責人，但這不是未完成的件數。</p><p>和參考成果比對：參考成果用「狀態不是已完成」判斷未完成，空白的負責人顯示「尚未確認」。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我切到未完成，只剩 6 件，E006 不見了。白班乙雖然負責，可是外套的事還沒回覆家屬。請用狀態判斷，只要不是已完成，都要留在未完成裡。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>「有人負責」和「已經做完」是兩件事。件數對了以後，再請一位同學念出未完成裡任三個編號，確認挑出來的是對的事件。</p></details></section>
+<section id="s3"><div class="stage"><span>20 – 28 分鐘</span>　／　開明細</div><h2>打開一件，分清楚家屬的問題和要做的工作</h2><p class="ask">E001 的家屬問住民今天有沒有參加活動。到了五點，你可以直接在畫面上寫「有參加」嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>開明細　·　約 24 秒</small></div><audio controls preload="none" src="audio/s3.mp3"></audio><details><summary>逐字稿</summary><p>家屬說了什麼，和我們要做什麼，是兩件事，要分開放。這一輪請 Agent 在點選某一件時，顯示原文、紀錄者、時間、來源、待辦、約定和備註。打開 E001，念出這些欄位，返回後再打開同一位住民的 E007，看看哪些地方換了。</p></details></div><div class="prompt"><div><b>第三輪　｜　明細：原文和待辦分開</b><button class="copy">複製提示</button></div><p>清單先留著。我點一件的時候，要看到家屬原本說了什麼、誰在幾點從哪裡記下來的、接下來要做什麼、約幾點回覆，還有備註。家屬說的原文和我們要做的事請分開放，不要合成一句。看完要能回到清單。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-3.png" alt="參考成果　｜　E001 的明細：上方是時間、紀錄者和來源，原文與待辦分成兩塊，下方是約定、負責人、狀態和備註。"></button><small>參考成果　｜　E001 的明細：上方是時間、紀錄者和來源，原文與待辦分成兩塊，下方是約定、負責人、狀態和備註。　·　點圖放大</small><small>明細可以是整頁、側欄或彈出視窗；原文和待辦要分開，不能多出「已參加」。</small></div><p class="act"><b>換你操作</b>打開 E001，念出時間、紀錄者、原文、待辦、約定和備註。返回清單，再打開同一位住民 R001 的 E007，說出哪些欄位換了。</p><div class="visual"><button class="zoom"><img src="images/ref-3b.png" alt="返回後改點 E007　｜　同樣是 R001，內容換成洗衣袋的詢問，約定是未約定。"></button><small>返回後改點 E007　｜　同樣是 R001，內容換成洗衣袋的詢問，約定是未約定。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>E001 顯示 14:10、照服員林、家屬來電，原文是「家屬希望了解住民當日活動參與情形」。待辦是「確認活動紀錄並回覆家屬」，約定 17:00，負責人尚未確認，備註「尚未取得簽到紀錄」。E007 也屬於 R001，卻是洗衣袋的詢問。</p><p>和參考成果比對：畫面上沒有任何「已參加」或「已回覆」的字樣。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我打開 E001，畫面寫「住民有參加活動」，可是檔案裡只說家屬想了解，備註也寫還沒拿到簽到紀錄。請照檔案原文顯示，不要自己補上結果，還要查的事放在待辦裡。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>來電只證明家屬問過，約定時間只說明何時該回覆，都不能當成已參加或已回覆的證據。</p></details></section>
+<section id="s4"><div class="stage"><span>28 – 37 分鐘</span>　／　補充便條</div><h2>便條只寫「請回電」，補上目的才交班</h2><p class="ask">E004 的便條只寫「請回電」。如果你是小夜班，你知道要去哪裡、查什麼嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>補充便條　·　約 22 秒</small></div><audio controls preload="none" src="audio/s4.mp3"></audio><details><summary>逐字稿</summary><p>E004 的便條只寫請回電，下一班根本不知道要查什麼。這一輪請 Agent 讓待辦沒寫清楚的事不能交班，並且可以補充說明。先試著交班，應該會被擋下來。再打開後續卡 A，補上服務台的說明，確認原本的便條還在。</p></details></div><div class="prompt"><div><b>第四輪　｜　待辦不清楚不能交班，可以補充</b><button class="copy">複製提示</button></div><p>有些事記得不清楚，像 E004 只有「請回電」，下一班根本不知道要查什麼。請讓待辦還沒寫清楚的事不能確認交班。我拿到新的說明時，要能在那一件補上時間、消息來源和要做的事，原本的便條要保留，不要蓋掉。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-4.png" alt="參考成果　｜　E004 補上 14:35 服務台的說明，原本的「請回電」仍在；待辦更新後才能確認交班，歷程依序記下。"></button><small>參考成果　｜　E004 補上 14:35 服務台的說明，原本的「請回電」仍在；待辦更新後才能確認交班，歷程依序記下。　·　點圖放大</small><small>補充可以放在任何位置；原便條要保留，負責人不能被自動填上。</small></div><p class="act"><b>換你操作</b>先試著把 E004 確認交班，應該會被擋下來。打開後續卡 A，在 14:35 補上服務台的說明和「查詢失物櫃並回覆」，再試一次確認交班。</p><div class="visual"><button class="zoom"><img src="images/ref-4a.png" alt="補充前　｜　E004 的待辦是空的，按確認交班會被擋下，並說明原因。"></button><small>補充前　｜　E004 的待辦是空的，按確認交班會被擋下，並說明原因。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>補充前，E004 不能確認交班。補充後可以交班，原本的「請回電」便條還在，也看得出補充來自服務台。負責人仍然空白，E004 仍未完成。全部還是 12 件，沒有多出新事件。</p><p>和參考成果比對：參考作品的補充要填消息來源和要做的事，缺一項就不收。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我在 E004 補上服務台的說明以後，原本寫「請回電」的便條不見了。請把原始紀錄留著，補充的內容另外記一筆，標上 14:35 和來源服務台。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問學生：現在可以確認交班，代表雨傘已經找到了嗎？補充只讓下一步變清楚。另外留意有沒有人被自動填成負責人，或件數變成 13 件。</p></details></section>
+<section id="s5"><div class="stage"><span>37 – 45 分鐘</span>　／　改約時間</div><h2>同一位住民，只改要改的那一件</h2><p class="ask">R001 的家屬又打來，說活動的事希望 18:00 前回覆。R001 有兩件事，到底哪一件要改？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>改約時間　·　約 23 秒</small></div><audio controls preload="none" src="audio/s5.mp3"></audio><details><summary>逐字稿</summary><p>R001 的家屬又打來，希望活動的事改在十八點前回覆。可是 R001 有兩件事，只能改 E001。這一輪請 Agent 讓我們更改約定，並記下原本約幾點、改成幾點、誰在幾點改的。改完一定要回頭打開 E007，確認它沒有被改到。</p></details></div><div class="prompt"><div><b>第五輪　｜　改約時間，留下原約定</b><button class="copy">複製提示</button></div><p>家屬有時候會再打來改回覆時間。請讓我能更改某一件的約定時間，改的時候記下原本約幾點、改成幾點、誰在幾點改的。只改我選的那一件，同一位住民的其他事不要動。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-5.png" alt="參考成果　｜　E001 的約定改為 18:00，旁邊註明原約定 17:00；歷程記下白班甲在 14:48 改約。"></button><small>參考成果　｜　E001 的約定改為 18:00，旁邊註明原約定 17:00；歷程記下白班甲在 14:48 改約。　·　點圖放大</small><small>改約的介面可以不同；要看得到原約定，E007 不能跟著改。</small></div><p class="act"><b>換你操作</b>打開後續卡 B。用 R001 找出 E001 和 E007，只把 E001 的約定從 17:00 改成 18:00，更動時間 14:48。改完再打開 E007。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>E001 的約定變成 18:00，歷程留下原約定 17:00、改約時間 14:48 和更動者。E007 洗衣袋仍是未約定。全部仍是 12 件，未完成仍是 10 件。</p><p>和參考成果比對：參考作品用事件編號找到要改的那一件，同一位住民的其他事件不受影響。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我只改 E001 的約定，結果同一位住民 R001 的 E007 也變成 18:00。E007 是洗衣袋的事，家屬這次沒有改它。請用事件編號找出要改的那一件，不要用住民代碼一起改。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>這一輪的重點是「什麼不該變」。請同學改完一定要回頭打開 E007。也可以問全班：如果系統只用住民代碼找資料，還可能出什麼錯？</p></details></section>
+<section id="s6"><div class="stage"><span>45 – 55 分鐘</span>　／　已讀與提問</div><h2>讀過了，不等於接手</h2><p class="ask">小夜丙在 15:05 按了「已讀」。這時候 E001 的負責人可以寫小夜丙嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>已讀與提問　·　約 21 秒</small></div><audio controls preload="none" src="audio/s6.mp3"></audio><details><summary>逐字稿</summary><p>從這一輪開始，系統會有好幾個人輪流用。請 Agent 讓我們切換現在是誰在操作。白班甲把 E001 交給小夜丙以後，小夜丙可以按已讀，也可以提問。注意看，已讀和提問都只留紀錄，負責人不能因此換成小夜丙。</p></details></div><div class="prompt"><div><b>第六輪　｜　切換操作者、交班、已讀與提問</b><button class="copy">複製提示</button></div><p>這個系統會有好幾個人輪流用，像白班甲、小夜丙、大夜丁。請讓我能切換現在是誰在操作，畫面上要看得出來。白班要能把一件事確認交給下一班，接班的人可以按已讀，也可以提問。已讀和提問都只留紀錄，負責人不要改。每個動作都記下時間、是誰、做了什麼。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-6.png" alt="參考成果　｜　上方可切換操作者和操作時間。小夜丙已讀並提問後，交接顯示「待澄清」，負責人仍是尚未確認。"></button><small>參考成果　｜　上方可切換操作者和操作時間。小夜丙已讀並提問後，交接顯示「待澄清」，負責人仍是尚未確認。　·　點圖放大</small><small>角色切換和按鈕可以長得不同；已讀和提問後，負責人都不能變。</small></div><p class="act"><b>換你操作</b>用白班甲在 14:55 把 E001 確認交給小夜丙。切換成小夜丙，15:05 按已讀，看負責人。打開後續卡 C，只讀前半段，15:10 提問「有簽到紀錄嗎？」，再看一次負責人和狀態。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>已讀和提問後，負責人都仍是尚未確認，這時還不能確認理解或承接。歷程依序有 14:55 白班甲確認交班、15:05 小夜丙已讀、15:10 小夜丙提問。未完成仍是 10 件。</p><p>和參考成果比對：參考作品把交接進度另外顯示（已交班 → 已讀 → 待澄清），不改原本的處理狀態。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我用小夜丙按已讀，負責人馬上變成小夜丙。已讀只代表他看過了，還沒有答應接手。請改成只有小夜丙自己按承接，負責人才變成他，已讀和提問只留紀錄。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請兩位同學分別扮演白班甲和小夜丙，大聲說出自己按了什麼。參考作品在上方放「現在操作者」和「操作時間」，所有動作都用這兩個值記錄，第四、五輪的時間欄也改用它。</p></details></section>
+<section id="s7"><div class="stage"><span>55 – 64 分鐘</span>　／　答覆與承接</div><h2>回答之後，本人承接才算數</h2><p class="ask">白班甲回答以後，小夜丙按了確認理解，負責人會變嗎？未完成會從 10 件變成 9 件嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>答覆與承接　·　約 21 秒</small></div><audio controls preload="none" src="audio/s7.mp3"></audio><details><summary>逐字稿</summary><p>提問之後，原本交班的白班甲要能回答。小夜丙看完答覆，先按確認理解，再自己決定要不要承接。只有承接時負責人才換人，而且這件事還沒做完。最後切回白班甲，試試看能不能替小夜丙按完成。</p></details></div><div class="prompt"><div><b>第七輪　｜　回答、確認理解、承接、完成</b><button class="copy">複製提示</button></div><p>有人提問以後，原本交班的人要能回答，回答也記在歷程裡。提問的人看完答覆，先按確認理解，再自己決定要不要承接。只有按承接的時候負責人才換人，這件事仍然算未完成，要等負責的人自己按完成才算做完，其他人不能替他完成。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-7.png" alt="參考成果　｜　白班甲 15:11 回答後，小夜丙 15:12 確認理解、15:13 承接，負責人才變成小夜丙，狀態是已承接。"></button><small>參考成果　｜　白班甲 15:11 回答後，小夜丙 15:12 確認理解、15:13 承接，負責人才變成小夜丙，狀態是已承接。　·　點圖放大</small><small>按鈕順序可以不同；確認理解不換人，承接才換人，未完成仍是 10。</small></div><p class="act"><b>換你操作</b>切回白班甲，用後續卡 C 的後半段在 15:11 回答「目前只有活動名單，還沒拿到簽到表」。切換成小夜丙，15:12 按確認理解，看負責人；15:13 按承接，再看一次。最後切回白班甲，試著替小夜丙完成 E001。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>15:12 確認理解後，負責人仍尚未確認。15:13 承接後，負責人才顯示小夜丙，未完成仍是 10 件。白班甲不能替小夜丙完成這一件。歷程看得到答覆、確認理解、承接的先後順序。</p><p>和參考成果比對：參考作品在提問還沒答覆前，不能按確認理解；白班甲按完成時，會說明只有小夜丙本人能完成。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我切回白班甲，還是可以把 E001 按成完成，可是這件現在是小夜丙負責的。請改成只有目前的負責人能按完成，其他人看得到這件，但不能替他完成。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問學生：活動名單能證明住民有出席嗎？不能，所以還要查簽到表。承接只改變誰負責，家屬還沒收到答案，未完成的件數不會少。</p></details></section>
+<section id="s8"><div class="stage"><span>64 – 73 分鐘</span>　／　記進度交班</div><h2>電話沒接通，進度要交給下一班</h2><p class="ask">答案查到了，電話卻沒接通。換到大夜班時，大夜丁要從哪裡知道哪些事已經做過？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>記進度交班　·　約 20 秒</small></div><audio controls preload="none" src="audio/s8.mp3"></audio><details><summary>逐字稿</summary><p>答案查到了，電話卻沒接通。這一輪請 Agent 讓負責的人記進度，記進度不等於完成。換班時，要能把有人負責的事交給下一班，進度跟著留下來。用小夜丙記下後續卡 D 的三段進度，再交給大夜丁。</p></details></div><div class="prompt"><div><b>第八輪　｜　記進度，交給下一班</b><button class="copy">複製提示</button></div><p>負責的人要能在一件事上記進度，寫下時間和做了什麼，記進度不等於完成。換班的時候，我要能把已經有人負責的事交給下一班，原本的進度要跟著留下來。負責人要等下一班的人自己確認理解、按承接以後才換人。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-8.png" alt="參考成果　｜　小夜丙記下三段進度後，22:55 交給大夜丁。切換成大夜丁打開 E001：負責人仍是小夜丙，交接顯示「小夜丙 → 大夜丁・已交班」。"></button><small>參考成果　｜　小夜丙記下三段進度後，22:55 交給大夜丁。切換成大夜丁打開 E001：負責人仍是小夜丙，交接顯示「小夜丙 → 大夜丁・已交班」。　·　點圖放大</small><small>進度的寫法可以不同；三段進度都要留下，交班後大夜丁不會自動成為負責人。</small></div><p class="act"><b>換你操作</b>用小夜丙打開後續卡 D，在 E001 記下 17:25 活動組回覆簽到表記載有參與、17:30 回電未接通、18:10 家屬希望大夜班再聯絡。22:55 確認交班給大夜丁，再切換成大夜丁打開 E001。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>這三段進度都留在歷程裡，E001 仍未完成，未完成仍是 10 件。22:55 交班後，大夜丁還不是負責人。大夜丁打開 E001，看得到原始來電、改約 18:00 和小夜丙的進度紀錄。</p><p>和參考成果比對：參考作品交班後，負責人仍顯示小夜丙，並註明等大夜丁承接才換人；有些作品會改成「尚未確認」。兩種都可以，重點是大夜丁不會自動成為負責人。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我在 E001 記進度，寫了簽到表記載有參與，系統就把它改成完成。可是 17:30 電話沒接通，家屬還不知道結果。請把記進度和完成分開，記進度只留紀錄，狀態維持未完成。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請同學用一句話區分三件事：查到答案、告訴家屬、按下完成。也請檢查交班後，小夜丙曾經負責的紀錄有沒有留在歷程裡。</p></details></section>
+<section id="s9"><div class="stage"><span>73 – 80 分鐘</span>　／　本人完成</div><h2>最後一通電話，由本人完成</h2><p class="ask">大夜丁還沒承接，可以直接按完成嗎？完成以後，E001 還查得到從白班到大夜的紀錄嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>本人完成　·　約 21 秒</small></div><audio controls preload="none" src="audio/s9.mp3"></audio><details><summary>逐字稿</summary><p>這一步先動手測，再決定要不要問 AI。切換成大夜丁，先試著直接按完成，應該會被擋下來。接著確認理解、承接，記下已接通並按完成。回到全部清單，E001 應該還在，未完成從十件變成九件。</p></details></div><p class="act"><b>換你操作</b>切換成大夜丁，先試著直接按完成。接著 23:02 確認理解、23:03 承接，打開後續卡 E，在 23:12 記下「已接通，已向家屬說明活動參與情形」並按完成。回到全部清單，再打開 E001 和 E007。</p><div class="visual"><button class="zoom"><img src="images/ref-9.png" alt="第八輪參考作品　｜　大夜丁確認理解、承接、記進度後完成：負責人大夜丁、已完成，交接顯示已承接。"></button><small>第八輪參考作品　｜　大夜丁確認理解、承接、記進度後完成：負責人大夜丁、已完成，交接顯示已承接。　·　點圖放大</small></div><div class="visual"><button class="zoom"><img src="images/ref-9b.png" alt="回到全部清單　｜　全部 12、未完成 9，E001 仍在清單裡，負責人大夜丁、已完成。"></button><small>回到全部清單　｜　全部 12、未完成 9，E001 仍在清單裡，負責人大夜丁、已完成。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>承接前不能完成。23:12 完成後，未完成從 10 件變成 9 件，全部仍是 12 件。E001 的負責人是大夜丁、已完成，歷程還看得到白班、小夜、大夜的操作。E007 仍是未約定、未完成。</p><p>第八輪參考作品不必再改程式就通過這項測試。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我剛才用大夜丁，還沒承接就把 E001 按成完成了。請改成要先確認理解、再承接，才能按完成，按完成的時候要寫下時間和結果。完成以後，E001 還是要查得到白班、小夜、大夜的所有紀錄。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>大夜丁按完成以後，E001 在全部清單裡也找不到了，之前的交班紀錄跟著不見。請讓已完成的事留在全部清單，只是不算進未完成，點進去還要看得到完整歷程。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>這一步先測再問。上面兩句只在承接前也能完成、或完成後找不到 E001 時才用。請一位同學只看 E001 的歷程，從 23:12 往回念到 14:10，說出每一班做了什麼。</p></details></section>
+<section id="finish"><div class="stage"><span>80 – 90 分鐘</span>　／　交換驗收</div>
+<h2>換一個人，能不能從白班一路接到大夜？</h2>
+<p class="ask">先不要提示操作方法。對方能自己從白班.csv 跑到後續卡 E，每一步都說得出件數和 E001 的負責人嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>交換驗收　·　約 20 秒</small></div><audio controls preload="none" src="audio/finish.mp3"></audio><details><summary>逐字稿</summary><p>請把作品交給旁邊的同學，不要告訴他要按哪裡。請他從白班點 CSV 開始，依序用後續卡 A 到 E 操作，每一步核對全部、未完成、E001 的負責人和約定。最後換你出題，用後續卡 G 和 H 測試新的事件。</p></details></div>
+<h3>依序操作，核對每一步</h3>
+<table><thead><tr><th>操作到哪裡</th><th>全部</th><th>未完成</th><th>E001 負責人</th><th>E001 約定</th></tr></thead><tbody>
+<tr><td>載入白班.csv</td><td>12</td><td>10</td><td>尚未確認</td><td>17:00</td></tr>
+<tr><td>A｜14:35 補充 E004</td><td>12</td><td>10</td><td>尚未確認</td><td>17:00</td></tr>
+<tr><td>B｜14:48 改約 E001</td><td>12</td><td>10</td><td>尚未確認</td><td>18:00</td></tr>
+<tr><td>C｜15:13 小夜丙承接</td><td>12</td><td>10</td><td>小夜丙</td><td>18:00</td></tr>
+<tr><td>D｜22:55 交給大夜丁</td><td>12</td><td>10</td><td>不是大夜丁（仍是小夜丙或尚未確認）</td><td>18:00</td></tr>
+<tr><td>E｜23:12 大夜丁完成</td><td>12</td><td>9</td><td>大夜丁</td><td>18:00</td></tr>
+</tbody></table>
+<h3>交換操作，通過一項就勾一項</h3>
+<label><input type="checkbox"> 清單顯示全部 12 件、未完成 10 件，E006 有負責人也仍在未完成裡。</label>
+<label><input type="checkbox"> E001 的原文和待辦分開，沒有自行補上「已參加」；返回後打開 E007，內容會跟著換。</label>
+<label><input type="checkbox"> E004 補充前不能確認交班，補充後原便條仍在。</label>
+<label><input type="checkbox"> 改約只改 E001，E007 仍是未約定，件數不變。</label>
+<label><input type="checkbox"> 已讀和提問不改負責人，只有本人承接才換人。</label>
+<label><input type="checkbox"> 只有目前負責人能完成，完成後 E001 仍在全部清單，三班的歷程都查得到。</label>
+<p class="note">勾選供現場使用，重新載入可能清除。請把結果寫進練習包的「實作紀錄.md」。</p>
+<h3>換你出題　｜　這次自己說</h3>
+<p>做完 E 卡後，打開後續卡 G，替 R013 加入一件新的詢問。先寫下預測，再操作。接著照後續卡 H，把同一件的事件編號改成 E001 再送一次。時間夠的話，再用後續卡 F 試試 E008。第八輪參考作品沒有「新增詢問」的功能，這一題請用自己的話告訴 Agent 要加什麼、哪些舊資料不能被改到。</p>
+<details class="check"><summary>做完再看　｜　新題目怎樣才算過關？</summary><p>加入 G 後全部 13 件、未完成 10 件。新事件屬於 R013，未約定，負責人尚未確認，不會自動有人承接。用 H 以 E001 再送一次時，系統應擋下或提醒編號重複；原本 E001 的原文、改約 18:00 和三班歷程都不變，全部仍是 13 件。F 卡只補上 E008 的確認來源，家屬還沒收到回覆，所以 E008 仍未完成。</p></details>
+<h3>下課前交兩樣東西</h3>
+<ol><li>第一版和最後一版的作品，附上開啟方法、測到哪一張後續卡，以及還沒解決的問題。</li><li>八輪的提示與驗收紀錄，依時間順序保留每一則實際送出的話。挑一次修正，說明哪個測試讓你改變了原來的想法；第一版就能通過的，也請留下你怎麼驗證的證據。</li></ol>
+<p><b>帶回自己的專題</b>　把題目換成「長輩用藥提醒的跨班交接」。「看過提醒」「答應負責」「確認服藥」各要記在哪裡？如果下一班還沒承接，誰還要負責？請寫下一個可以拿來測試的例子。</p>
+<div class="files"><a download href="practice.zip">重新下載練習包 ↓</a><a href="#start">回到課前準備 ↑</a></div>
+</section>
+<div class="controls"><button id="prev">← 上一步</button><output></output><button id="next">下一步 →</button></div>
+</main></div>
+<dialog><button id="close">關閉</button><img alt=""></dialog><div role="status" id="live"></div>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),root=document.documentElement,sections=all('main section'),tabs=all('nav a')
+let current=0, timer
+function announce(msg){q('#live').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>q('#live').textContent='',2600)}
+function show(n,scroll=true){
+ current=Math.max(0,Math.min(n,sections.length-1))
+ all('audio').forEach(a=>{if(!sections[current].contains(a))a.pause()})
+ sections.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')})
+ const last=sections.length-1
+ q('output').textContent=current===0?'準備':current===last?'驗收':current+' / '+(last-1)
+ q('#prev').disabled=current===0;q('#next').disabled=current===last
+ if(scroll){try{history.replaceState(null,'','#'+sections[current].id)}catch{}tabs[current].scrollIntoView({block:'nearest',inline:'nearest'});if(document.body.classList.contains('single'))window.scrollTo(0,0);else sections[current].scrollIntoView()}
+}
+all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();show(sections.findIndex(s=>s.id===a.hash.slice(1)))})
+q('#mode').onclick=()=>{const on=document.body.classList.toggle('single');q('#mode').setAttribute('aria-pressed',String(on));q('#mode').textContent=on?'全部顯示':'逐步帶做';show(current)}
+q('#prev').onclick=()=>show(current-1);q('#next').onclick=()=>show(current+1)
+const dialog=q('dialog')
+all('audio').forEach(a=>a.onplay=()=>all('audio').forEach(o=>o!==a&&o.pause()))
+document.addEventListener('keydown',e=>{if(dialog.open||!document.body.classList.contains('single')||e.altKey||e.metaKey||e.ctrlKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}})
+all('.zoom').forEach(b=>b.onclick=()=>{const im=b.querySelector('img');q('dialog img').src=im.src;q('dialog img').alt=im.alt;dialog.showModal()})
+q('#close').onclick=()=>dialog.close()
+all('.copy').forEach(b=>b.onclick=async()=>{const p=b.closest('.prompt').querySelector('p');const select=()=>{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r)}
+try{await navigator.clipboard.writeText(p.textContent)}catch{select();if(!document.execCommand('copy')){announce('已選取文字，請手動複製');return}}
+announce('已複製這段提示')})
+let size=0
+q('#font').onclick=()=>{size=(size+1)%3;root.style.setProperty('--scale',[1,1.13,1.26][size]);q('#font').textContent='字級 '+['標準','中','大'][size]}
+function theme(d){root.dataset.mode=d?'dark':'light';q('#theme').textContent=d?'淺色':'深色'}
+theme(matchMedia('(prefers-color-scheme: dark)').matches)
+try{const mode=localStorage.getItem('stust-handout-care02-theme');if(mode)theme(mode==='dark')}catch{}
+q('#theme').onclick=()=>{theme(root.dataset.mode!=='dark');try{localStorage.setItem('stust-handout-care02-theme',root.dataset.mode)}catch{}}
+function projection(on){
+ document.body.classList.toggle('projecting',on)
+ q('#full').textContent=on?'退出投影':'全螢幕'
+ if(on&&!document.body.classList.contains('single'))q('#mode').click()
+}
+q('#full').onclick=async()=>{
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(document.body.classList.contains('projecting')){projection(false);return}
+ projection(true)
+ try{await root.requestFullscreen()}catch{announce('已切換為滿版投影，可再用瀏覽器的全螢幕功能')}
+}
+document.onfullscreenchange=()=>projection(!!document.fullscreenElement)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!document.fullscreenElement)projection(false)})
+show(sections.findIndex(s=>s.id===location.hash.slice(1)),false)
+</script><footer class="copyright-footer" style="max-width:60rem;margin:2.5rem auto 1.5rem;padding:0 1rem;text-align:center;font-size:.85rem;line-height:1.6;opacity:.75"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+</body></html>

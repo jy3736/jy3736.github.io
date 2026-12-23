@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 熟不熟｜個人練習</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#5d677a;--yes:#1f9d55;--no:#d64545;--accent:#3b5bdb;--line:#dfe3ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px;box-shadow:0 2px 6px #0000000d}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--muted)}
+.score{font-size:1.4rem;color:var(--ink)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .2s linear}
+.bar.low i{background:var(--no)}
+.topic{display:inline-block;font-size:.85rem;background:#eef1fb;color:var(--accent);border-radius:20px;padding:2px 10px}
+.question{font-size:1.35rem;font-weight:700;margin:12px 0 18px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:0;padding:14px 18px}
+.choices button{font-size:1.4rem;font-weight:700;color:#fff;padding:18px}
+.yes{background:var(--yes)}.no{background:var(--no)}
+.choices button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--accent);color:#fff;font-weight:700;font-size:1.1rem;width:100%;margin-top:14px}
+.result{margin-top:16px;padding:14px;border-radius:12px;border:2px solid var(--line)}
+.result.ok{border-color:var(--yes);background:#eefaf2}.result.bad{border-color:var(--no);background:#fdf0f0}
+.result h3{margin:0 0 6px}
+.result a{color:var(--accent);word-break:break-all}
+.small{color:var(--muted);font-size:.9rem}
+.final{font-size:3rem;font-weight:800;text-align:center;margin:10px 0}
+.hidden{display:none}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.result{cursor:pointer}
+.bar.auto{height:6px;margin-top:10px}.bar.auto i{background:var(--muted);transition:none}
+#wrongList li{margin:8px 0}#wrongList b{color:var(--no)}
+</style>
+</head>
+<body>
+<main>
+  <h1>AI 熟不熟</h1>
+  <p class="small">個人限時練習：答對 +1、答錯 −1、時間到沒答也 −1。作答後自動換題。</p>
+
+  <section id="start" class="card">
+    <p>判斷每一句話對不對：對就按「是」，錯就按「否」。作答後會顯示答案、解析和原文來源。</p>
+    <div class="opts">
+      <label>題數 <select id="countSel"><option value="10" selected>10 題</option><option value="20">20 題</option></select></label>
+      <label>每題秒數 <select id="secSel"><option value="8">8 秒</option><option value="12" selected>12 秒</option><option value="20">20 秒</option></select></label>
+    </div>
+    <button id="startBtn" class="primary">開始練習</button>
+  </section>
+
+  <section id="play" class="card hidden">
+    <div class="top"><span id="progress">第 1 / 10 題</span><span>分數 <span id="score" class="score">0</span></span></div>
+    <div id="bar" class="bar"><i id="barFill" style="width:100%"></i></div>
+    <div class="small" id="timeLeft">剩 12 秒</div>
+    <p><span id="topic" class="topic"></span></p>
+    <p id="question" class="question"></p>
+    <div class="choices">
+      <button id="yesBtn" class="yes">是</button>
+      <button id="noBtn" class="no">否</button>
+    </div>
+    <div id="result" class="result hidden">
+      <h3 id="resultTitle"></h3>
+      <p>正確答案：<b id="answer"></b>　<span id="delta"></span></p>
+      <p id="why"></p>
+      <p class="small">來源：<a id="srcLink" target="_blank" rel="noopener"></a></p>
+      <div class="bar auto"><i id="autoFill" style="width:100%"></i></div>
+      <p class="small" id="autoHint">點一下這裡，提早進入下一題</p>
+    </div>
+  </section>
+
+  <section id="end" class="card hidden">
+    <p style="text-align:center">本局得分</p>
+    <div id="finalScore" class="final">0</div>
+    <p id="summary" style="text-align:center" class="small"></p>
+    <div id="wrongBox" class="hidden">
+      <h3>本局答錯和逾時的題目</h3>
+      <ol id="wrongList"></ol>
+      <button id="retryBtn" class="primary">只練這些錯題</button>
+    </div>
+    <button id="againBtn" class="primary">再玩一次</button>
+  </section>
+</main>
+<script src="questions.js"></script>
+<script>
+const OK_STAY = 3, BAD_STAY = 5;   // 解析停留秒數：答對 3 秒，答錯或逾時 5 秒
+let ROUND = 10, SECONDS = 12;
+const $ = id => document.getElementById(id);
+let deck = [], idx = 0, score = 0, right = 0, timer = null, left = 0, answered = false, autoTimer = null, wrong = [];
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function show(id) { for (const s of ['start', 'play', 'end']) $(s).classList.toggle('hidden', s !== id); }
+
+function startGame(list) {
+  ROUND = +$('countSel').value; SECONDS = +$('secSel').value;
+  deck = list ? shuffle(list) : shuffle(window.QUESTIONS).slice(0, ROUND);   // 同一局不重複
+  idx = 0; score = 0; right = 0; wrong = [];
+  $('score').textContent = score;
+  show('play'); showQuestion();
+}
+
+function showQuestion() {
+  const q = deck[idx];
+  answered = false;
+  $('progress').textContent = `第 ${idx + 1} / ${deck.length} 題`;
+  $('topic').textContent = q.topic;
+  $('question').textContent = q.q;
+  $('result').classList.add('hidden');
+  $('yesBtn').disabled = $('noBtn').disabled = false;
+  left = SECONDS; tick();
+  clearInterval(timer);
+  timer = setInterval(() => { left -= 0.1; if (left <= 0) { left = 0; finish(null); } tick(); }, 100);
+}
+
+function tick() {
+  $('barFill').style.width = (left / SECONDS * 100) + '%';
+  $('bar').classList.toggle('low', left <= 3);
+  $('timeLeft').textContent = `剩 ${Math.ceil(left)} 秒`;
+}
+
+function finish(choice) {          // choice：'是'、'否'，或 null 表示時間到
+  if (answered) return;
+  answered = true; clearInterval(timer);
+  const q = deck[idx];
+  const ok = choice === q.a;
+  score += ok ? 1 : -1;
+  if (ok) right++; else wrong.push({ q, choice });
+  $('score').textContent = score;
+  $('yesBtn').disabled = $('noBtn').disabled = true;
+  $('result').className = 'result ' + (ok ? 'ok' : 'bad');
+  $('resultTitle').textContent = ok ? '✔ 答對了' : (choice === null ? '⏰ 時間到' : '✘ 答錯了');
+  $('delta').textContent = ok ? '+1 分' : '−1 分';
+  $('answer').textContent = q.a;
+  $('why').textContent = q.why;
+  $('srcLink').textContent = `${q.src}（${q.at}）`;
+  $('srcLink').href = q.url;
+  $('result').classList.remove('hidden');
+  // 自動換題：停留時間到就進入下一題
+  const stay = (ok ? OK_STAY : BAD_STAY) * 1000, t0 = Date.now();
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => {
+    const p = Math.max(0, 1 - (Date.now() - t0) / stay);
+    $('autoFill').style.width = p * 100 + '%';
+    if (p === 0) next();
+  }, 50);
+}
+
+function next() {
+  if (!answered) return;
+  clearInterval(autoTimer); answered = false;
+  idx++;
+  if (idx < deck.length) showQuestion();
+  else { $('finalScore').textContent = score; $('summary').textContent = `答對 ${right} 題、答錯或逾時 ${deck.length - right} 題`; showWrong(); show('end'); }
+}
+
+function showWrong() {
+  $('wrongBox').classList.toggle('hidden', wrong.length === 0);
+  $('wrongList').innerHTML = '';
+  for (const w of wrong) {
+    const li = document.createElement('li');
+    li.innerHTML = `${w.q.q}<br><span class="small">你的作答：<b>${w.choice ?? '逾時'}</b>　正確答案：${w.q.a}。${w.q.why}</span>`;
+    $('wrongList').appendChild(li);
+  }
+}
+
+$('startBtn').onclick = () => startGame();
+$('againBtn').onclick = () => show('start');
+$('retryBtn').onclick = () => startGame(wrong.map(w => w.q));
+$('yesBtn').onclick = () => finish('是');
+$('noBtn').onclick = () => finish('否');
+$('result').onclick = e => { if (e.target.tagName !== 'A') next(); };
+</script>
+</body>
+</html>

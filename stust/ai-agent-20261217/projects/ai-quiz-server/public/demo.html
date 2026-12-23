@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/snowman.svg">
+<title>AI 熟不熟｜展示模式</title>
+<link rel="stylesheet" href="solo/style.css">
+<link rel="stylesheet" href="pk.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+  /* 展示牆：上排 4 位玩家、下排觀戰者與主持人，全部塞進一個畫面 */
+  body { overflow: hidden; }
+  .topbar { padding-top: 8px; padding-bottom: 8px; }
+  .garland { height: 30px; background-size: auto 30px; }
+  .demo-grid {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr;
+    gap: 10px; padding: 0 12px 10px;
+    height: calc(100vh - var(--top, 100px));
+  }
+  .cell {
+    display: flex; flex-direction: column; min-height: 0;
+    border: 1.5px solid var(--ice-line); border-radius: 14px; overflow: hidden;
+    background: rgba(8, 18, 48, .55); box-shadow: 0 10px 30px rgba(0,0,25,.4);
+  }
+  .cell.watch { grid-column: span 2; }
+  .cell header {
+    display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: .9rem; font-weight: 700;
+    background: linear-gradient(90deg, rgba(58,68,168,.85), rgba(107,79,200,.6)); color: #fff;
+  }
+  .cell header small { color: var(--ice); font-weight: 400; margin-left: auto; }
+  .frame { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .frame iframe {
+    position: absolute; top: 0; left: 0; border: 0; background: transparent;
+    width: calc(100% / var(--z)); height: calc(100% / var(--z));
+    transform: scale(var(--z)); transform-origin: 0 0;
+  }
+  .cell.player .frame { --z: .66; }
+  .cell.watch .frame { --z: .6; }
+  .ticker { display: flex; gap: 14px; overflow: hidden; white-space: nowrap; font-size: .9rem; color: var(--ice); flex: 1; min-width: 0; }
+  .ticker span { opacity: .55; } .ticker span:first-child { opacity: 1; font-weight: 700; color: #fff; }
+  .topbar select { padding: 2px 8px; }
+  .intro { max-width: 640px; text-align: center; }
+  .intro ul { text-align: left; }
+</style>
+</head>
+<body class="festive">
+<div class="snow" aria-hidden="true"></div>
+<header class="topbar" id="top">
+  <div class="brand"><img src="assets/snowman.svg" alt="" class="brand-icon">AI 熟不熟｜展示模式</div>
+  <span class="pill" id="phase">準備中</span>
+  <span class="pill" id="progress" hidden></span>
+  <span class="pill mode-now" id="modeNow" hidden></span>
+  <div class="ticker" id="ticker" aria-live="polite"></div>
+  <label class="pill">題數
+    <select id="count"><option selected>5</option><option>8</option><option>10</option></select>
+  </label>
+  <label class="pill">玩法
+    <select id="mode"><option value="alt" selected>🔀 兩種輪流</option><option value="free">⚡ 可以搶先</option><option value="listen">👂 聽完再搶</option></select>
+  </label>
+  <button class="pill" id="btnAuto" type="button">⏸ 暫停自動進行</button>
+  <button class="pill" id="btnNext" type="button" title="不等倒數，直接進行下一步">⏭ 下一步</button>
+  <button class="pill" id="btnReset" type="button">🔁 重新開局</button>
+  <button class="pill sound-toggle" id="soundBtn" type="button">🔊</button>
+</header>
+<div class="garland" aria-hidden="true"></div>
+
+<div class="demo-grid" id="grid"></div>
+
+<!-- 開始前說明；按下按鈕才能播放聲音（瀏覽器規定） -->
+<div class="overlay" id="intro">
+  <div class="card intro">
+    <div class="scene"><img src="assets/tree.svg" alt=""><img src="assets/snowman.svg" alt="" class="big"><img src="assets/gift.svg" alt=""></div>
+    <h1>展示模式</h1>
+    <p class="lead">同一台電腦上自動進行一場多人 PK。</p>
+    <ul>
+      <li>上排：4 位<b>電腦模擬玩家</b>，各自用不同的名字加入，每題隨機延遲後作答，正確率約 85%、70%、60%、50%，偶爾不按。每次結果都不一樣。</li>
+      <li>下排：<b>觀戰者</b>與<b>主持人</b>畫面，排行榜和解析會跟著即時變化。</li>
+      <li>這一頁自動操作主持人：玩家到齊後自動開始，每題結束停幾秒再出下一題，比賽結束後自動重新開局。</li>
+      <li>兩種玩法預設<b>輪流</b>展示：單數局「⚡ 可以搶先」（題目一出現就能按），雙數局「👂 聽完再搶」（題目唸完才開放搶答）。頂端的「玩法」可以固定其中一種。</li>
+      <li>聲音由這一頁統一播放；小畫面都是靜音。</li>
+    </ul>
+    <p class="error" id="introWarn"></p>
+    <div class="row center"><button class="btn big" id="btnGo">▶ 開始展示</button></div>
+  </div>
+</div>
+
+<script src="solo/sound.js"></script>
+<script src="common.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

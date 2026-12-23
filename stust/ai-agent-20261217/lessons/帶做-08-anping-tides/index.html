@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安平潮汐查詢｜課堂帶做</title>
+<style>
+
+*{box-sizing:border-box}html{--paper:#f7f8f6;--bg:#fff;--ink:#132e43;--mid:#455d6b;--rule:#cedcd9;--teal:#00675f;--pale:#e9f6f1;--amber:#925012;--warm:#fff4df;--scale:1;scroll-padding-top:5.5rem}
+html[data-mode=dark]{color-scheme:dark;--paper:#111b22;--bg:#192830;--ink:#eef5f8;--mid:#c1d0d3;--rule:#3f555f;--teal:#80e1c8;--pale:#123c39;--amber:#ffd28b;--warm:#43331e}
+body{margin:0;color:var(--ink);background:var(--paper);font:calc(clamp(17px,1.32vw,22px)*var(--scale))/1.72 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}
+header,.tools,.prompt>div,.files,.controls,.stage{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:.55rem 3%;justify-content:space-between;z-index:2;font-size:16px}
+button,.primary,select{font:inherit;font-size:.9em;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:.55em;padding:.42em .85em;min-height:42px;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),summary:hover{border-color:var(--teal);color:var(--teal)}
+.primary,.copy,#next,#mode[aria-pressed=true]{color:white;background:#006960;border-color:#006960;font-weight:650}
+button.copy:hover{color:white;background:#005048}
+.layout{width:90%;max-width:none;margin:1.5em auto;display:grid;grid-template-columns:11em minmax(0,1fr);gap:2vw}
+nav{position:sticky;top:5rem;align-self:start;max-height:80vh;overflow:auto}
+nav a{display:block;border-left:3px solid var(--rule);padding:.45em .65em;font-size:.96em;text-decoration:none;color:var(--mid)}
+nav span{font: .86em monospace;margin-right:.7em}nav a:hover,nav a[aria-current]{border-color:var(--teal);background:var(--pale);color:var(--teal);font-weight:700}
+section{padding:1.45em 5%;background:var(--bg);border:1px solid var(--rule);border-radius:16px;margin:0 0 1.7em}
+h1,h2,h3,p{margin:.55em 0}h1,h2{line-height:1.32;text-wrap:balance}h1{font-size:1.94em}h2{font-size:1.62em}
+.stage{font-size:.88em;font-weight:700;letter-spacing:.05em;color:var(--teal)}.stage span{font-family:monospace;letter-spacing:.08em}
+.ask{font-size:1.08em;font-weight:600}.ask b,.act b{color:var(--teal);font-size:.89em;margin-right:.9em;white-space:nowrap}
+.prompt{background:var(--pale);border-left:5px solid var(--teal);padding:.65em 1.1em .85em;margin:1em 0;border-radius:0 12px 12px 0}
+.prompt>div{justify-content:space-between;color:var(--teal);font-size:.92em}.prompt p{font-size:1.16em;font-weight:550;line-height:1.65;margin:.4em 0 0;user-select:text}
+details{border-top:1px solid var(--rule);margin-top:.75em}
+summary{font-weight:650;cursor:pointer;padding:.55em 0;color:var(--teal)}
+.coach summary{color:var(--amber)}.coach p,.note{background:var(--warm);padding:.7em 1em;border-radius:8px}
+small{color:var(--mid)}.visual{text-align:center;margin:1em 0}.visual small{display:block}
+.zoom{display:block;width:min(80%,40em);padding:0;overflow:hidden;margin:auto;cursor:zoom-in}.zoom img{display:block;width:100%;height:auto}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:14px;width:95vw;max-width:95vw;text-align:right}
+dialog::backdrop{background:#00131dcc}dialog img{display:block;width:100%;max-height:min(95dvh,calc(100dvh - 6rem));object-fit:contain;margin-top:.5em}
+.files{margin:1em 0}.files a:not(.primary){font-size:.9em}
+.controls{display:none}.single .controls{display:flex;justify-content:space-between;position:sticky;bottom:0;background:var(--bg);padding:.5em;border-top:1px solid var(--rule)}
+.single section:not(.active){display:none}.single section{margin-bottom:.5em}
+.single .layout{margin-top:.7em}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.45em;text-align:center;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{background:var(--pale)}
+label{display:block;padding:.45em 0}input{width:1.15em;height:1.15em;accent-color:var(--teal)}
+:focus-visible{outline:3px solid #ba7700;outline-offset:3px}#live:empty{display:none}#live{position:fixed;bottom:5em;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6em 1em;border-radius:.5em;z-index:5}
+.pod{border:1px solid var(--rule);border-radius:12px;padding:.55em 1em;margin:.8em 0;background:var(--paper)}
+.pod>div{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap}.pod b{color:var(--teal);font-size:.92em}
+.pod audio{display:block;width:100%;margin:.4em 0;height:44px}.pod details{margin-top:.3em}.pod details p{font-size:.95em;color:var(--mid)}
+.projecting .pod details{display:none}
+@media(max-width:950px){.layout{display:block;margin-top:1em}nav{position:static;display:flex;overflow-x:auto;margin-bottom:1em}nav a{flex:none;border-left:0;border-bottom:3px solid var(--rule)}}
+@media(max-width:650px){header{font-size:14px;padding:6px 2.5%}header>b{display:none}.tools{justify-content:space-between;width:100%;gap:3px}.tools button{padding:5px 8px}section{padding:1em 5%}.prompt{padding:.7em}.prompt p{font-size:1.04em}.controls{font-size:16px}h1{font-size:1.62em}h2{font-size:1.33em}table{font-size:.83em}th,td{padding:.25em}.layout{width:90%}}
+@media print{.pod audio,header,nav,.controls,.single .controls,.copy,dialog,.files,#live{display:none}body{font-size:12pt}.layout{display:block;width:100%}section,.single section:not(.active){display:block;break-before:page;border:0;padding:0}section:first-of-type{break-before:auto}.prompt,.visual{break-inside:avoid}}
+@media screen{
+.projecting nav,.projecting header>b{display:none}
+.projecting .layout{display:block;width:95%;max-width:none;margin-top:.75em}
+.projecting header{justify-content:flex-end}
+.projecting section{padding-block:1em}
+.projecting .prompt p{font-size:1.28em}
+}
+button.zoom{width:min(100%,52em)}.visual small{margin-top:.45em}.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.phone .zoom{max-width:17em}.pair .visual{margin:0}.files{align-items:center}code{font-size:.91em} .dataflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:.6em;margin:1em 0}.dataflow div{background:var(--pale);padding:.8em;border-radius:.6em}.dataflow strong,.dataflow code{display:block;color:var(--teal)}.dataflow code{font-size:.8em;margin:.5em 0}.dataflow small{display:block}.dataflow b{font-size:1.25em} .meter{display:flex;position:relative;height:4em;margin:.5em 0;background:var(--paper);border-radius:.5em;overflow:hidden;font-size:.9em}.meter b{display:flex;align-items:center;justify-content:center;color:white}.meter b:first-child{background:#b15a26;width:39%}.meter b:last-child{background:#006960;width:61%}
+@media(max-width:740px){.pair,.dataflow{grid-template-columns:1fr}.meter{font-size:.75em}td,th{font-size:.91em;padding:.3em}.files{gap:12px}.tools button{font-size:12px}}@media print{.zoom img{max-height:40vh;object-fit:contain}.pod{display:none}}
+
+.ref{border:1px dashed var(--teal);border-radius:12px;padding:.8em;background:var(--paper)}
+.ref .tag{display:inline-block;font-size:.82em;font-weight:700;color:var(--teal);background:var(--pale);border-radius:99px;padding:.1em .8em;margin-bottom:.5em}
+.ref small{display:block}
+</style></head>
+<body>
+<header><b>AI 輔助設計　／　課堂帶做</b><div class="tools"><button id="font" aria-label="調整文字大小">字級 標準</button><button id="theme">深色</button><button id="mode" aria-pressed="false">逐步帶做</button><button id="full">全螢幕</button></div></header>
+<div class="layout"><nav aria-label="帶做進度"><a href="#start"><span>00</span>課前準備</a><a href="#s1"><span>01</span>先讀資料</a><a href="#s2"><span>02</span>一眼看現在</a><a href="#s3"><span>03</span>曲線與滑桿</a><a href="#s4"><span>04</span>加上天氣</a><a href="#s5"><span>05</span>資料不完整</a><a href="#s6"><span>06</span>白話說明</a><a href="#finish"><span>07</span>交換驗收</a></nav><main>
+<section id="start"><div class="stage"><span>00 – 04 分鐘</span>　／　課前準備</div>
+<h1>跟著 AI Agent 做安平潮汐查詢</h1>
+<p class="ask">週末想去安平岸邊釣魚或親海。出門前，你最想先知道潮水的哪些事？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>課前準備　·　約 26 秒</small></div><audio controls preload="none" src="audio/start.mp3"></audio><details><summary>逐字稿</summary><p>週末想去安平岸邊釣魚或玩水，出門前最想知道的是，現在水在漲還是退，什麼時候滿潮、乾潮，天氣好不好。今天要跟 AI Agent 合作，把三份 JSON 做成手機看得懂的潮汐查詢。一共六輪，每輪做完都跟參考成果比一比。先想想看，你會先查哪一件事？</p></details></div>
+<div class="pair"><div><p>想去岸邊釣魚、撿貝殼或玩水的人，出門前常想知道：現在水在漲還是退？什麼時候滿潮、乾潮？天氣和風如何？今天每人做一個手機也看得懂的潮汐查詢網頁：選好日期、滑到想去的時間，就能對照安平商港的實測水位、安平區的滿乾潮預報、一整天的曲線、天氣和一句白話說明。資料是 2026/12/13 10:37 擷取的固定樣本，全班用同一組資料，才能對同一組答案。</p>
+<div class="dataflow"><div><strong>第一輪　04 – 10</strong>先讀三份資料。</div><div><strong>第二輪　10 – 20</strong>選時間看水位。</div><div><strong>第三輪　20 – 30</strong>曲線與滑桿。</div><div><strong>第四輪　30 – 37</strong>加上天氣。</div><div><strong>第五輪　37 – 47</strong>缺測與舊資料。</div><div><strong>第六輪　47 – 54</strong>白話說明。</div></div></div>
+<div class="visual phone"><button class="zoom"><img src="images/ref-6.png" alt="今天的終點　｜　12/13 10:00：一句話說明漲潮、距滿潮時間和資料來源（第六輪參考作品）"></button><small>今天的終點　｜　12/13 10:00：一句話說明漲潮、距滿潮時間和資料來源（第六輪參考作品）　·　點圖放大</small></div></div>
+<h3>每人先準備一個工作資料夾</h3>
+<ol><li>下載練習包並解壓縮，用 Codex 或 Claude Code 開啟「潮汐查詢實作」資料夾。今天都在同一段對話裡做，共 6 輪，每次送出一段提示，等作品出來再決定下一句。三個 JSON 原檔不要改。</li><li>用文字編輯器打開 observations.json，找到最後一筆 <code>2026-12-13T10:00</code> 的 <code>0.22</code>。它的單位是什麼？</li><li>沒有可用的 Agent 時，用下方參考作品完成操作與驗收。參考作品需要從網站開啟；直接雙擊本機檔案時，瀏覽器通常讀不到 JSON。</li></ol>
+<div class="files"><a class="primary" download href="practice.zip">下載學生實作資料與紀錄表 ↓</a><a href="#s1">開始第一輪 →</a></div>
+<div class="files"><a target="_blank" href="examples/r1.md">第一輪回覆 ↗</a><a target="_blank" href="examples/r2.html">第二輪 ↗</a><a target="_blank" href="examples/r3.html">第三輪 ↗</a><a target="_blank" href="examples/r4.html">第四輪 ↗</a><a target="_blank" href="examples/r5.html">第五輪 ↗</a><a class="primary" target="_blank" href="examples/r6.html">第六輪參考作品 ↗</a></div>
+<p class="note"><b>關於參考成果</b>　講義中標示「參考成果」的畫面，是把同樣的提示依序交給 Claude Code（2026-12-18）實際產生的結果，經過記在 examples/README.md。你的 Agent 做出來的畫面可能很不一樣，請比對數字、單位、時間和「預報／推估／實測」的標示是否一致，版面和用詞不必相同。</p>
+<p class="note"><b>老師操作</b>　建議 60 分鐘。按「逐步帶做」或「全螢幕」，用左右鍵換步驟。先讓同學說出判斷，再展開答案。每一輪先看學生的作品，已經能用的地方就跳過這輪提示。時間不夠時，第四輪的天氣可以留作回家練習。潮高不等於水深，本練習不供現場決策。</p>
+</section>
+<section id="s1"><div class="stage"><span>04 – 10 分鐘</span>　／　先讀資料</div><h2>先別寫程式，讓 Agent 讀給你聽</h2><p class="ask">三份 JSON 都在講安平。它們說的是同一個地方、同一種單位嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>先讀資料　·　約 23 秒</small></div><audio controls preload="none" src="audio/s1.mp3"></audio><details><summary>逐字稿</summary><p>第一輪先不要寫程式。三份資料來自不同單位，地點、單位和時間都不一樣。請 Agent 先讀檔，用一張表告訴你。看完以後，找出實測用的是公尺還是公分，缺值在哪一天，還有哪一筆數字怪怪的。這些都是等一下要測的地方。</p></details></div><div class="prompt"><div><b>第一輪　｜　讀三份資料，列成一張表</b><button class="copy">複製提示</button></div><p>這個資料夾有三份安平的 JSON：潮汐預報、港口實測和天氣預報。先不要寫程式。請讀這三個檔，用一張表告訴我每份資料是誰提供的、地點、時間從哪天到哪天、單位和潮高基準，有沒有缺值或怪怪的數字。</p></div><div class="visual ref"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span>
+<table><thead><tr><th>檔案</th><th>提供者／地點</th><th>時間範圍</th><th>單位</th><th>注意事項</th></tr></thead><tbody>
+<tr><td>tides.json<br>潮汐預報</td><td>中央氣象署<br>臺南市安平區</td><td>12/13 05:48 – 1/13 18:09</td><td>公分</td><td>123 筆，只有滿潮 61、乾潮 62 的時刻，不是逐時資料</td></tr>
+<tr><td>observations.json<br>港口實測</td><td>運研所<br>安平商港 AP</td><td>11/13 11:00 – 12/13 10:00</td><td>公尺</td><td>720 個整點；12/08 11:00、12:00 缺值；11/19 09:00 −2.95 公尺標記待查</td></tr>
+<tr><td>weather.json<br>天氣預報</td><td>中央氣象署<br>安平區</td><td>12/13 06:00 – 12/17 06:00</td><td>°C、m/s、%</td><td>溫度前段逐時、後段每 3 小時；風、降雨機率、天氣現象每 3 小時一段</td></tr>
+</tbody></table>
+<small>參考成果　｜　Agent 的回覆整理成表（原文見 examples/r1.md）。它另外提醒：預報和實測地點、單位都不同；最新實測只到 12/13 10:00；天氣是一段時間、潮位是某個整點。</small>
+<small>表格格式可以不同；單位、缺值和待查的那一筆都要被找出來。</small></div><p class="act"><b>換你操作</b>讀 Agent 的回覆，圈出三件事：實測的單位、缺值在哪一天幾點、哪一筆數字被標記待查。打開 observations.json，搜尋 <code>missing</code> 和 <code>check_original</code>，確認 Agent 沒有說錯。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>預報單位是公分、地點是安平區；實測單位是公尺、地點是安平商港 AP，兩者都採臺灣高程基準。實測有 720 個整點，最新到 12/13 10:00，12/08 11:00、12:00 缺值，11/19 09:00 的 −2.95 公尺標記待查。</p><p>和參考成果比對：時間範圍、筆數和三個例外都要一致；說法不同沒關係。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>你說實測沒有缺值，可是我在 observations.json 看到 12/08 11:00 的 heightM 是 null，status 是 missing。請重新逐筆檢查，把所有 status 不是空的紀錄列出來。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請同學念出「0.22」是幾公分。再問：預報在安平區、實測在安平商港，能不能直接相減當成預報誤差？不能，地點和時刻都不同。</p></details></section>
+<section id="s2"><div class="stage"><span>10 – 20 分鐘</span>　／　一眼看現在</div><h2>選一個時間，先看懂那一刻</h2><p class="ask">12/13 10:00 的實測是 0.22。畫面上應該寫幾公分？比 9 點高還是低？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>一眼看現在　·　約 24 秒</small></div><audio controls preload="none" src="audio/s2.mp3"></audio><details><summary>逐字稿</summary><p>這一輪才開始做網頁。瀏覽器直接打開檔案，常常讀不到 JSON，所以請 Agent 啟動本機網頁伺服器，給你網址。打開以後選十二月十三日十點，念出實測水位、比前一小時漲了多少，還有離滿潮多久。再換成九點，看看數字怎麼變。</p></details></div><div class="prompt"><div><b>第二輪　｜　選日期和整點，看水位和滿潮</b><button class="copy">複製提示</button></div><p>請做一個手機也看得懂的 index.html，讀這三份 JSON。讓我選日期和整點，上方大字顯示安平商港那時的實測水位（換成公分），和前一小時比漲了還是退了多少，再列出前後兩次滿、乾潮的預報，以及距離下一次滿潮還有多久。請啟動本機網頁伺服器，給我網址。</p></div><div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-2.png" alt="參考成果　｜　預設顯示最新實測 12/13 10:00：22 公分，比前一小時漲了 17 公分，距 13:20 滿潮 3 小時 20 分。"></button><small>參考成果　｜　預設顯示最新實測 12/13 10:00：22 公分，比前一小時漲了 17 公分，距 13:20 滿潮 3 小時 20 分。　·　點圖放大</small><small>版面可以不同；22 公分、+17、乾潮 05:48 −33、滿潮 13:20 32 都要一致。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-2b.png" alt="改選 09:00　｜　5 公分，比前一小時漲了 12 公分，距滿潮 4 小時 20 分。"></button><small>改選 09:00　｜　5 公分，比前一小時漲了 12 公分，距滿潮 4 小時 20 分。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>打開 Agent 給的網址（例如 <code>http://localhost:8000</code>）。選 12/13 10:00，念出水位、漲退和距滿潮時間；再改成 09:00，說出哪些數字變了、哪些沒變。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>12/13 10:00 顯示 22 公分，比前一小時（5 公分）漲了 17 公分。上一次乾潮 05:48 −33 公分、下一次滿潮 13:20 32 公分，都標明是預報，距滿潮 3 小時 20 分。改成 09:00 後，水位 5 公分、距滿潮 4 小時 20 分，前後兩次潮汐不變。</p><p>和參考成果比對：參考作品預設停在最新一筆實測，數字旁註明是實測或預報。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我直接打開 index.html，畫面一片空白，主控台說讀不到 tides.json。請在這個資料夾啟動本機網頁伺服器，告訴我要打開的網址。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>畫面顯示 0.22 公分，可是 observations.json 的單位是公尺。請把實測乘以 100 換成公分再顯示，前一小時的差也用公分算。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請同學說明「實測 22 公分」和「滿潮 32 公分」各來自哪個檔案、哪個地點。這兩個數字不在同一個地方量的，不能直接說「還差 10 公分就滿潮」。</p></details></section>
+<section id="s3"><div class="stage"><span>20 – 30 分鐘</span>　／　曲線與滑桿</div><h2>畫出一整天，讓時間可以滑</h2><p class="ask">預報只有幾個滿、乾潮的時刻。點和點之間的線，是量出來的嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>曲線與滑桿　·　約 24 秒</small></div><audio controls preload="none" src="audio/s3.mp3"></audio><details><summary>逐字稿</summary><p>一個數字看不出趨勢，所以要畫一整天的曲線。預報只有滿潮和乾潮的時刻，中間的線是推估出來的，要和實測分開畫。滑動時間指標，從九點滑到十點，上方的數字要跟著變。再換到十二月十四日，那天沒有實測，看畫面怎麼標示。</p></details></div><div class="prompt"><div><b>第三輪　｜　全天曲線和時間指標</b><button class="copy">複製提示</button></div><p>我想看一整天的變化。請在下方畫出所選日期的潮汐曲線：預報的滿、乾潮畫成點，點和點之間用虛線推估，港口實測畫成實線。加一條可以左右滑動的時間指標，滑到哪個時間，上方的水位和距滿潮時間就跟著變。沒有實測的時間，請標明是推估，不要寫成實測。</p></div><div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-3.png" alt="參考成果　｜　12/13 10:00：實測實線停在 10 時，之後只有推估虛線；橘點是 −33、32、23、67 四次預報，紅線是時間指標。"></button><small>參考成果　｜　12/13 10:00：實測實線停在 10 時，之後只有推估虛線；橘點是 −33、32、23、67 四次預報，紅線是時間指標。　·　點圖放大</small><small>曲線樣式可以不同；實測、推估、預報要分得出來。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-3c.png" alt="換到 12/14 10:00　｜　這天沒有實測，上方改成「約 1 公分」並標示推估，非實測；曲線只有四個預報點和虛線。"></button><small>換到 12/14 10:00　｜　這天沒有實測，上方改成「約 1 公分」並標示推估，非實測；曲線只有四個預報點和虛線。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>在 12/13 把時間指標從 09:00 滑到 10:00，看上方數字和距滿潮時間。換到 12/14，滑到 10:00，說出畫面怎麼標示這個數字。</p><div class="visual phone"><button class="zoom"><img src="images/ref-3b.png" alt="從 10:00 滑回 09:00　｜　上方跟著變成 5 公分、漲了 12 公分。"></button><small>從 10:00 滑回 09:00　｜　上方跟著變成 5 公分、漲了 12 公分。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>12/13 從 09:00 滑到 10:00，實測從 5 升到 22 公分，距滿潮從 4 小時 20 分變成 3 小時 20 分。12/14 的四個預報點是乾潮 06:26 −29、滿潮 13:55 35、乾潮 17:38 23、滿潮 23:36 63，沒有實測線；10:00 的數字標明是推估。</p><p>和參考成果比對：參考作品用餘弦曲線連接前後預報點，數字是示意。推估方法可以不同，但不能把推估值寫成實測。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>12/14 沒有實測，畫面卻寫「實測 1 公分」。這個數字是從預報推出來的，請改標成推估，並用不同的線條畫。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我滑動時間指標，曲線上的紅線有動，可是上方的水位沒有變。請讓滑動時同步更新上方的水位、漲退和距滿潮時間。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請同學指著曲線說：實線結束的地方是幾點？為什麼之後只有虛線？這正好對到第一輪讀到的「最新實測只到 12/13 10:00」。</p></details></section>
+<section id="s4"><div class="stage"><span>30 – 37 分鐘</span>　／　加上天氣</div><h2>天氣看時段，潮位看整點</h2><p class="ask">12/13 09:00 的天氣寫「晴」。這個「晴」是指 9 點整，還是一段時間？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>加上天氣　·　約 25 秒</small></div><audio controls preload="none" src="audio/s4.mp3"></audio><details><summary>逐字稿</summary><p>出門前還想知道天氣。天氣預報是一段時間的預測，潮位實測是某個整點的讀數，兩種時間不一樣。這一輪請 Agent 加上天氣，並顯示每個數字涵蓋的時段。選十二月十三日九點，念出天氣、溫度、風和降雨機率，再試試十二月十七日十點。</p></details></div><div class="prompt"><div><b>第四輪　｜　加上天氣，標出時段</b><button class="copy">複製提示</button></div><p>請在水位下方加上安平區的天氣：天氣現象、溫度、風向風速和降雨機率。天氣是一段時間的預報，請顯示它涵蓋哪個時段，跟著時間指標換。不要把天氣的時間和潮位的時間混在一起。</p></div><div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-4.png" alt="參考成果　｜　12/13 09:00：晴、23 °C、東北風每秒 2 公尺、降雨機率 0 %；天氣和降雨標出 09:00 – 12:00。"></button><small>參考成果　｜　12/13 09:00：晴、23 °C、東北風每秒 2 公尺、降雨機率 0 %；天氣和降雨標出 09:00 – 12:00。　·　點圖放大</small><small>排版可以不同；四個數值和時段要一致。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-4b.png" alt="換到 12/17 10:00　｜　第四輪的作品只剩四個「—」，沒有說明原因。這是第五輪要處理的事。"></button><small>換到 12/17 10:00　｜　第四輪的作品只剩四個「—」，沒有說明原因。這是第五輪要處理的事。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>選 12/13 09:00，念出天氣、溫度、風和降雨機率，並說出各自涵蓋的時間。再選 12/17 10:00，看看畫面怎麼說。</p><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>12/13 09:00 顯示晴、23 °C、東北風每秒 2 公尺、降雨機率 0 %。天氣和降雨機率是 09:00 – 12:00 的預報；水位仍是 09:00 整點的實測 5 公分。</p><p>和參考成果比對：12/17 10:00 已經超過天氣預報期間（只到 12/17 06:00）。參考作品這一輪只顯示「—」；如果你的作品已經說明原因，第五輪可以少改一項。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>天氣卡片寫「09:00 晴」，看起來像是 9 點整的天氣。資料裡天氣現象是 09:00 到 12:00 的預報，請把時段完整顯示出來。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>請同學說出畫面上一句「天氣看預報時段，潮位看測站時間」的意思。如果 11:30 去海邊，該看哪一段天氣？</p></details></section>
+<section id="s5"><div class="stage"><span>37 – 47 分鐘</span>　／　資料不完整</div><h2>缺測、待查、過期，都要說清楚</h2><p class="ask">12/08 11:00 和 12:00 沒有實測。曲線可以把 10 點和 13 點直接連起來嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>資料不完整　·　約 24 秒</small></div><audio controls preload="none" src="audio/s5.mp3"></audio><details><summary>逐字稿</summary><p>真實資料常常不完整。十二月八日十一點和十二點缺測，十一月十九日九點有一筆待查的怪數字，還有超出預報期間的日期。這一輪請 Agent 把這些情況說清楚，曲線不要硬連起來。最後關掉網路或停掉伺服器，按重新整理，看畫面怎麼說。</p></details></div><div class="prompt"><div><b>第五輪　｜　缺值、待查、超出期間、讀取失敗</b><button class="copy">複製提示</button></div><p>資料不是每次都完整。實測缺值時，請顯示缺測，曲線在那裡斷開，不要把前後兩點連起來。標記待查的數值要提醒。選到沒有預報或天氣的日期，要說明超出資料期間。資料讀不到時，保留上次的畫面，顯示更新失敗和重新整理的按鈕。也請在畫面上註明資料擷取時間。</p></div><div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-5.png" alt="參考成果　｜　12/08 11:00：上方標示缺測，預報與天氣都說明超出期間；曲線在 11、12 時斷開並標「缺」。"></button><small>參考成果　｜　12/08 11:00：上方標示缺測，預報與天氣都說明超出期間；曲線在 11、12 時斷開並標「缺」。　·　點圖放大</small><small>說法可以不同；缺測不能被補成數字，曲線要斷開。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-5c.png" alt="讀取失敗　｜　按重新整理時連不到資料，保留 12/13 10:37 的舊資料並說明。"></button><small>讀取失敗　｜　按重新整理時連不到資料，保留 12/13 10:37 的舊資料並說明。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>依序選 12/08 11:00、11/19 09:00、12/17 10:00，每次念出上方的標籤和說明。最後停掉 Agent 啟動的伺服器（或關掉網路），按「重新整理」，再重新啟動伺服器按一次。</p><div class="visual phone"><button class="zoom"><img src="images/ref-5b.png" alt="11/19 09:00　｜　−295 公分標示待查，不拿來比較漲退，也沒有畫進曲線。"></button><small>11/19 09:00　｜　−295 公分標示待查，不拿來比較漲退，也沒有畫進曲線。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>12/08 11:00 顯示缺測，沒有用前後數字補值，曲線在 11、12 時斷開。11/19 09:00 的 −295 公分標示待查。12/08 早於潮汐預報（12/13 起），12/17 10:00 晚於天氣預報（到 12/17 06:00），都要說明超出期間。讀取失敗時仍保留舊畫面，並說出失敗原因和擷取時間。</p><p>和參考成果比對：參考作品在頂端註明「資料擷取於 12/13 10:37（N 天前）」，N 依開啟日期而變。自我檢查時發現失敗訊息是英文的「Failed to fetch」，同一輪改成「連不到資料來源」。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>12/08 的曲線在 10 點和 13 點之間還是連成一條直線，看起來像有資料。請在缺測的整點斷開曲線，並在圖上標出缺測。</p></div><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>我停掉伺服器後按重新整理，整個畫面變成空白。請在讀取失敗時保留上一次成功的資料，顯示更新失敗和擷取時間，讓我可以再按一次重新整理。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>問學生：如果把 10 點的 42 和 13 點的 36 連起來，看圖的人會以為中間發生了什麼？待查的 −295 公分如果拿去算漲退，會得到什麼荒謬的結果？</p></details></section>
+<section id="s6"><div class="stage"><span>47 – 54 分鐘</span>　／　白話說明</div><h2>把數字變成一句看得懂的話</h2><p class="ask">「漲了 6 成」是指水位已經 60 公分，還是從乾潮到滿潮的路程走了六成？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>白話說明　·　約 25 秒</small></div><audio controls preload="none" src="audio/s6.mp3"></audio><details><summary>逐字稿</summary><p>最後把數字變成一句話。看的人想知道，現在在漲還是退、離滿潮多久、已經漲了幾成。每句話都要標明是預報、推估還是實測。頁尾還要提醒，潮高不等於水深。選十二月十三日十點，把畫面上的說明念出來，跟參考成果比一比。</p></details></div><div class="prompt"><div><b>第六輪　｜　白話說明和安全提醒</b><button class="copy">複製提示</button></div><p>最後請在最上方用一兩句白話說明現在的情況，例如水位正在上漲、距離滿潮還有多久、從乾潮到滿潮已經漲了幾成，並標明哪些是預報、推估或實測。頁尾加上「潮高不等於水深，資訊不能保證岸邊安全」的提醒。</p></div><div class="pair"><div class="visual ref phone"><span class="tag">參考成果　·　Claude Code 執行本段提示　2026-12-18</span><button class="zoom"><img src="images/ref-6.png" alt="參考成果　｜　12/13 10:00：「安平商港 10:00 實測 22 公分，比前一小時高 17 公分〔實測〕。現在是漲潮〔預報〕……還有 3 小時 20 分〔預報〕。從 05:48 乾潮算起，大約已漲了全程的 6 成〔推估〕。」"></button><small>參考成果　｜　12/13 10:00：「安平商港 10:00 實測 22 公分，比前一小時高 17 公分〔實測〕。現在是漲潮〔預報〕……還有 3 小時 20 分〔預報〕。從 05:48 乾潮算起，大約已漲了全程的 6 成〔推估〕。」　·　點圖放大</small><small>句子可以不同；漲潮、3 小時 20 分，以及每句的來源標示要一致。</small></div><div class="visual phone"><button class="zoom"><img src="images/ref-6b.png" alt="換到 12/14 16:00　｜　「現在是退潮」，17:38 乾潮還有 1 小時 38 分，已退了全程的 6 成；12/14 沒有實測，所以第一句不出現。"></button><small>換到 12/14 16:00　｜　「現在是退潮」，17:38 乾潮還有 1 小時 38 分，已退了全程的 6 成；12/14 沒有實測，所以第一句不出現。　·　點圖放大</small></div></div><p class="act"><b>換你操作</b>選 12/13 10:00，把最上方的說明念出來，並指出每一句的來源標籤。再換到 12/13 15:00 和 12/08 11:00，說出句子怎麼改變。最後捲到頁尾，找出安全提醒。</p><div class="visual phone"><button class="zoom"><img src="images/ref-6c.png" alt="頁尾提醒　｜　潮高以臺灣高程基準起算，不是水深；資訊不能保證岸邊安全或漁獲。"></button><small>頁尾提醒　｜　潮高以臺灣高程基準起算，不是水深；資訊不能保證岸邊安全或漁獲。　·　點圖放大</small></div><details class="check"><summary>做完再看　｜　怎樣才算過關？</summary><p>12/13 10:00 的說明包含實測 22 公分（+17）、漲潮、13:20 滿潮 32 公分還有 3 小時 20 分，以及「約 6 成」的推估。12/13 15:00 變成退潮，16:45 乾潮還有 1 小時 45 分。12/08 11:00 說明沒有預報，不判斷漲退。頁尾有潮高不等於水深的提醒。</p><p>和參考成果比對：參考作品的「幾成」用安平區推估曲線計算，與安平商港實測無關。你的作品若用其他方法，請在畫面上說清楚怎麼算。</p></details><details><summary>如果卡住　｜　試著這樣接著說</summary><div class="prompt"><div><b>只在需要時使用</b><button class="copy">複製提示</button></div><p>說明寫「現在水位 22 公分，再漲 10 公分就滿潮」。22 是安平商港的實測，32 是安平區的預報，地點不同不能直接相減。請改成分別說明實測和預報，並各自標上來源。</p></div></details><details class="coach"><summary>老師帶做　｜　停下來問一問</summary><p>回到開頭的情境：12/13 上午想去岸邊釣魚的人，看完這個畫面知道了哪些事？請同學用一句話回答。再問：畫面上的潮高 22 公分，代表岸邊水深 22 公分嗎？這個網頁可以告訴你「現在去釣魚安全」嗎？為什麼不行？</p></details></section>
+<section id="finish"><div class="stage"><span>54 – 60 分鐘</span>　／　交換驗收</div>
+<h2>換一個人，能不能說出每個數字從哪裡來？</h2>
+<p class="ask">先不要提示操作方法。對方能自己查到下面五個時間，並說出每個數字是預報、推估還是實測嗎？</p>
+<div class="pod"><div><b>🎧 先聽解說</b><small>交換驗收　·　約 22 秒</small></div><audio controls preload="none" src="audio/finish.mp3"></audio><details><summary>逐字稿</summary><p>請把作品交給旁邊的同學，不要告訴他要按哪裡。請他依序查十二月十三日十點、十二月十四日十點、十二月八日十一點、十一月十九日九點和十二月十七日十點，每一筆都說出畫面上的數字是預報、推估還是實測，再對照驗收表。</p></details></div>
+<h3>依序查詢，核對每一筆</h3>
+<table><thead><tr><th>查詢時間</th><th>上方水位</th><th>潮汐預報</th><th>天氣</th></tr></thead><tbody>
+<tr><td>12/13 10:00</td><td>實測 22 公分，比前一小時 +17</td><td>13:20 滿潮 32 公分，還有 3 小時 20 分；漲潮</td><td>晴、0 %（09:00 – 12:00）</td></tr>
+<tr><td>12/14 10:00</td><td>推估，不是實測</td><td>13:55 滿潮 35 公分；漲潮</td><td>有預報</td></tr>
+<tr><td>12/08 11:00</td><td>缺測，曲線斷開</td><td>超出預報期間</td><td>超出預報期間</td></tr>
+<tr><td>11/19 09:00</td><td>−295 公分，標示待查</td><td>超出預報期間</td><td>超出預報期間</td></tr>
+<tr><td>12/17 10:00</td><td>推估；實測只到 12/13 10:00</td><td>15:35 滿潮 49 公分；漲潮</td><td>超出預報期間（到 12/17 06:00）</td></tr>
+</tbody></table>
+<h3>交換操作，通過一項就勾一項</h3>
+<label><input type="checkbox"> 實測從公尺換成公分，12/13 10:00 是 22 公分、比前一小時漲 17 公分。</label>
+<label><input type="checkbox"> 滑動時間指標，上方水位、距滿潮時間、天氣和曲線上的指標同步改變。</label>
+<label><input type="checkbox"> 曲線分得出預報點、推估線和實測線；沒有實測時標明推估。</label>
+<label><input type="checkbox"> 天氣標出預報涵蓋的時段，不和潮位的整點混在一起。</label>
+<label><input type="checkbox"> 缺測、待查、超出期間和讀取失敗都有說明，曲線不硬連。</label>
+<label><input type="checkbox"> 白話說明的每一句都標了來源，頁尾有潮高不等於水深的提醒。</label>
+<p class="note">勾選供現場使用，重新載入可能清除。請把結果寫進練習包的「實作紀錄.md」。</p>
+<h3>換你出題　｜　這次自己說</h3>
+<p>潮汐查詢常見的另一個需求是「比對預報與實測」，前提是：只有同地點、同時刻、同基準的預報和實測才能相減。這份樣本的預報在安平區、實測在安平商港，而且預報只有滿乾潮時刻。請先預測：12/13 10:00 能不能顯示「實測比預報高幾公分」？再用自己的話告訴 Agent 要怎麼處理，哪些情況要直接說「沒有可比對的預報」。</p>
+<details class="check"><summary>做完再看　｜　新題目怎樣才算過關？</summary><p>12/13 10:00 不能顯示預報誤差：地點不同，10:00 也不是預報的滿乾潮時刻，推估值更不能當成預報。畫面應說明「沒有相符的預報，只顯示實測」。其他時間也一樣；作品不能為了湊出比較，把推估曲線或不同地點的數字拿來相減。</p></details>
+<h3>下課前交兩樣東西</h3>
+<ol><li>第一版和最後一版的作品，附上開啟方法（要先啟動哪個伺服器、打開哪個網址）、測到哪一個時間，以及還沒解決的問題。</li><li>六輪的提示與驗收紀錄，依時間順序保留每一則實際送出的話。挑一次修正，說明哪個測試讓你改變了原來的想法；第一版就能通過的，也請留下你怎麼驗證的證據。</li></ol>
+<p><b>帶回自己的專題</b>　把題目換成「社區長輩外出前的天氣與空氣品質提醒」。哪些數字是預報、哪些是測站實測、哪些是你推估的？測站缺資料或資料過期時，畫面要怎麼說？請寫下一個可以拿來測試的例子。</p>
+<div class="files"><a download href="practice.zip">重新下載練習包 ↓</a><a href="#start">回到課前準備 ↑</a></div>
+</section>
+<div class="controls"><button id="prev">← 上一步</button><output></output><button id="next">下一步 →</button></div>
+</main></div>
+<dialog><button id="close">關閉</button><img alt=""></dialog><div role="status" id="live"></div>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),root=document.documentElement,sections=all('main section'),tabs=all('nav a')
+let current=0, timer
+function announce(msg){q('#live').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>q('#live').textContent='',2600)}
+function show(n,scroll=true){
+ current=Math.max(0,Math.min(n,sections.length-1))
+ all('audio').forEach(a=>{if(!sections[current].contains(a))a.pause()})
+ sections.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')})
+ const last=sections.length-1
+ q('output').textContent=current===0?'準備':current===last?'驗收':current+' / '+(last-1)
+ q('#prev').disabled=current===0;q('#next').disabled=current===last
+ if(scroll){try{history.replaceState(null,'','#'+sections[current].id)}catch{}tabs[current].scrollIntoView({block:'nearest',inline:'nearest'});if(document.body.classList.contains('single'))window.scrollTo(0,0);else sections[current].scrollIntoView()}
+}
+all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();show(sections.findIndex(s=>s.id===a.hash.slice(1)))})
+q('#mode').onclick=()=>{const on=document.body.classList.toggle('single');q('#mode').setAttribute('aria-pressed',String(on));q('#mode').textContent=on?'全部顯示':'逐步帶做';show(current)}
+q('#prev').onclick=()=>show(current-1);q('#next').onclick=()=>show(current+1)
+const dialog=q('dialog')
+all('audio').forEach(a=>a.onplay=()=>all('audio').forEach(o=>o!==a&&o.pause()))
+document.addEventListener('keydown',e=>{if(dialog.open||!document.body.classList.contains('single')||e.altKey||e.metaKey||e.ctrlKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}})
+all('.zoom').forEach(b=>b.onclick=()=>{const im=b.querySelector('img');q('dialog img').src=im.src;q('dialog img').alt=im.alt;dialog.showModal()})
+q('#close').onclick=()=>dialog.close()
+all('.copy').forEach(b=>b.onclick=async()=>{const p=b.closest('.prompt').querySelector('p');const select=()=>{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r)}
+try{await navigator.clipboard.writeText(p.textContent)}catch{select();if(!document.execCommand('copy')){announce('已選取文字，請手動複製');return}}
+announce('已複製這段提示')})
+let size=0
+q('#font').onclick=()=>{size=(size+1)%3;root.style.setProperty('--scale',[1,1.13,1.26][size]);q('#font').textContent='字級 '+['標準','中','大'][size]}
+function theme(d){root.dataset.mode=d?'dark':'light';q('#theme').textContent=d?'淺色':'深色'}
+theme(matchMedia('(prefers-color-scheme: dark)').matches)
+try{const mode=localStorage.getItem('stust-handout-tide08-theme');if(mode)theme(mode==='dark')}catch{}
+q('#theme').onclick=()=>{theme(root.dataset.mode!=='dark');try{localStorage.setItem('stust-handout-tide08-theme',root.dataset.mode)}catch{}}
+function projection(on){
+ document.body.classList.toggle('projecting',on)
+ q('#full').textContent=on?'退出投影':'全螢幕'
+ if(on&&!document.body.classList.contains('single'))q('#mode').click()
+}
+q('#full').onclick=async()=>{
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(document.body.classList.contains('projecting')){projection(false);return}
+ projection(true)
+ try{await root.requestFullscreen()}catch{announce('已切換為滿版投影，可再用瀏覽器的全螢幕功能')}
+}
+document.onfullscreenchange=()=>projection(!!document.fullscreenElement)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!document.fullscreenElement)projection(false)})
+show(sections.findIndex(s=>s.id===location.hash.slice(1)),false)
+</script><footer class="copyright-footer" style="max-width:60rem;margin:2.5rem auto 1.5rem;padding:0 1rem;text-align:center;font-size:.85rem;line-height:1.6;opacity:.75"><p class="copyright">© 2026 楊榮林（南臺科技大學電子工程系）。本講義內容採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權：註明出處即可分享與改作，改作須以相同方式授權，不得用於商業或營利目的；文中提及的第三方商標、軟體畫面與連結內容屬各權利人所有，不在此授權範圍內。</p></footer>
+</body></html>

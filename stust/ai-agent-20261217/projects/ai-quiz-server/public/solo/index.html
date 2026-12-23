@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/tree.svg">
+<title>AI 熟不熟｜個人版</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body class="festive">
+<div class="snow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><a href="#" id="homeLink"><img src="assets/tree.svg" alt="" class="brand-icon">AI 熟不熟｜個人版</a></div>
+  <a class="pill" id="lobbyLink" href="../" hidden>← 回大廳</a>
+  <span class="pill" id="progress" hidden></span>
+  <span class="pill score" id="score" hidden>0 分</span>
+  <button class="pill sound-toggle" id="muteBtn" type="button" aria-pressed="false" title="開關聲音">🔊</button>
+  <div class="timer" id="timer" hidden aria-label="剩餘秒數">
+    <svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="26"/><circle class="bar" cx="30" cy="30" r="26"/></svg>
+    <span id="timerText">12</span>
+  </div>
+</header>
+<div class="garland" aria-hidden="true"></div>
+
+<main>
+  <!-- 開始畫面 -->
+  <section id="start">
+    <div class="card">
+      <div class="hero">
+        <img src="assets/tree.svg" alt="" class="hero-art">
+        <div>
+          <h1>AI 熟不熟</h1>
+          <p class="lead">是非題限時練習：判斷引文是否可信、怎麼保護個資、課程允許 AI 協助到哪一步。</p>
+        </div>
+        <img src="assets/gift.svg" alt="" class="hero-art">
+      </div>
+      <div class="rules">
+        <div><span class="rule-icon">✅</span><b class="plus">+1</b>答對</div>
+        <div><span class="rule-icon">❌</span><b class="minus">−1</b>答錯</div>
+        <div><span class="rule-icon">⏰</span><b class="minus">−1</b>時間到未答</div>
+      </div>
+      <form id="setup">
+        <fieldset>
+          <legend>題數</legend>
+          <div class="choices">
+            <label><input type="radio" name="count" value="10" checked> 10 題</label>
+            <label><input type="radio" name="count" value="20"> 20 題</label>
+            <label><input type="radio" name="count" value="0"> 全部</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>每題秒數</legend>
+          <div class="choices">
+            <label><input type="radio" name="seconds" value="8"> 8 秒</label>
+            <label><input type="radio" name="seconds" value="12" checked> 12 秒</label>
+            <label><input type="radio" name="seconds" value="20"> 20 秒</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>主題</legend>
+          <select id="topic" aria-label="主題"><option value="">🎄 全部主題</option></select>
+          <span id="topicCount" class="keys"></span>
+        </fieldset>
+        <fieldset>
+          <legend>聲音</legend>
+          <div class="choices">
+            <label><input type="checkbox" id="optSfx"> 🔔 音效</label>
+            <label><input type="checkbox" id="optVoice"> 🗣️ 語音引導（含唸題目）</label>
+            <button class="btn secondary small" type="button" id="btnIntro">🔈 聽遊戲說明</button>
+          </div>
+        </fieldset>
+        <div class="row center">
+          <button class="btn big" type="submit">🎮 開始練習</button>
+          <button class="btn secondary" type="button" id="reviewBook" hidden>複習錯題本</button>
+        </div>
+      </form>
+      <p class="keys">每局從 0 分開始，題目隨機抽出、同一局不重複。作答後會顯示解析，幾秒後自動進入下一題。答錯或逾時的題目會收進「錯題本」，之後答對就會移出。</p>
+    </div>
+  </section>
+
+  <!-- 作答畫面 -->
+  <section id="play" hidden>
+    <div class="card">
+      <span class="tag" id="qTopic"></span>
+      <div class="question" id="qText"></div>
+      <div class="answers">
+        <button class="answer yes" id="btnYes" data-choice="是">✓ 是</button>
+        <button class="answer no" id="btnNo" data-choice="否">✗ 否</button>
+      </div>
+      <p class="keys">鍵盤：Y 或 ← 選「是」，N 或 → 選「否」</p>
+    </div>
+  </section>
+
+  <!-- 結算畫面 -->
+  <section id="end" hidden>
+    <div class="card">
+      <div class="medal" id="endMedal">🏆</div>
+      <h1 id="endScore">0 分</h1>
+      <p class="lead" id="endLead"></p>
+      <div class="stats">
+        <div><b class="plus" id="stRight">0</b>✅ 答對</div>
+        <div><b class="minus" id="stWrong">0</b>❌ 答錯</div>
+        <div><b class="minus" id="stTimeout">0</b>⏰ 逾時</div>
+        <div><b id="stRate">0%</b>🎯 正確率</div>
+      </div>
+      <div class="row center">
+        <button class="btn" id="btnAgain">🔁 再玩一次</button>
+        <button class="btn secondary" id="btnRetry" hidden>只練本局錯題</button>
+        <button class="btn secondary" id="btnHome">回到開始</button>
+      </div>
+    </div>
+    <div class="card paper" id="reviewCard" hidden>
+      <h2>📖 本局錯題回顧</h2>
+      <ul class="review" id="reviewList"></ul>
+    </div>
+  </section>
+</main>
+
+<!-- 開局倒數 -->
+<div class="overlay countdown" id="countdown" hidden aria-live="assertive">
+  <div class="count-num" id="countNum">3</div>
+</div>
+
+<!-- 本題解析：幾秒後自動進入下一題 -->
+<div class="overlay" id="feedback" hidden>
+  <div class="card paper fb-card" role="dialog" aria-live="polite" aria-labelledby="verdict">
+    <div class="fb-icon" id="fbIcon">🎉</div>
+    <p class="verdict" id="verdict"></p>
+    <p class="delta" id="delta"></p>
+    <p class="fb-q" id="fbQuestion"></p>
+    <p>答案：<span class="answer-badge" id="fbAnswer"></span></p>
+    <p class="explain" id="fbExplain"></p>
+    <p class="source" id="fbSource"></p>
+    <div class="autonext"><div class="autonext-bar" id="autoBar"></div></div>
+    <p class="keys" id="autoHint">自動進入下一題…（點一下或按 Enter 直接繼續）</p>
+  </div>
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script src="questions.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

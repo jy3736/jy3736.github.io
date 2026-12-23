@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交班系統｜白班 → 小夜班</title>
+<style>
+  body{margin:0;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f3ef;color:#26302e}
+  header{padding:16px 24px;background:#3d5a80;color:#fff}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:14px;opacity:.9}
+  main{padding:18px 24px}
+  .summary{margin:0 0 12px;font-size:15px}
+  .summary b{font-size:20px;color:#3d5a80}
+  .wrap{overflow-x:auto;background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid #e6e3dc;text-align:left;vertical-align:top}
+  th{background:#e9edf3;font-size:13px;color:#46536a;white-space:nowrap}
+  td.id{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+  td.time{white-space:nowrap}
+  .st{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;white-space:nowrap;background:#eee}
+  .st.未指派{background:#fde4dc;color:#a33a16}
+  .st.待承接{background:#fff1cc;color:#8a5a00}
+  .st.已承接{background:#dde8f7;color:#264f8c}
+  .st.已完成{background:#dcf1e3;color:#226a3c}
+  .note{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>交班系統｜白班 → 小夜班</h1>
+  <p>資料來源：白班.csv（家屬詢問）</p>
+</header>
+<main>
+  <p class="summary">今天白班共記下 <b id="total">0</b> 件家屬詢問，請逐件確認後交給小夜班。</p>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>事件</th><th>住民</th><th>時間</th><th>紀錄者／來源</th><th>家屬說了什麼</th><th>待辦</th><th>約定回覆</th><th>狀態</th><th>負責人</th><th>備註</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<!-- 白班.csv 的內容（直接開啟網頁時瀏覽器不能讀本機檔案，所以放在網頁裡） -->
+<script type="text/csv" id="data">事件,住民,時間,紀錄者,來源,原文,待辦,約定,狀態,負責人,備註
+E001,R001,14:10,照服員林,家屬來電,家屬希望了解住民當日活動參與情形,確認活動紀錄並回覆家屬,17:00,未指派,,尚未取得簽到紀錄
+E002,R002,10:05,白班甲,家屬留言,想知道活動照片何時可查看,確認公告時間並回覆,16:00,已承接,白班甲,已詢問活動組，等回電
+E003,R003,10:20,白班乙,服務台轉述,詢問下週活動表在哪裡,提供查詢方式,11:00,已完成,白班乙,10:45 已回覆查詢方式
+E004,R004,11:05,照服員林,便條,家屬留言「請回電」，未註明原因,,未約定,未指派,,待補詢問事項
+E005,R005,11:40,白班甲,家屬來電,詢問探訪預約是否登記,核對預約並回電,14:30,待承接,,已讀，尚無人確認承接
+E006,R006,12:10,白班乙,家屬留言,想確認寄放外套是否送到,查收件簿並回覆,15:00,已承接,白班乙,14:00 查到收件，回電未接通
+E007,R001,12:35,照服員周,家屬來電,詢問洗衣袋是否已送回,詢問洗衣房後回覆,未約定,未指派,,與活動詢問是兩件事
+E008,R008,13:00,白班甲,櫃台登記,家屬詢問接駁車抵達時間,向櫃台確認後回電,15:30,已承接,白班甲,登記表寫 16:00，留言寫 16:30，待澄清
+E009,R009,13:15,白班乙,前班轉交,昨晚詢問眼鏡盒是否尋獲,核對失物並回電,14:00,已承接,白班乙,前班已查公共區，本班尚未收到洗衣房回覆
+E010,R010,13:20,照服員周,家屬來電,希望取得活動月曆,確認領取地點並回覆,16:00,已完成,白班甲,14:05 已告知可至服務台領取
+E011,R011,13:42,白班甲,家屬留言,請確認訪客證是否可代領,詢問櫃台並回覆,未約定,待承接,,已轉貼群組，無人承接
+E012,R012,14:22,照服員周,家屬來電,詢問週末活動是否改期,確認最新公告並回覆,18:00,未指派,,目前只找到上週公告</script>
+<script>
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const cols = lines[0].split(',');
+  return lines.slice(1).map(line => {
+    const cells = line.split(',');
+    const r = {};
+    cols.forEach((c, i) => r[c] = (cells[i] || '').trim());
+    return r;
+  });
+}
+const rows = parseCSV(document.getElementById('data').textContent);
+document.getElementById('total').textContent = rows.length;
+const tbody = document.getElementById('rows');
+for (const r of rows) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="id">${r.事件}</td><td>${r.住民}</td><td class="time">${r.時間}</td>
+    <td>${r.紀錄者}<div class="note">${r.來源}</div></td><td>${r.原文}</td><td>${r.待辦 || '<span class="note">（未填）</span>'}</td>
+    <td class="time">${r.約定}</td><td><span class="st ${r.狀態}">${r.狀態}</span></td><td>${r.負責人 || '—'}</td><td class="note">${r.備註}</td>`;
+  tbody.appendChild(tr);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 熟不熟｜多人搶答</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<h1>AI 熟不熟｜多人搶答</h1>
+<p id="status" class="small">連線中…</p>
+<section class="card">
+  <h2>加入 PK</h2>
+  <div class="row"><input id="name" maxlength="12" placeholder="你的名字"><button id="join">加入 PK</button></div>
+  <p id="msg" class="err"></p>
+</section>
+<section class="card">
+  <h2>觀戰</h2>
+  <p>只看題目和排行榜，任何時候都可以進來。</p>
+  <button class="ghost" onclick="location.href='watch.html'">我要觀戰</button>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function refresh() {
+  const s = await (await fetch('/api/state?role=watch')).json();
+  $('status').textContent = s.canJoin ? `等待開始，已加入 ${s.players.length} 人` : '比賽進行中，現在只能觀戰';
+  $('join').disabled = !s.canJoin;
+}
+$('join').onclick = async () => {
+  const r = await fetch('/api/join', { method: 'POST', body: JSON.stringify({ name: $('name').value }) });
+  const d = await r.json();
+  if (!r.ok) { $('msg').textContent = d.error; return refresh(); }
+  sessionStorage.setItem('quizToken', d.token);   // 每個分頁各自一個身分，重新整理仍保留
+  location.href = 'play.html';
+};
+$('name').onkeydown = e => { if (e.key === 'Enter') $('join').click(); };
+if (sessionStorage.getItem('quizToken')) location.href = 'play.html';
+refresh(); setInterval(refresh, 3000);
+</script></body></html>

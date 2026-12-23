@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安平潮汐查詢</title>
+<style>
+  :root { --sea:#0b6e99; --ink:#1d2b36; --muted:#5f6f7a; --line:#d7e1e7; --up:#c0392b; --down:#1f7a4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "PingFang TC", "Noto Sans TC", sans-serif; color:var(--ink); background:#f4f8fa; }
+  header { background:var(--sea); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:1.25rem; }
+  header p { margin:4px 0 0; font-size:.85rem; opacity:.9; }
+  main { max-width:480px; margin:0 auto; padding:12px; }
+  .pick { display:flex; gap:8px; margin-bottom:12px; }
+  .pick label { flex:1; font-size:.85rem; color:var(--muted); }
+  .pick input, .pick select { width:100%; font-size:1rem; padding:8px; border:1px solid var(--line); border-radius:8px; margin-top:4px; background:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .big { font-size:2.6rem; font-weight:700; color:var(--sea); line-height:1.1; }
+  .big small { font-size:1rem; font-weight:400; color:var(--muted); }
+  .sub { color:var(--muted); font-size:.85rem; }
+  .delta { font-size:1.05rem; margin-top:6px; }
+  .delta.up { color:var(--up); } .delta.down { color:var(--down); }
+  .events { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .events div { background:#eef5f8; border-radius:8px; padding:10px; }
+  .events b { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+  .events span { font-size:1.1rem; font-weight:600; }
+  .countdown { margin-top:10px; font-size:1rem; }
+  .src { font-size:.75rem; color:var(--muted); }
+  .kind { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:99px; margin-left:6px; vertical-align:middle; }
+  .kind.obs { background:#dff0e7; color:var(--down); }
+  .kind.est { background:#fff1d6; color:#8a5a00; }
+  .slider { margin:4px 0 12px; }
+  .slider input { width:100%; }
+  .slider .ticks { display:flex; justify-content:space-between; font-size:.75rem; color:var(--muted); }
+  #chart { width:100%; height:auto; display:block; }
+  .wx { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:8px; }
+  .wx div { background:#f3f6f9; border-radius:8px; padding:8px 10px; }
+  .wx b { display:block; font-size:.75rem; color:var(--muted); font-weight:400; }
+  .wx span { font-size:1.05rem; font-weight:600; }
+  .wx small { display:block; font-size:.72rem; color:var(--muted); }
+  .banner { border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:.88rem; display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .banner.stale { background:#fff6e0; border:1px solid #f0d28a; color:#6b4a00; }
+  .banner.fail { background:#fdecea; border:1px solid #f1b0a8; color:#8e2a1e; }
+  .banner button { font-size:.85rem; padding:6px 10px; border-radius:8px; border:1px solid currentColor; background:#fff; color:inherit; white-space:nowrap; }
+  .flag { color:#8e2a1e; font-size:.9rem; margin-top:6px; }
+  .gapnote { color:#8e2a1e; font-size:.8rem; margin-top:4px; }
+  .say { background:#0b6e99; color:#fff; border-radius:12px; padding:14px; margin-bottom:12px; font-size:1.02rem; line-height:1.6; }
+  .say b { font-size:1.2rem; }
+  .say .k { display:inline-block; font-size:.72rem; padding:0 6px; border-radius:99px; background:rgba(255,255,255,.22); margin:0 2px; vertical-align:2px; }
+  .bar { height:8px; background:rgba(255,255,255,.25); border-radius:99px; margin-top:8px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#ffd36b; }
+  footer.warn { max-width:480px; margin:0 auto 20px; padding:0 12px; font-size:.8rem; color:#8e2a1e; }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:.78rem; color:var(--muted); margin-top:6px; }
+  .legend i { display:inline-block; width:18px; height:0; border-top:3px solid var(--sea); vertical-align:middle; margin-right:4px; }
+  .legend i.dash { border-top:2px dashed #8a9aa5; }
+  .legend i.dot { width:9px; height:9px; border:0; border-radius:50%; background:#e67e22; }
+</style>
+</head>
+<body>
+<header>
+  <h1>安平潮汐查詢</h1>
+  <p>安平商港實測 ・ 安平區潮汐預報 ・ 臺灣時間</p>
+</header>
+<main>
+  <div id="status"></div>
+  <div class="pick">
+    <label>日期<input type="date" id="date"></label>
+  </div>
+  <div class="slider">
+    <div class="sub">時間指標　<b id="hourLabel"></b></div>
+    <input type="range" id="hour" min="0" max="23" step="1" aria-label="時間">
+    <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+  </div>
+
+  <section class="say" id="say" aria-live="polite"></section>
+
+  <section class="card">
+    <div class="sub" id="nowLabel">安平商港實測水位</div>
+    <div class="big" id="now">—</div>
+    <div class="delta" id="delta"></div>
+  </section>
+
+  <section class="card">
+    <div class="events">
+      <div><b id="prevLabel">上一次潮汐（預報）</b><span id="prev">—</span></div>
+      <div><b id="nextLabel">下一次潮汐（預報）</b><span id="next">—</span></div>
+    </div>
+    <div class="countdown" id="countdown"></div>
+  </section>
+
+  <section class="card" id="weather">
+    <div class="sub">安平區天氣預報 <span class="kind est" style="background:#e5eefc;color:#2456a6">預報</span></div>
+    <div class="wx" id="wx"></div>
+    <p class="sub" id="wxNote" style="margin:8px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <div class="sub" id="chartTitle">一天的潮汐</div>
+    <svg id="chart" viewBox="0 0 360 200" role="img" aria-label="潮汐曲線"></svg>
+    <div class="legend"><span><i class="dot"></i>預報滿、乾潮</span><span><i class="dash"></i>推估曲線</span><span><i></i>港口實測</span></div>
+    <div class="gapnote" id="gapNote"></div>
+  </section>
+
+  <p class="src" id="src"></p>
+</main>
+<footer class="warn">⚠ 潮高不等於水深。潮高以臺灣高程基準起算，不是岸邊的水有多深。本頁資訊僅供參考，不能保證岸邊安全或漁獲，請留意現場狀況與官方警報。</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let tides = null, obs = null, weather = null;
+const obsMap = new Map();          // "YYYY-MM-DDTHH" -> { cm, status }
+let loadError = null;
+
+// 把 "2026-12-13T10:00:00+08:00" 轉成臺灣時間的 Date
+const toDate = s => new Date(s);
+const key = (d, h) => `${d}T${String(h).padStart(2, '0')}`;
+const hhmm = d => d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' });
+const mmdd = d => d.toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Taipei' });
+
+function duration(ms) {
+  const m = Math.round(ms / 60000);
+  return `${Math.floor(m / 60)} 小時 ${m % 60} 分`;
+}
+
+async function load(first) {
+  try {
+    const [t, o, w] = await Promise.all(['tides.json', 'observations.json', 'weather.json']
+      .map(f => fetch(f, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(`${f} 讀取失敗（${r.status}）`); return r.json(); })));
+    tides = t; obs = o; weather = w; loadError = null;
+    obsMap.clear();
+    for (const r of obs.records) {
+      obsMap.set(r.time.slice(0, 13), { cm: r.heightM == null ? null : Math.round(r.heightM * 100), status: r.status || 'ok' });
+    }
+  } catch (e) {
+    loadError = e instanceof TypeError ? '連不到資料來源' : e.message;   // 失敗時保留上一次成功的資料
+  }
+  showStatus();
+  if (!tides) return;
+  if (first) {                      // 預設顯示最新一筆實測
+    const latest = obs.latest;      // 2026-12-13T10:00:00+08:00
+    $('date').value = latest.slice(0, 10);
+    $('hour').value = Number(latest.slice(11, 13));
+  }
+  $('src').textContent = `資料來源：${obs.provider}（${obs.location}，${obs.unit} 換算為公分）、${tides.provider}（${tides.location.LocationName}，${tides.unit}）。基準：${obs.datum}。`;
+  render();
+}
+
+// 兩個預報事件之間用餘弦曲線推估（只是示意，不是實測）
+function estimate(t) {
+  const ev = tides.records;
+  for (let i = 0; i < ev.length - 1; i++) {
+    const a = toDate(ev[i].time), b = toDate(ev[i + 1].time);
+    if (t >= a && t <= b) {
+      const f = (1 - Math.cos(Math.PI * (t - a) / (b - a))) / 2;
+      return ev[i].heightCm + (ev[i + 1].heightCm - ev[i].heightCm) * f;
+    }
+  }
+  return null;
+}
+
+function drawChart(d, h) {
+  const W = 360, H = 200, L = 34, R = 8, T = 12, B = 26;
+  const day0 = new Date(`${d}T00:00:00+08:00`).getTime();
+  const x = ms => L + (ms - day0) / 86400000 * (W - L - R);
+  const pts = [], est = [], meas = [];
+  for (let m = 0; m <= 1440; m += 10) {
+    const v = estimate(new Date(day0 + m * 60000));
+    if (v != null) est.push([day0 + m * 60000, v]);
+  }
+  const segs = [[]], flags = [], gaps = [];
+  for (let k = 0; k < 24; k++) {
+    const o = obsMap.get(key(d, k));
+    if (!o) { if (segs.at(-1).length) segs.push([]); continue; }          // 沒有這個整點
+    if (o.cm == null) { gaps.push(k); if (segs.at(-1).length) segs.push([]); continue; }   // 缺測：斷開
+    if (o.status === 'check_original') { flags.push([day0 + k * 3600000, o.cm]); if (segs.at(-1).length) segs.push([]); continue; }
+    segs.at(-1).push([day0 + k * 3600000, o.cm]); meas.push([day0 + k * 3600000, o.cm]);
+  }
+  const evs = tides.records.filter(r => r.time.slice(0, 10) === d);
+  const all = [...est.map(p => p[1]), ...meas.map(p => p[1]), ...evs.map(r => r.heightCm)];   // 待查值不納入刻度
+  const lo = Math.min(-40, ...all), hi = Math.max(80, ...all);
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const path = arr => arr.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+  let g = '';
+  for (const v of [-40, 0, 40, 80]) if (v >= lo && v <= hi)
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3eaee"/><text x="${L - 4}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#5f6f7a">${v}</text>`;
+  for (const k of [0, 6, 12, 18, 24])
+    g += `<text x="${x(day0 + k * 3600000)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6f7a">${String(k).padStart(2, '0')}時</text>`;
+  if (est.length) g += `<path d="${path(est)}" fill="none" stroke="#8a9aa5" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  for (const sg of segs) if (sg.length) g += `<path d="${path(sg)}" fill="none" stroke="#0b6e99" stroke-width="2.5"/>`;
+  for (const k of gaps) {
+    const gx = x(day0 + k * 3600000);
+    g += `<rect x="${gx - 6}" y="${T}" width="12" height="${H - T - B}" fill="#fdecea"/><text x="${gx}" y="${T + 10}" font-size="9" text-anchor="middle" fill="#8e2a1e">缺</text>`;
+  }
+  for (const f of flags) g += `<text x="${x(f[0])}" y="${H - B - 4}" font-size="10" text-anchor="middle" fill="#8e2a1e">▼待查</text>`;
+  for (const r of evs) {
+    const at = toDate(r.time).getTime();
+    g += `<circle cx="${x(at)}" cy="${y(r.heightCm)}" r="4" fill="#e67e22"/><text x="${x(at)}" y="${y(r.heightCm) + (r.event === '滿潮' ? -8 : 15)}" font-size="10" text-anchor="middle" fill="#8a4a00">${r.heightCm}</text>`;
+  }
+  const cx = x(day0 + h * 3600000);
+  g += `<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H - B}" stroke="#c0392b" stroke-width="1.5"/>`;
+  $('chart').innerHTML = g;
+  const notes = [];
+  if (gaps.length) notes.push(`${gaps.map(k => String(k).padStart(2, '0') + ':00').join('、')} 缺測，曲線在這裡斷開，不把前後兩點連起來。`);
+  if (flags.length) notes.push('有一筆實測標記待查，數值異常，沒有畫進曲線。');
+  if (!evs.length && !est.length) notes.push('這一天超出潮汐預報期間，沒有預報曲線。');
+  $('gapNote').textContent = notes.join(' ');
+  $('chartTitle').textContent = `${Number(d.slice(5, 7))} 月 ${Number(d.slice(8, 10))} 日　一天的潮汐（公分）`;
+}
+
+// 天氣：DataTime 是某個時刻的值；StartTime–EndTime 是一段時間的預報
+function pointAt(list, t) {
+  let best = null;
+  for (const r of list) { const at = toDate(r.DataTime); if (at <= t) best = r; }
+  return best && (t - toDate(best.DataTime)) < 3 * 3600000 ? best : null;
+}
+function periodAt(list, t) {
+  return list.find(r => toDate(r.StartTime) <= t && t < toDate(r.EndTime)) || null;
+}
+function renderWeather(t) {
+  const w = weather.records, u = weather.units;
+  const sky = periodAt(w['天氣現象'], t), pop = periodAt(w['3小時降雨機率'], t);
+  const temp = pointAt(w['溫度'], t), ws = pointAt(w['風速'], t), wd = pointAt(w['風向'], t);
+  const span = r => `${hhmm(toDate(r.StartTime))} – ${hhmm(toDate(r.EndTime))}`;
+  const list = w['天氣現象'];
+  if (!inRange(list, t, 'StartTime', 'EndTime') || !sky) {
+    const a = toDate(list[0].StartTime), b = toDate(list.at(-1).EndTime);
+    $('wx').innerHTML = `<div style="grid-column:1/-1"><b>天氣尚無預報</b><span style="font-size:.95rem">這個時間不在天氣預報期間（${mmdd(a)} ${hhmm(a)} – ${mmdd(b)} ${hhmm(b)}）</span></div>`;
+    $('wxNote').textContent = '天氣預報只涵蓋未來幾天，過去的日期也沒有保留。';
+    return;
+  }
+  const at = r => `${hhmm(toDate(r.DataTime))} 的預報`;
+  $('wx').innerHTML = `
+    <div><b>天氣</b><span>${sky ? sky.ElementValue.Weather : '—'}</span><small>${sky ? span(sky) : ''}</small></div>
+    <div><b>溫度</b><span>${temp ? temp.ElementValue.Temperature + ' ' + u.Temperature : '—'}</span><small>${temp ? at(temp) : ''}</small></div>
+    <div><b>風</b><span>${wd ? wd.ElementValue.WindDirection : '—'}${ws ? '　每秒 ' + ws.ElementValue.WindSpeed + ' 公尺' : ''}</span><small>${ws ? at(ws) : ''}</small></div>
+    <div><b>降雨機率</b><span>${pop ? pop.ElementValue.ProbabilityOfPrecipitation + ' %' : '—'}</span><small>${pop ? span(pop) : ''}</small></div>`;
+  $('wxNote').textContent = `天氣看預報時段，潮位看測站時間。發布於 ${mmdd(toDate(weather.issuedAt))} ${hhmm(toDate(weather.issuedAt))}，地點：${weather.location.LocationName}。`;
+}
+
+function showStatus() {
+  const box = $('status');
+  if (loadError) {
+    box.innerHTML = tides
+      ? `<div class="banner fail"><span>更新失敗：${loadError}。目前顯示 ${mmdd(toDate(obs.retrievedAt))} ${hhmm(toDate(obs.retrievedAt))} 擷取的舊資料。</span><button id="retry">↻ 重新整理</button></div>`
+      : `<div class="banner fail"><span>讀不到資料：${loadError}。請確認網頁伺服器還在執行。</span><button id="retry">↻ 重新整理</button></div>`;
+  } else {
+    const got = toDate(obs.retrievedAt), hours = (Date.now() - got) / 3600000;
+    const age = hours < 1 ? '不到 1 小時' : hours < 48 ? `${Math.floor(hours)} 小時` : `${Math.floor(hours / 24)} 天`;
+    box.innerHTML = `<div class="banner ${hours > 3 ? 'stale' : ''}"><span>資料擷取於 ${mmdd(got)} ${hhmm(got)}（${age}前）。實測最新到 ${mmdd(toDate(obs.latest))} ${hhmm(toDate(obs.latest))}。${hours > 3 ? '這是舊資料，出門前請再查最新海況。' : ''}</span><button id="retry">↻ 重新整理</button></div>`;
+  }
+  $('retry').onclick = () => load(false);
+}
+
+const inRange = (list, t, a, b) => list.length && t >= toDate(list[0][a]) && t <= toDate(list[list.length - 1][b]);
+
+function render() {
+  const d = $('date').value, h = Number($('hour').value);
+  const t = new Date(`${d}T${String(h).padStart(2, '0')}:00:00+08:00`);
+  const prevT = new Date(t.getTime() - 3600000);
+  const prevKey = prevT.toLocaleString('sv-SE', { timeZone: 'Asia/Taipei' }).slice(0, 13).replace(' ', 'T');
+
+  $('hourLabel').textContent = `${d.slice(5).replace('-', '/')} ${String(h).padStart(2, '0')}:00`;
+  const o = obsMap.get(key(d, h)), ob = obsMap.get(prevKey);
+  const cur = o && o.status === 'ok' ? o.cm : null;
+  const before = ob && ob.status === 'ok' ? ob.cm : null;
+  if (o && o.status === 'check_original') {
+    $('nowLabel').innerHTML = '安平商港實測水位<span class="kind" style="background:#fdecea;color:#8e2a1e">待查</span>';
+    $('now').innerHTML = `${o.cm} <small>公分</small>`;
+    $('delta').innerHTML = '<div class="flag">⚠ 這筆和前後整點差了超過 1 公尺，原始資料標記待查，可能是儀器錯誤，不要當成真的水位，也不拿來比較漲退。</div>';
+    $('delta').className = 'delta';
+  } else if (cur == null) {
+    const e = estimate(t);
+    const why = o && o.status === 'missing' ? `${String(h).padStart(2, '0')}:00 缺測（測站沒有這筆資料）`
+      : t > toDate(obs.latest) ? `實測只到 ${mmdd(toDate(obs.latest))} ${hhmm(toDate(obs.latest))}，之後還沒有資料`
+      : '這個時間沒有實測資料';
+    $('nowLabel').innerHTML = e == null ? '安平商港實測水位<span class="kind" style="background:#fdecea;color:#8e2a1e">缺測</span>' : '安平區推估潮高<span class="kind est">推估，非實測</span>';
+    $('now').innerHTML = e == null ? '—' : `約 ${Math.round(e)} <small>公分</small>`;
+    $('delta').textContent = e == null ? `${why}，也沒有預報可以推估。` : `${why}，數字由前後兩次預報推估。`;
+    $('delta').className = 'delta';
+  } else {
+    $('nowLabel').innerHTML = '安平商港實測水位<span class="kind obs">實測</span>';
+    $('now').innerHTML = `${cur} <small>公分</small>`;
+    if (before == null) {
+      $('delta').textContent = '前一小時沒有實測，無法比較';
+      $('delta').className = 'delta';
+    } else {
+      const diff = cur - before;
+      $('delta').textContent = diff > 0 ? `↑ 比前一小時漲了 ${diff} 公分` : diff < 0 ? `↓ 比前一小時退了 ${-diff} 公分` : '和前一小時一樣';
+      $('delta').className = 'delta ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '');
+    }
+  }
+
+  // 前後潮汐事件（預報）
+  const ev = tides.records.map(r => ({ ...r, at: toDate(r.time) }));
+  const prev = [...ev].reverse().find(r => r.at <= t);
+  const next = ev.find(r => r.at > t);
+  const nextHigh = ev.find(r => r.at > t && r.event === '滿潮');
+  $('prevLabel').textContent = prev ? `上一次${prev.event}（預報）` : '上一次潮汐（預報）';
+  const fFrom = mmdd(ev[0].at), fTo = mmdd(ev.at(-1).at);
+  $('prev').textContent = prev ? `${mmdd(prev.at)} ${hhmm(prev.at)}　${prev.heightCm} 公分` : `超出預報期間（${fFrom} – ${fTo}）`;
+  $('nextLabel').textContent = next ? `下一次${next.event}（預報）` : '下一次潮汐（預報）';
+  $('next').textContent = next ? `${mmdd(next.at)} ${hhmm(next.at)}　${next.heightCm} 公分` : `超出預報期間（${fFrom} – ${fTo}）`;
+  $('countdown').textContent = !prev ? '這個時間早於預報開始，無法計算距離滿潮的時間。' : nextHigh ? `距離下一次滿潮（${hhmm(nextHigh.at)}）還有 ${duration(nextHigh.at - t)}` : '';
+  drawChart(d, h);
+  renderWeather(t);
+  plainSay(t, prev, next, nextHigh, cur, before);
+}
+
+// 白話說明：漲退方向看預報，漲了幾成用推估曲線，數字都標明來源
+function plainSay(t, prev, next, nextHigh, cur, before) {
+  const K = s => `<span class="k">${s}</span>`;
+  const parts = [];
+  if (!prev || !next) {
+    parts.push('<b>這個時間沒有潮汐預報</b>，無法判斷正在漲潮還是退潮。');
+  } else {
+    const rising = next.event === '滿潮';
+    const e = estimate(t);
+    const p = Math.max(0, Math.min(1, (e - prev.heightCm) / (next.heightCm - prev.heightCm)));
+    const tenth = Math.round(p * 10);
+    parts.push(`<b>現在是${rising ? '漲潮' : '退潮'}${K('預報')}</b>，`);
+    parts.push(`依預報 ${hhmm(next.at)} ${next.event} ${next.heightCm} 公分，還有 ${duration(next.at - t)}${K('預報')}。`);
+    parts.push(`從 ${hhmm(prev.at)} ${prev.event}算起，大約已${rising ? '漲' : '退'}了全程的${tenth >= 10 ? '全部' : tenth <= 0 ? '不到一成' : ' ' + tenth + ' 成'}${K('推估')}。`);
+    if (nextHigh && nextHigh !== next) parts.push(`下一次滿潮在 ${mmdd(nextHigh.at)} ${hhmm(nextHigh.at)}。`);
+    parts.push(`<div class="bar" title="${Math.round(p * 100)}%"><i style="width:${Math.round(p * 100)}%"></i></div>`);
+  }
+  if (cur != null) {
+    const d = before == null ? '' : before === cur ? '，和前一小時一樣' : `，比前一小時${cur > before ? '高' : '低'} ${Math.abs(cur - before)} 公分`;
+    parts.unshift(`安平商港 ${hhmm(t)} 實測 ${cur} 公分${d}${K('實測')}。`);
+  }
+  $('say').innerHTML = parts.join('');
+}
+
+$('date').addEventListener('change', render);
+$('hour').addEventListener('input', render);
+load(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 熟不熟｜觀戰牆</title><link rel="stylesheet" href="style.css"></head>
+<body class="wall"><main class="wide">
+<div class="row" style="justify-content:space-between"><h1 id="title">AI 熟不熟｜觀戰牆</h1><span id="info" class="tag">連線中…</span></div>
+<div class="grid">
+  <div>
+    <section class="card" id="qcard">
+      <p class="small" id="idle">等待主持人開始比賽</p>
+      <div id="q" class="hidden"><p><span id="topic" class="topic"></span>　<span id="progress" class="small"></span></p><p id="text" class="question"></p></div>
+      <div id="reveal" class="reveal hidden">
+        <p id="end" class="banner"></p>
+        <p>正確答案：<b id="ans" class="big"></b></p>
+        <p id="why"></p>
+        <p class="small">來源：<a id="src" target="_blank" rel="noopener"></a></p>
+        <ul id="results" class="results"></ul>
+      </div>
+    </section>
+    <section class="card hidden" id="host">
+      <h2>主持人</h2>
+      <div class="row">
+        <label>題數 <select id="count"><option>5</option><option selected>10</option><option>20</option></select></label>
+        <button id="start">開始比賽</button><button id="end2" class="ghost">結束本題</button><button id="next" class="ghost">下一題</button><button id="reset" class="ghost">重新開局</button>
+      </div>
+      <p id="hmsg" class="err"></p>
+    </section>
+  </div>
+  <section class="card"><h2 id="boardTitle">即時排行榜</h2><ol id="board" class="board"></ol></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const key = new URLSearchParams(location.search).get('key');
+if (key) { $('host').classList.remove('hidden'); $('title').textContent = 'AI 熟不熟｜主持人'; }
+const LABEL = { win: '👍 搶先答對 +1', wrong: '✘ 答錯 −1', none: '— 沒按' };
+const es = new EventSource(key ? '/events?role=host&key=' + key : '/events?role=watch');
+es.onmessage = e => render(JSON.parse(e.data));
+function render(s) {
+  $('info').textContent = s.phase === 'lobby' ? `等待開始・已加入 ${s.players.length} 人` : s.phase === 'over' ? '比賽結束' : `第 ${s.index + 1} / ${s.count} 題`;
+  $('idle').classList.toggle('hidden', !!s.question || s.phase === 'over');
+  $('idle').textContent = '等待主持人開始比賽';
+  $('q').classList.toggle('hidden', !s.question);
+  if (s.question) { $('topic').textContent = s.question.topic; $('progress').textContent = `第 ${s.index + 1} / ${s.count} 題`; $('text').textContent = s.question.text; }
+  $('reveal').classList.toggle('hidden', !s.reveal);
+  if (s.reveal) {
+    const e = s.end;
+    $('end').textContent = e.reason === 'win' ? `本題結束：${e.winner} 搶先答對` : e.reason === 'allwrong' ? '本題結束：所有人都答錯，每人 −1' : '本題結束：沒有人答對';
+    $('ans').textContent = s.reveal.answer;
+    $('why').textContent = s.reveal.why;
+    $('src').textContent = `${s.reveal.src}（${s.reveal.at}）`; $('src').href = s.reveal.url;
+    $('results').innerHTML = s.reveal.results.map(r => `<li class="${r.result}"><b>${esc(r.name)}</b>　${LABEL[r.result]}</li>`).join('');
+  }
+  if (s.phase === 'over') { $('qcard').querySelector('#idle').classList.remove('hidden'); $('idle').textContent = '🏆 比賽結束，右邊是最終排名'; }
+  $('boardTitle').textContent = s.phase === 'over' ? '最終排名' : '即時排行榜';
+  $('board').innerHTML = s.players.map(p => `<li class="${p.online ? '' : 'off'} r${p.rank}"><span class="rank">${p.rank}</span><span class="name">${esc(p.name)}${p.online ? '' : '（離線）'}</span><span class="pts">${p.score} 分</span></li>`).join('') || '<li class="small">還沒有玩家</li>';
+  $('start').disabled = s.phase !== 'lobby';
+  $('end2').disabled = s.phase !== 'question';
+  $('next').disabled = s.phase !== 'reveal';
+  $('next').textContent = s.index + 1 >= s.count && s.phase === 'reveal' ? '看最終排名' : '下一題';
+}
+function esc(t) { return t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+async function host(act, extra = {}) {
+  const r = await fetch('/api/host/' + act, { method: 'POST', body: JSON.stringify({ key, ...extra }) });
+  $('hmsg').textContent = r.ok ? '' : (await r.json()).error;
+}
+$('start').onclick = () => host('start', { count: +$('count').value });
+$('end2').onclick = () => host('end');
+$('next').onclick = () => host('next');
+$('reset').onclick = () => host('reset');
+</script></body></html>

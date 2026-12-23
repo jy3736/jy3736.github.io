@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 熟不熟｜觀戰</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wide">
+<h1 id="title">AI 熟不熟｜觀戰</h1>
+<section class="card"><p id="info" class="small">連線中…</p>
+  <div id="q" class="hidden"><p><span id="topic" class="topic"></span>　<span id="progress" class="small"></span></p><p id="text" class="question"></p></div>
+</section>
+<section class="card"><h2>玩家</h2><table><thead><tr><th>名字</th><th>分數</th><th>本題</th></tr></thead><tbody id="list"></tbody></table></section>
+<section class="card hidden" id="host">
+  <h2>主持人</h2>
+  <div class="row">
+    <label>題數 <select id="count"><option>5</option><option selected>10</option><option>20</option></select></label>
+    <button id="start">開始比賽</button><button id="next" class="ghost">下一題</button>
+  </div>
+  <p id="hmsg" class="err"></p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const key = new URLSearchParams(location.search).get('key');
+if (key) { $('host').classList.remove('hidden'); $('title').textContent = 'AI 熟不熟｜主持人'; }
+const es = new EventSource(key ? '/events?role=host&key=' + key : '/events?role=watch');
+es.onmessage = e => render(JSON.parse(e.data));
+function render(s) {
+  $('info').textContent = s.phase === 'lobby' ? `等待開始，已加入 ${s.players.length} 人` : s.phase === 'over' ? '比賽結束' : '';
+  $('q').classList.toggle('hidden', s.phase !== 'question');
+  if (s.question) { $('topic').textContent = s.question.topic; $('progress').textContent = `第 ${s.index + 1} / ${s.count} 題`; $('text').textContent = s.question.text; }
+  $('list').innerHTML = s.players.map(p => `<tr class="${p.online ? '' : 'off'}"><td>${esc(p.name)}${p.online ? '' : '（離線）'}</td><td>${p.score}</td><td>${p.answered ? '已作答' : ''}</td></tr>`).join('');
+  $('start').disabled = s.phase !== 'lobby';
+  $('next').disabled = s.phase !== 'question';
+}
+function esc(t) { return t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+async function host(act, extra = {}) {
+  const r = await fetch('/api/host/' + act, { method: 'POST', body: JSON.stringify({ key, ...extra }) });
+  $('hmsg').textContent = r.ok ? '' : (await r.json()).error;
+}
+$('start').onclick = () => host('start', { count: +$('count').value });
+$('next').onclick = () => host('next');
+</script></body></html>

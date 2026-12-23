@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家屬詢問待辦看板</title>
+<style>
+  body{margin:0;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f3f5f4;color:#1f2d2b}
+  header{padding:18px 24px;background:#2f6f62;color:#fff}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:14px;opacity:.85}
+  main{padding:20px 24px}
+  .list{background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002;overflow:hidden}
+  .row{display:grid;grid-template-columns:90px 1fr 120px 120px;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #e3e9e7}
+  .row:last-child{border-bottom:0}
+  .row.head{background:#e4ebe8;font-size:13px;font-weight:700;color:#4b5c58;padding:10px 18px}
+  .id{font-family:ui-monospace,Menlo,monospace;color:#5b6b68}
+  .q{font-weight:600}
+  .who.none{color:#b4451f;font-weight:600}
+  .badge{display:inline-block;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+  .待確認{background:#fde8d8;color:#9a3f12}
+  .已承接{background:#e1ecfb;color:#1f4f96}
+  .已完成{background:#dff3e7;color:#22663f}
+  .row:not(.head){cursor:pointer}
+  .row:not(.head):hover{background:#f2f7f5}
+  .detail{background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002;padding:20px 24px}
+  .detail[hidden],.list[hidden]{display:none}
+  .back{font:inherit;font-size:15px;border:1px solid #2f6f62;color:#2f6f62;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+  .detail h2{margin:16px 0 4px;font-size:20px}
+  .detail dl{display:grid;grid-template-columns:110px 1fr;gap:10px 16px;margin:16px 0 0}
+  .detail dt{color:#5b6b68;font-size:14px}
+  .detail dd{margin:0;font-weight:600}
+  .detail dd.todo{color:#2f6f62}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+  .pick{font:inherit;font-size:15px;background:#2f6f62;color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+  .current{font-size:15px}
+  .current b{color:#2f6f62}
+  .empty{padding:28px 18px;text-align:center;color:#5b6b68}
+  .error{color:#b4451f}
+  .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .filters button{font:inherit;font-size:15px;border:1px solid #b9cbc6;background:#fff;color:#1f2d2b;border-radius:99px;padding:6px 14px;cursor:pointer}
+  .filters button[aria-pressed=true]{background:#2f6f62;border-color:#2f6f62;color:#fff;font-weight:600}
+  .filters button:disabled{opacity:.5;cursor:default}
+  .filters .n{display:inline-block;min-width:1.6em;margin-left:6px;border-radius:99px;background:#e4ebe8;color:#1f2d2b;font-size:13px;padding:0 6px}
+  .filters button[aria-pressed=true] .n{background:#fff}
+  @media(max-width:640px){.row{grid-template-columns:64px 1fr;}.row .who,.row .st{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <h1>家屬詢問待辦看板</h1>
+  <p>選擇今天的待辦 CSV　·　每列一件詢問</p>
+</header>
+<main>
+  <div class="toolbar">
+    <label class="pick">選擇 CSV 檔<input type="file" id="file" accept=".csv,text/csv" hidden></label>
+    <span class="current" id="current">目前檔案：<b>尚未選擇</b></span>
+  </div>
+  <div class="filters" id="filters">
+    <button data-f="all" aria-pressed="true" disabled>全部<span class="n">–</span></button>
+    <button data-f="open" aria-pressed="false" disabled>未完成<span class="n">–</span></button>
+    <button data-f="unassigned" aria-pressed="false" disabled>未指派<span class="n">–</span></button>
+  </div>
+  <div class="list" id="list">
+    <div class="row head"><div>事件編號</div><div>家屬詢問</div><div>責任人</div><div>處理狀態</div></div>
+  </div>
+  <section class="detail" id="detail" hidden></section>
+</main>
+<script>
+const list = document.getElementById('list');
+const head = list.querySelector('.head');
+const current = document.getElementById('current');
+const NEED = ['事件編號','住民代碼','家屬詢問','待辦','責任人','狀態'];
+
+function message(text, cls = 'empty') {
+  list.querySelectorAll('.row:not(.head), .empty').forEach(el => el.remove());
+  const div = document.createElement('div');
+  div.className = cls;
+  div.textContent = text;
+  list.appendChild(div);
+}
+
+function parseCSV(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim() !== '');
+  const cols = lines[0].split(',').map(s => s.trim());
+  const missing = NEED.filter(c => !cols.includes(c));
+  if (missing.length) throw new Error('缺少欄位：' + missing.join('、'));
+  return lines.slice(1).map(line => {
+    const cells = line.split(',');
+    const r = {};
+    cols.forEach((c, i) => r[c] = (cells[i] || '').trim());
+    return r;
+  });
+}
+
+// 篩選條件：未完成看「狀態」，未指派看「責任人」。兩者可以同時成立。
+const FILTERS = {
+  all: r => true,
+  open: r => r.狀態 !== '已完成',
+  unassigned: r => r.責任人 === '' || r.責任人 === '未指派'
+};
+let allRows = [];
+let filter = 'all';
+const buttons = [...document.querySelectorAll('#filters button')];
+buttons.forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; showList(); render(); }));
+
+function render() {
+  buttons.forEach(b => {
+    b.disabled = false;
+    b.setAttribute('aria-pressed', String(b.dataset.f === filter));
+    b.querySelector('.n').textContent = allRows.filter(FILTERS[b.dataset.f]).length;
+  });
+  const rows = allRows.filter(FILTERS[filter]);
+  list.querySelectorAll('.row:not(.head), .empty').forEach(el => el.remove());
+  if (!allRows.length) { message('這個檔案沒有任何詢問。'); return; }
+  if (!rows.length) { message('目前檔案沒有符合這個篩選的詢問。按「全部」可以看所有紀錄。'); return; }
+  for (const r of rows) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<div class="id">${r.事件編號}</div>
+      <div class="q">${r.家屬詢問}</div>
+      <div class="who ${r.責任人 === '未指派' ? 'none' : ''}">${r.責任人}</div>
+      <div class="st"><span class="badge ${r.狀態}">${r.狀態}</span></div>`;
+    row.addEventListener('click', () => showDetail(r));
+    list.appendChild(row);
+  }
+}
+
+document.getElementById('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  showList();
+  current.innerHTML = `目前檔案：<b>${f.name}</b>`;
+  try {
+    allRows = parseCSV(await f.text());
+    render();
+  } catch (err) {
+    message('讀不到這個檔案：' + err.message, 'empty error');
+  }
+  e.target.value = '';   // 同一個檔案再選一次也會重新讀取
+});
+
+message('尚未載入資料。請按「選擇 CSV 檔」，選今天的待辦檔案。');
+const detail = document.getElementById('detail');
+function showDetail(r) {
+  // 每次都用點到的那一筆重新產生明細
+  detail.innerHTML = `<button class="back" id="back">← 回到清單</button>
+    <h2>${r.事件編號}　${r.家屬詢問}</h2>
+    <dl>
+      <dt>住民代碼</dt><dd>${r.住民代碼}</dd>
+      <dt>家屬詢問</dt><dd>${r.家屬詢問}</dd>
+      <dt>接下來要做</dt><dd class="todo">${r.待辦}</dd>
+      <dt>責任人</dt><dd>${r.責任人}</dd>
+      <dt>處理狀態</dt><dd><span class="badge ${r.狀態}">${r.狀態}</span></dd>
+    </dl>`;
+  document.getElementById('back').addEventListener('click', showList);
+  list.hidden = true;
+  detail.hidden = false;
+}
+function showList() {
+  detail.hidden = true;
+  list.hidden = false;
+}
+</script>
+</body>
+</html>

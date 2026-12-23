@@ -93,7 +93,7 @@ teachingSlide('second',steps[0],'AI 說得很肯定，就查過資料了嗎？',
 dayTwoFigures(steps[1],[["03", "AI 的知識從哪裡來？"]]);
 teachingSlide('second',steps[1],'文件放在哪裡？誰訂的？',[
  ['看標題','D20 是南臺科大轉知的資安宣導。'],
- ['看原文','行政院訂定指引，對象是所屬機關。'],
+ ['看原文','行政院訂定指引，對象是行政院及所屬機關（構）。'],
  ['問範圍','能據此判斷某門課允許 AI 代寫嗎？']
 ],'把網站、制定者和適用對象分開記錄。');
 dayTwoFigures(steps[2],[["05", "南臺網站上的文件，就是南臺訂的嗎？"]]);
@@ -116,26 +116,26 @@ teachingSlide('second',steps[4],'從一張資料卡出兩題',[
  ['退回題','文件沒提到，不能就此判成錯誤。']
 ],'兩人交換審題，確認能用原文判斷。');
 dayTwoFigures($('review-slide'),[["14", "如何從一段文件產生兩道是非題？"], ["16", "從 20 張資料卡到 100 道是非題"]]);
-teachingSlide('second',$('review-slide'),'AI 熟不熟？把題庫交給主持人',[
- ['100 題','20 張卡，每張 5 題。新題從 101 開始。'],
- ['開題','主持人抽題，只傳題號和說法給玩家。'],
- ['結算','公布是非、解析、文件代號和原文網址。']
-],'資料不足的問題留在審題表，不進入二選一遊戲。');
-teachingSlide('second',steps[5],'讓同學追問「答案從哪來？」',[
- ['一題可判斷','示範查詢、生成、核對原文。'],
- ['一題資料不足','說出缺哪一份文件，為什麼不能猜。'],
- ['展示成果','查詢網頁、審題紀錄與遊戲 CSV。']
-],'兩組各展示 5 分鐘，最後 5 分鐘整理成果。');
+teachingSlide('second',$('review-slide'),'AI 熟不熟？你會怎麼做？',[
+ ['引文查證','AI 給的句子有引號，就能當成作者原話嗎？'],
+ ['個資保護','示範整理表格時，可以用虛構名單嗎？'],
+ ['使用範圍','老師允許 AI 潤稿，也代表能請它代寫全文嗎？']
+],'自主練習或多人 PK 後，請查原文，說明負責任的做法。');
+teachingSlide('second',steps[5],'讓同學試玩「AI 熟不熟」本機版',[
+ ['準備題庫','用 RAG 生成兩題，核對原文後存成 CSV。'],
+ ['動手做','請 AI Agent 做單檔網頁，讀入題庫。作答後才顯示解析與出處。'],
+ ['交換試玩','答對加一分，每題只算一次。一對一錯應得一分。']
+],'時間夠就挑戰線上 PK，回家也能沿用題庫，邀同學連線搶答。');
 dayTwoFigures($('survey'),[["17", "從 RAG 知識庫到「AI 熟不熟」網路 PK"]]);
 function pair(id,dir,list){
  $(id).innerHTML=list.map(([file,title])=>picture('lessons/'+dir+'/figures/'+dir+'/'+file,title,'extra')).join('');
 }
 pair('tidePics','08-anping-tides',[['drag.svg','時間移動，哪些數字要跟著變？'],['gap.svg','沒查到時，畫面怎麼說？']]);
+$('arenaPics').innerHTML=[['modes.webp','示範｜玩家選單、常識導覽、單人練習、加入 PK'],['pk-phones.webp','多人 PK｜出題、搶先答對 +1、答錯 −1'],['host-ranking.webp','主持人控制台｜公布答案與即時排名']].map(([f,t])=>picture('figures/ai-true-false/'+f,t,'extra')).join('');
 pair('protoPics','01-whack-a-mole',[['presentation-prototype.webp','表達呈現型原型｜看得到什麼？'],['interaction-prototype.webp','互動模擬型原型｜點下去之後呢？']]);
-pair('racePics','10-mqtt-ai-quiz',[['pk-screen.webp','多人版｜玩家看到的搶答畫面'],['race.webp','搶答判定｜第一位答對才結束']]);
 $('extras').className='readings';
-for(const [id,t,desc,file] of [['01-dashboard','照護待辦追蹤看板','先載入「待辦.csv」，未完成 2 件，未指派 1 件。換成「改派測試.csv」，未完成仍是 2 件，未指派應變成 0 件。','dashboard'],['02-handover','跨班交接與回覆追蹤','讀「白班.csv」，再翻後續卡 B。把 E001 約定改到 18:00，保留原約定 17:00。確認同一位住民的 E007 沒被改到。','handover']]){
- $('extras').insertAdjacentHTML('beforeend','<article><h3>'+t+'</h3><p>'+desc+'</p><div class="actions"><a target="_blank" href="lessons/智慧照護實作-'+id+'/index.html">原型教案 ↗</a><a target="_blank" href="lessons/課堂帶做-'+id+'/index.html">逐步帶做 ↗</a><a download href="lessons/課堂帶做-'+id+'/'+file+'-data.zip">練習資料 ↓</a></div></article>');
+for(const [id,t,desc,file,guide] of [['01-dashboard','照護待辦追蹤看板','先載入「待辦.csv」，未完成 2 件，未指派 1 件。換成「改派測試.csv」，未完成仍是 2 件，未指派應變成 0 件。','dashboard','帶做-01-dashboard'],['02-handover','跨班交接與回覆追蹤','讀「白班.csv」，再翻後續卡 B。把 E001 約定改到 18:00，保留原約定 17:00。確認同一位住民的 E007 沒被改到。','handover','帶做-02-handover']]){
+ $('extras').insertAdjacentHTML('beforeend','<article><h3>'+t+'</h3><p>'+desc+'</p><div class="actions"><a target="_blank" href="lessons/智慧照護實作-'+id+'/index.html">原型教案 ↗</a><a target="_blank" href="lessons/課堂帶做-'+id+'/index.html">逐步帶做 ↗</a><a download href="lessons/課堂帶做-'+id+'/'+file+'-data.zip">練習資料 ↓</a>'+(guide?'<a target="_blank" href="lessons/'+guide+'/index.html">帶做（附參考成果） ↗</a>':'')+'</div></article>');
 }
 let pos=0,session='first';
 const screenBox=$('screen');

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 熟不熟｜玩家</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<div class="row" style="justify-content:space-between"><h1 id="me">玩家</h1><span class="tag">分數 <b id="score">0</b></span></div>
+<section class="card" id="box">
+  <p id="info" class="small">連線中…</p>
+  <div id="q" class="hidden">
+    <p><span id="topic" class="topic"></span>　<span id="progress" class="small"></span></p>
+    <p id="text" class="question"></p>
+    <div class="choices"><button class="yes" id="yes">是</button><button class="no" id="no">否</button></div>
+    <p id="mine" class="small"></p>
+  </div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const token = sessionStorage.getItem('quizToken');
+if (!token) location.href = '/';
+let es;
+function connect() {
+  es = new EventSource('/events?role=player&token=' + token);
+  es.onmessage = e => render(JSON.parse(e.data));
+  es.onerror = async () => {
+    const r = await fetch('/api/state?role=player&token=' + token);
+    if (r.status === 404) { sessionStorage.removeItem('quizToken'); es.close(); $('q').classList.add('hidden'); $('info').innerHTML = '伺服器已重新啟動，比賽資料清空了。<a href="/">請重新加入</a>'; }
+  };
+}
+function render(s) {
+  $('me').textContent = s.me.name;
+  $('score').textContent = s.me.score;
+  const playing = s.phase === 'question';
+  $('q').classList.toggle('hidden', !playing);
+  $('info').textContent = s.phase === 'lobby' ? `已加入，等待主持人開始（目前 ${s.players.length} 人）`
+    : s.phase === 'over' ? '比賽結束' : '';
+  if (playing) {
+    $('topic').textContent = s.question.topic;
+    $('progress').textContent = `第 ${s.index + 1} / ${s.count} 題`;
+    $('text').textContent = s.question.text;
+    $('yes').disabled = $('no').disabled = !!s.me.answer;
+    $('mine').textContent = s.me.answer ? `你按了「${s.me.answer}」，等待裁判` : '';
+  }
+}
+async function answer(choice) {
+  const r = await fetch('/api/answer', { method: 'POST', body: JSON.stringify({ token, choice }) });
+  if (!r.ok) $('mine').textContent = (await r.json()).error;
+}
+$('yes').onclick = () => answer('是');
+$('no').onclick = () => answer('否');
+connect();
+</script></body></html>

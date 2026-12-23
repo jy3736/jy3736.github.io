@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 熟不熟｜玩家</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<div class="row" style="justify-content:space-between"><h1 id="me">玩家</h1><span class="tag">分數 <b id="score">0</b></span></div>
+<section class="card" id="box">
+  <p id="info" class="small">連線中…</p>
+  <div id="q" class="hidden">
+    <p><span id="topic" class="topic"></span>　<span id="progress" class="small"></span></p>
+    <p id="text" class="question"></p>
+    <div class="choices"><button class="yes" id="yes">是</button><button class="no" id="no">否</button></div>
+    <p id="mine" class="small"></p>
+  </div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const token = sessionStorage.getItem('quizToken');
+if (!token) location.href = '/';
+let es;
+function connect() {
+  es = new EventSource('/events?role=player&token=' + token);
+  es.onmessage = e => render(JSON.parse(e.data));
+  es.onerror = async () => {
+    const r = await fetch('/api/state?role=player&token=' + token);
+    if (r.status === 404) { sessionStorage.removeItem('quizToken'); es.close(); $('q').classList.add('hidden'); $('info').innerHTML = '伺服器已重新啟動，比賽資料清空了。<a href="/">請重新加入</a>'; }
+  };
+}
+function render(s) {
+  if (!s.me) { sessionStorage.removeItem('quizToken'); location.href = '/'; return; }
+  $('me').textContent = s.me.name;
+  $('score').textContent = s.me.score;
+  const playing = s.phase === 'question' || s.phase === 'reveal';
+  $('q').classList.toggle('hidden', !playing);
+  $('info').textContent = s.phase === 'lobby' ? `已加入，等待主持人開始（目前 ${s.players.length} 人）`
+    : s.phase === 'over' ? `比賽結束！你是第 ${s.players.find(p => p.name === s.me.name).rank} 名，${s.me.score} 分` : '';
+  if (playing) {
+    $('topic').textContent = s.question.topic;
+    $('progress').textContent = `第 ${s.index + 1} / ${s.count} 題`;
+    $('text').textContent = s.question.text;
+    $('yes').disabled = $('no').disabled = !!s.me.answer || s.phase === 'reveal';
+    $('mine').className = 'result';
+    $('mine').innerHTML = resultText(s);
+  }
+}
+function resultText(s) {
+  const r = s.me.result, e = s.end;
+  if (s.phase === 'question') return r === 'wrong' ? '<b class="bad">✘ 你答錯了，−1</b><br>這題不能再按，等其他人搶答' : '';
+  if (r === 'win') return '<b class="good">👍 搶答成功！+1</b>';
+  if (r === 'wrong') return e.reason === 'allwrong' ? '<b class="bad">✘ 所有人都答錯，你 −1</b>' : '<b class="bad">✘ 你答錯了，−1</b>';
+  if (e.reason === 'win') return `本題結束：${e.winner} 搶先答對。你的分數不變`;
+  return '本題結束，沒有人答對。你的分數不變';
+}
+async function answer(choice) {
+  const r = await fetch('/api/answer', { method: 'POST', body: JSON.stringify({ token, choice }) });
+  if (!r.ok) $('mine').textContent = (await r.json()).error;
+  // 結果以伺服器推送的狀態為準
+}
+$('yes').onclick = () => answer('是');
+$('no').onclick = () => answer('否');
+connect();
+</script></body></html>
